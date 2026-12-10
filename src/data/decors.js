@@ -50,18 +50,18 @@ export const DECORS = [
     price: 250,
     level: 3,
     points: {
-      // water on the left two thirds of the ground, wooden pontoon on the right
-      perch: { x: 56, y: 182 }, // old post rising from the reeds
-      ground: { y: 270, xMin: 98, xMax: 164 }, // pontoon + bank
-      nest: { x: 150, y: 128 }, // in the willow on the right
+      // water from y ~204 to ~262, sandy front bank below, wooden pontoon on the right (deck top y = 236)
+      perch: { x: 56, y: 182 }, // above the reeds, left
+      ground: { y: 270, xMin: 98, xMax: 164 }, // front bank
+      nest: { x: 150, y: 128 }, // in the trees of the far bank
       bath: { x: 146, y: 284 },
-      feeder: { x: 22, y: 206 }, // on the left bank
+      feeder: { x: 150, y: 200 }, // far bank, right (clear of the perch)
       pumpkin: { x: 112, y: 284 },
       visitors: [
-        { x: 40, y: 258 }, // lily pad
-        { x: 86, y: 150 }, // reed tip
-        { x: 120, y: 270 }, // pontoon
-        { x: 162, y: 228 }, // mooring post
+        { x: 40, y: 268 }, // front bank, by the reeds
+        { x: 86, y: 150 }, // far bank, under the trees
+        { x: 120, y: 270 }, // front bank, under the pontoon
+        { x: 162, y: 236 }, // on the pontoon deck
       ],
     },
     thumb: { x: 20, y: 200 },
@@ -75,17 +75,17 @@ export const DECORS = [
     price: 450,
     level: 5,
     points: {
-      perch: { x: 72, y: 170 }, // low oak branch
+      perch: { x: 59, y: 170 }, // low branch growing out of the big oak (left)
       ground: { y: 278, xMin: 20, xMax: 160 },
-      nest: { x: 140, y: 126 }, // hollow of the big oak on the right
+      nest: { x: 140, y: 126 }, // wedged between the two birches (right)
       bath: { x: 42, y: 282 },
-      feeder: { x: 158, y: 206 },
+      feeder: { x: 158, y: 232 }, // on the ground, in front of the big birch
       pumpkin: { x: 118, y: 284 },
       visitors: [
-        { x: 28, y: 228 }, // mossy stump
-        { x: 150, y: 160 }, // oak trunk
+        { x: 28, y: 228 }, // foot of the oak, on the bushes
+        { x: 150, y: 160 }, // against the big birch trunk
         { x: 96, y: 278 }, // ground, among dead leaves
-        { x: 122, y: 236 }, // fern
+        { x: 128, y: 245 }, // top of the mossy stump
       ],
     },
     thumb: { x: 100, y: 100 },
@@ -101,15 +101,15 @@ export const DECORS = [
     points: {
       perch: { x: 60, y: 184 }, // planted in the hillside
       ground: { y: 280, xMin: 16, xMax: 164 },
-      nest: { x: 150, y: 200 }, // hawthorn bush at the foot of the hill
+      nest: { x: 150, y: 200 }, // on top of the fence post (right)
       bath: { x: 108, y: 284 },
-      feeder: { x: 22, y: 214 },
+      feeder: { x: 16, y: 216 }, // on the hillside, left of the perch
       pumpkin: { x: 82, y: 286 },
       visitors: [
-        { x: 138, y: 150 }, // fence post top
-        { x: 96, y: 128 }, // hill crest
+        { x: 110, y: 208 }, // on the upper fence wire
+        { x: 30, y: 146 }, // hill crest, left of the perch
         { x: 40, y: 280 }, // grass
-        { x: 150, y: 258 }, // poppies
+        { x: 150, y: 258 }, // poppies, foot of the post
       ],
     },
     thumb: { x: 100, y: 140 },

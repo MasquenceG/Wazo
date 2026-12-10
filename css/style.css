@@ -472,6 +472,7 @@ body {
 .species-page { display: flex; flex-direction: column; gap: calc(var(--px) * 2); }
 .species-head { display: flex; align-items: center; gap: calc(var(--px) * 3); }
 .species-titles { display: flex; flex-direction: column; }
+.species-nav { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--px) * 3); }
 .species-titles i { color: var(--ink-soft); font-size: 0.85em; }
 .species-body { display: flex; gap: calc(var(--px) * 3); align-items: flex-start; }
 .species-art { flex: none; padding: calc(var(--px) * 2); background: #e9f0e1; border: var(--b) solid var(--ink); }
@@ -628,6 +629,11 @@ body {
 
 /* -- full screens (loading, save error) ---------------------------------------------------------- */
 .screen-layer { inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: var(--bands); }
+/* Phone held sideways (screen too low for the 180x320 layout at a readable size): ask to rotate. */
+.rotate-hint { display: none; }
+@media (orientation: landscape) and (max-height: 479px) {
+  .rotate-hint { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 18px; text-align: center; }
+}
 .loading { display: flex; flex-direction: column; align-items: center; gap: calc(var(--px) * 4); color: var(--paper); font-weight: 700; }
 .loading .px-img { animation: bump 0.8s steps(2) infinite; }
 .save-error { width: calc(var(--px) * 164); max-height: calc(var(--px) * 304); overflow-y: auto; display: flex; flex-direction: column; gap: calc(var(--px) * 3); padding: calc(var(--px) * 5); }

@@ -199,7 +199,7 @@ export const TEXTS = {
     molt: '{name} a fait sa première mue !',
     moltSouvenir: "L'épi de duvet rejoint ses souvenirs : tu peux le lui remettre quand tu veux.",
     certificateTitle: "Certificat d'amitié",
-    certificate: '{name} et toi, amis pour la vie depuis le {date}.',
+    certificate: '{name} et toi, {amis|amies} pour la vie depuis le {date}.',
     hatchedOn: 'Éclosion le {date}',
     nextLetter: "Prochaine lettre dans {n} {n:point|points} d'amitié",
   },
@@ -324,7 +324,7 @@ export const TEXTS = {
   visitors: {
     arrived: 'Un visiteur !',
     observeHint: "Garde ton doigt sur lui pour l'observer.",
-    observed: '{visitor} observé !',
+    observed: 'Observation notée : {visitor} !', // neutral: species names are masculine or feminine
     flewAway: "Le visiteur s'est envolé.",
     newSpecies: 'Nouvelle espèce !',
     stamp: 'Tampon plume !',
@@ -351,7 +351,7 @@ export const TEXTS = {
     locked: 'Niveau {level}',
     notEnough: 'Pas assez de graines',
     eventOnly: "Seulement pendant les fêtes d'hiver",
-    bought: '{item} rejoint tes affaires !',
+    bought: 'Dans tes affaires : {item} !', // neutral: item names are singular or plural
     balance: '{n} {n:graine|graines}',
     closed: 'La boutique ouvre au niveau 2.',
     unavailable: "Ce n'est pas en vente en ce moment.",

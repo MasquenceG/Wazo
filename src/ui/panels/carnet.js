@@ -9,9 +9,16 @@ import { tt } from '../texts-ui.js';
 import { formatDate } from '../format.js';
 import { tabs } from './shared.js';
 
-function speciesPage(c, sp) {
+function speciesPage(c, sp, list) {
   const { state } = c;
   const known = sp.seen;
+  // ◀ ▶ (GDD §5 E11): previous / next species of the grid, wrapping around
+  const go = (d) => () => {
+    audio.sfx('click');
+    const i = list.findIndex((s) => s.id === sp.id);
+    c.local.species = list[(i + d + list.length) % list.length].id;
+    c.rerender();
+  };
   return h('div', { class: 'species-page' },
     h('div', { class: 'species-head' },
       button(null, () => {
@@ -32,7 +39,10 @@ function speciesPage(c, sp) {
         known && sp.firstSeen ? h('li', {}, tt('carnet.firstSeen', { date: formatDate(sp.firstSeen) }, state)) : null,
         sp.stamp ? h('li', { class: 'stamp' }, pixelImg('feather', { size: 8 }), tt('carnet.stamped')) : null)),
     known ? h('p', { class: 'anecdote' }, sp.anecdote) : h('p', { class: 'anecdote muted' }, sp.hidden ? tt('carnet.secretHint', {}, state) : '…'),
-    known ? button(tt('carnet.listen', {}, state), () => audio.visitorCall(sp.signature), { icon: pixelImg('note', { size: 10 }), cls: 'small' }) : null);
+    h('div', { class: 'species-nav' },
+      button(null, go(-1), { icon: pixelImg('left', { size: 10 }), cls: 'icon-btn', title: tt('ui.previous') }),
+      known ? button(tt('carnet.listen', {}, state), () => audio.visitorCall(sp.signature), { icon: pixelImg('note', { size: 10 }), cls: 'small' }) : h('span'),
+      button(null, go(1), { icon: pixelImg('right', { size: 10 }), cls: 'icon-btn', title: tt('ui.next') })));
 }
 
 function birdsTab(c) {
@@ -40,7 +50,7 @@ function birdsTab(c) {
   const carnet = getCarnet(state);
   if (c.local.species) {
     const sp = carnet.species.find((s) => s.id === c.local.species);
-    if (sp) return speciesPage(c, sp);
+    if (sp) return speciesPage(c, sp, carnet.species);
   }
   const grid = h('div', { class: 'species-grid' },
     carnet.species.map((sp) => h('button', {

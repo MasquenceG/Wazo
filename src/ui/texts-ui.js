@@ -7,6 +7,7 @@ import { t, format, hasText, rawText } from '../game/text.js';
 export const UI_TEXTS = {
   boot: {
     loading: 'Chargement…',
+    rotate: 'Tourne ton téléphone : Wazo se joue en hauteur.',
   },
 
   saveError: {

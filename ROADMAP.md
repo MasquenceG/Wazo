@@ -10,7 +10,8 @@ Tout le jeu jouable avec des sprites provisoires générés en code (voir [docs/
 - [x] Moteur (rendu net, sprites + recoloration + ancres, gestes, audio WebAudio) et placeholders
 - [x] Scènes, onboarding, panneaux HTML, PWA hors-ligne
 - [x] Mini-jeux : Pluie de baies, Chant en écho, Cache-cache
-- [ ] QA navigateur (mobile + PC)
+- [x] QA navigateur mobile (recette complète, défauts corrigés : voir CHANGELOG)
+- [ ] Reste de la recette : deux onglets ouverts (le dernier qui sauvegarde écrase l'autre), service worker à vérifier sur HTTPS (le navigateur intégré refuse tout service worker)
 - [ ] Mise en ligne : push sur `main`, activer GitHub Pages (Settings → Pages → GitHub Actions)
 - [ ] Test sur le vrai téléphone (installation sur l'écran d'accueil, son, sauvegarde persistante sur iOS)
 

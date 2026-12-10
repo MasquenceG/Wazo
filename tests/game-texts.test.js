@@ -31,6 +31,14 @@ test('t(): name, pronoun tokens, alternatives, plural, elision, variables', () =
   assert.equal(t('ui.seeds', { n: 25 }), '25 graines');
 });
 
+test('texts with a variable item / species / pronoun agree whatever they get (QA)', () => {
+  // item names are singular or plural, species names masculine or feminine
+  assert.equal(t('shop.bought', { item: 'Framboises' }), 'Dans tes affaires : Framboises !');
+  assert.equal(t('visitors.observed', { visitor: 'Mésange bleue' }), 'Observation notée : Mésange bleue !');
+  assert.equal(t('friendship.certificate', { date: '1 mai' }, il), 'Pépin et toi, amis pour la vie depuis le 1 mai.');
+  assert.equal(t('friendship.certificate', { date: '1 mai' }, elle), 'Iris et toi, amies pour la vie depuis le 1 mai.');
+});
+
 test('t(): missing keys, arrays, dotted leaf keys', () => {
   assert.equal(t('nope.nothing'), 'nope.nothing');
   assert.equal(t('onboarding'), 'onboarding');

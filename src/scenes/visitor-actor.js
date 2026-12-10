@@ -8,6 +8,7 @@ import { drawShadow } from '../core/renderer.js';
 import { drawAt } from './world.js';
 
 const FLY_SPEED = 95;
+const HOP_RANGE = 6; // px around its point (a random walk of hops would drift off narrow spots)
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 export class VisitorActor {
@@ -96,10 +97,11 @@ export class VisitorActor {
     this.timer = rnd(2500, 6000);
     const r = Math.random();
     if (r < 0.55) {
-      // little hop in place
+      // little hop in place, staying near its point (branch, wire, stump: never floats off it)
       this.flip = Math.random() < 0.5;
       const dir = this.flip ? -1 : 1;
-      const nx = Math.max(10, Math.min(170, this.x + dir * rnd(3, 7)));
+      const home = this.points[this.pointIndex];
+      const nx = Math.max(home.x - HOP_RANGE, Math.min(home.x + HOP_RANGE, this.x + dir * rnd(3, 7)));
       this.anim.play('hop', { loop: false, onEnd: () => this.anim.play('idle') });
       this.hop = { x0: this.x, tx: nx, t: 0 };
     } else if (r < 0.75 && this.points.length > 1) {

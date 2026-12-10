@@ -52,6 +52,8 @@ export function createUI(root, app) {
   };
   root.classList.add('ui-root');
   fill(root, ...Object.values(L));
+  // Phone held sideways: the screen gets too small for the HUD; css/style.css shows this hint then.
+  document.body.append(h('div', { class: 'rotate-hint', 'aria-live': 'polite' }, h('p', {}, tt('boot.rotate'))));
 
   const prefs = createPrefs();
   const popups = createPopups({ modal: L.modal, toasts: L.toasts, banner: L.banner });

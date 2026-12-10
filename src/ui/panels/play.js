@@ -50,7 +50,8 @@ export const playPanel = {
         h('div', { class: 'mg-icon' }, icon),
         h('div', { class: 'mg-info' },
           h('b', {}, tt(`minigames.${g.id}.name`, {}, state)),
-          h('small', {}, g.record ? tt('play.record', { record: g.record }, state) : tt('play.noRecord', {}, state))),
+          // never played yet: its rules (texts.js) rather than "no record"
+          h('small', {}, g.record ? tt('play.record', { record: g.record }, state) : tt(`minigames.${g.id}.rules`, {}, state))),
         action);
     });
     const left = menu.fullGamesLeft;

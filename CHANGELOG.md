@@ -1,5 +1,17 @@
 # Changelog
 
+## [Non publié]
+
+### Ajouté
+- Carnet : flèches ◀ ▶ sur la page d'une espèce pour passer à la voisine.
+- Mini-jeux jamais joués : leur règle s'affiche dans le tiroir Jouer à la place de « Pas encore de record ».
+- Téléphone tenu à l'horizontale : écran « Tourne ton téléphone » au lieu d'un HUD tronqué.
+
+### Corrigé
+- Décors : à la Mare, la mangeoire ne chevauche plus le perchoir et aucun visiteur ne se pose sur l'eau ; points revus au Sous-bois (branche collée au chêne, mangeoire posée au sol, visiteur sur la souche) et à la Prairie (visiteurs sur la colline et le fil de clôture, plus dans le ciel).
+- Les visiteurs ne dérivent plus de leur point à force de sautiller (±6 px).
+- Accords : « Dans tes affaires : Framboises ! », « Observation notée : Mésange bleue ! », certificat « amies pour la vie » avec Elle.
+
 ## [0.1.0] — 2026-12-10 — MVP avec placeholders
 
 ### Ajouté

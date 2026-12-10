@@ -7,7 +7,7 @@ Un petit jeu cosy en pixel art : un matin de vent, un œuf tombe du vieux pommie
 - Sauvegarde locale (`localStorage`), avec export et import en texte.
 - Session de 10 à 15 min par jour, sans aucune punition : l'oiseau ne meurt pas et ne part pas.
 
-En ligne (une fois GitHub Pages activé) : https://masquenceg.github.io/Wazo/
+**Jouer : https://masquenceg.github.io/Wazo/** (sur téléphone : « Ajouter à l'écran d'accueil » pour l'installer).
 
 ## Jouer en local
 

@@ -12,10 +12,10 @@ Tout le jeu jouable avec des sprites provisoires générés en code (voir [docs/
 - [x] Mini-jeux : Pluie de baies, Chant en écho, Cache-cache
 - [x] QA navigateur mobile (recette complète, défauts corrigés : voir CHANGELOG)
 - [x] Deux onglets ouverts : l'onglet devancé se met en pause au lieu d'écraser la sauvegarde
-- [ ] Service worker à vérifier sur HTTPS (le navigateur intégré refuse tout service worker)
+- [x] Service worker vérifié sur HTTPS (actif sur GitHub Pages, cache `wazo-v1`)
 - [ ] Équilibrage : Pluie de baies rapporte vite le plafond de 30 graines (scores de 100+ contre 40-55 prévus) ; visiteurs un peu plus fréquents les premiers jours
 - [ ] Cosmétique (avec le vrai pixel art) : HUD de l'écho en double, icône d'entrain, pot de gauche sur le tronc, popup de niveau qui masque la mue, « Bonsoir » à 4 h
-- [ ] Mise en ligne : push sur `main`, activer GitHub Pages (Settings → Pages → GitHub Actions)
+- [x] Mise en ligne : https://masquenceg.github.io/Wazo/ (déployé par GitHub Actions à chaque push sur `main`)
 - [ ] Test sur le vrai téléphone (installation sur l'écran d'accueil, son, sauvegarde persistante sur iOS)
 
 ## Ensuite : 0.2 — le vrai pixel art

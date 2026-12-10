@@ -1,0 +1,174 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { TUNING } from '../src/data/tuning.js';
+import { hidePots, hideSwaps, hideSwapMs } from '../src/game/minigame-rules.js';
+import { mulberry32 } from '../src/game/rng.js';
+import { fakeHost, lastHud, runUntil, stubCtx } from './minigames-helpers.js';
+import hide from '../src/minigames/hide.js';
+import { roundConfig, potXs, applySwap, finalSlot, genSwaps, swapPose, potAt } from '../src/minigames/hide-logic.js';
+
+const H = TUNING.hide;
+
+test('round table: 3 / 4 / 5 pots, 3 + r swaps of max(220, 450 - 30 r) ms', () => {
+  const t = [1, 2, 3, 4, 5, 6, 7, 8].map(roundConfig);
+  assert.deepEqual(t.map((c) => c.pots), [3, 3, 3, 4, 4, 4, 5, 5]);
+  assert.deepEqual(t.map((c) => c.swaps), [4, 5, 6, 7, 8, 9, 10, 11]);
+  assert.deepEqual(t.map((c) => c.swapMs), [420, 390, 360, 330, 300, 270, 240, 220]);
+});
+
+test('pots are evenly spaced, centred, inside the screen and never overlap', () => {
+  for (const n of [3, 4, 5]) {
+    const xs = potXs(n);
+    assert.equal(xs.length, n);
+    const gaps = xs.slice(1).map((x, i) => x - xs[i]);
+    assert.ok(gaps.every((g) => g === gaps[0]), `even ${n}`);
+    assert.ok(gaps[0] >= H.potSize, `no overlap ${n}`);
+    assert.ok(xs[0] - 16 >= 0 && xs[n - 1] + 16 <= 180, `inside ${n}`);
+    assert.ok(Math.abs(xs[0] + xs[n - 1] - 180) <= 1, `centred ${n}`);
+  }
+  assert.deepEqual(potXs(3), [44, 90, 136]);
+  assert.deepEqual(potXs(5), [20, 55, 90, 125, 160]);
+});
+
+test('swaps move the bird slot like a shell game', () => {
+  assert.equal(applySwap(0, [0, 2]), 2);
+  assert.equal(applySwap(2, [0, 2]), 0);
+  assert.equal(applySwap(1, [0, 2]), 1);
+  assert.equal(finalSlot(0, [[0, 1], [1, 2], [0, 2]]), 0);
+  assert.equal(finalSlot(1, [[0, 1], [1, 2], [0, 2]]), 2);
+});
+
+test('generated swaps: right count, valid distinct pairs, never the same pair twice in a row, the bird always moves', () => {
+  const rand = mulberry32(42);
+  let involved = 0;
+  let total = 0;
+  for (let r = 1; r <= 8; r++) {
+    for (let k = 0; k < 50; k++) {
+      const n = hidePots(r);
+      const start = Math.floor(rand() * n);
+      const swaps = genSwaps(n, hideSwaps(r), start, rand);
+      assert.equal(swaps.length, hideSwaps(r));
+      let slot = start;
+      let moved = false;
+      swaps.forEach(([a, b], i) => {
+        assert.ok(Number.isInteger(a) && Number.isInteger(b) && a >= 0 && a < b && b < n);
+        if (i) assert.ok(a !== swaps[i - 1][0] || b !== swaps[i - 1][1]);
+        if (a === slot || b === slot) {
+          involved += 1;
+          moved = true;
+        }
+        slot = applySwap(slot, [a, b]);
+        total += 1;
+      });
+      assert.ok(moved);
+    }
+  }
+  const ratio = involved / total;
+  assert.ok(ratio > 0.5 && ratio < 0.85, `bird's pot in ${Math.round(ratio * 100)} % of swaps`);
+});
+
+test('swap arcs: start and end on the line, one pot above, the other slightly below', () => {
+  const a = swapPose(0, 44, 136, 220);
+  assert.deepEqual([a.up.x, a.up.y, a.down.x, a.down.y], [44, 220, 136, 220]);
+  const m = swapPose(0.5, 44, 136, 220, { hUp: 20, hDown: 5 });
+  assert.equal(m.up.x, 90);
+  assert.equal(m.down.x, 90);
+  assert.equal(m.up.y, 200);
+  assert.equal(m.down.y, 225);
+  const e = swapPose(1, 44, 136, 220);
+  assert.equal(e.up.x, 136);
+  assert.equal(e.down.x, 44);
+  assert.ok(Math.abs(e.up.y - 220) < 1e-9 && Math.abs(e.down.y - 220) < 1e-9);
+});
+
+test('generous pot tap zones', () => {
+  const xs3 = potXs(3);
+  assert.equal(potAt(44, 220, xs3, 220), 0);
+  assert.equal(potAt(66, 200, xs3, 220), 0);
+  assert.equal(potAt(68, 240, xs3, 220), 1);
+  assert.equal(potAt(136, 187, xs3, 220), 2);
+  assert.equal(potAt(136, 185, xs3, 220), -1);
+  assert.equal(potAt(136, 247, xs3, 220), -1);
+  assert.equal(potAt(170, 220, xs3, 220), -1);
+  const xs5 = potXs(5);
+  assert.equal(potAt(3, 230, xs5, 220), 0);
+  assert.equal(potAt(72, 230, xs5, 220), 1);
+  assert.equal(potAt(73, 230, xs5, 220), 2);
+});
+
+/** Plays: taps the right pot unless wrong(round). Records rounds, swap counts and shuffle times. */
+function play(game, { wrong = () => false, viaRelease = false } = {}) {
+  const rounds = [];
+  let cur = null;
+  runUntil(game, () => game.debug().ended, {
+    dt: 10,
+    each: () => {
+      const d = game.debug();
+      if (d.phase === 'jump' && (!cur || cur.round !== d.round)) {
+        cur = { round: d.round, start: d.birdSlot, pots: d.pots.length, shuffleMs: 0 };
+        rounds.push(cur);
+      }
+      if (d.phase === 'shuffle' && cur) cur.shuffleMs += 10;
+      if (d.phase !== 'choose') return;
+      cur.swaps = d.swaps;
+      cur.end = d.birdSlot;
+      const slot = wrong(d.round) ? (d.birdSlot + 1) % d.xs.length : d.birdSlot;
+      if (viaRelease) game.pointer({ type: 'release', kind: 'press', cancelled: false, x: d.xs[slot] + 3, y: d.potY, x0: d.xs[slot], y0: d.potY });
+      else game.pointer({ type: 'tap', x: d.xs[slot], y: d.potY - 10 });
+    },
+  });
+  return rounds;
+}
+
+test('a perfect game: 8 rounds with the right pots and swaps, end() once with found 8', () => {
+  const { host, log } = fakeHost({ seed: 8 });
+  const game = hide.create(host);
+  const ctx = stubCtx();
+  const rounds = play(game);
+  for (let i = 0; i < 5; i++) game.render(ctx);
+  assert.equal(rounds.length, 8);
+  rounds.forEach((r, i) => {
+    const round = i + 1;
+    assert.equal(r.pots, hidePots(round));
+    assert.equal(r.swaps.length, hideSwaps(round));
+    assert.equal(r.end, finalSlot(r.start, r.swaps), `bird tracked through the swaps (round ${round})`);
+    const expected = hideSwaps(round) * hideSwapMs(round);
+    assert.ok(Math.abs(r.shuffleMs - expected) <= 10 * (hideSwaps(round) + 1), `round ${round}: ${r.shuffleMs} ms vs ${expected} ms`);
+  });
+  assert.equal(log.ends.length, 1);
+  assert.deepEqual(log.ends[0], { completed: true, score: 8, rounds: 8, found: 8 });
+  assert.equal(lastHud(log, 'left'), '8 / 8');
+  assert.equal(lastHud(log, 'right'), 'Manche 8 / 8');
+  assert.equal(lastHud(log, 'message'), '8 sur 8 ! Bravo !');
+  for (let i = 0; i < 100; i++) game.update(100);
+  assert.equal(log.ends.length, 1);
+});
+
+test('wrong pots never block: a snail or a leaf, the bird pops out laughing, the next round starts', () => {
+  const { host, log } = fakeHost({ seed: 3 });
+  const game = hide.create(host);
+  const rounds = play(game, { wrong: (r) => r % 2 === 0 });
+  assert.equal(rounds.length, 8);
+  assert.deepEqual(log.ends, [{ completed: true, score: 4, rounds: 8, found: 4 }]);
+  assert.ok(log.hud.some((h) => /^Un escargot|^Une feuille/.test(h.message || '')));
+  assert.ok(log.audio.some((a) => a[0] === 'voice' && a[1] === 'trill'));
+  assert.equal(lastHud(log, 'message'), 'Bravo ! 4 / 8');
+});
+
+test('even with every pot wrong, the game goes to the end', () => {
+  const { host, log } = fakeHost({ seed: 6 });
+  const game = hide.create(host);
+  play(game, { wrong: () => true, viaRelease: true });
+  assert.deepEqual(log.ends, [{ completed: true, score: 0, rounds: 8, found: 0 }]);
+});
+
+test('taps are ignored while the pots move', () => {
+  const { host } = fakeHost({ seed: 1 });
+  const game = hide.create(host);
+  runUntil(game, () => game.debug().phase === 'shuffle');
+  const d = game.debug();
+  game.pointer({ type: 'tap', x: d.xs[0], y: d.potY });
+  game.pointer({ type: 'tap', x: d.xs[1], y: d.potY });
+  assert.equal(game.debug().played, 0);
+  assert.equal(game.debug().phase, 'shuffle');
+});

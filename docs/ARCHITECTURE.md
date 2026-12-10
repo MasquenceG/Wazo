@@ -100,7 +100,8 @@ export default {
 // host.audio                          core/audio
 // host.tuning                         src/data/tuning.js
 // host.rand()                         aléatoire (non seedé, la partie n'a pas à être reproductible)
-// host.setHud({ left, right })        texte du HUD HTML (score, temps/manche)
+// host.setHud({ left, right, message })  texte du HUD HTML (score, temps/manche) ; message = ligne courte centrée, '' la masque
+// host.bird.name, host.bird.pronoun   pour les gabarits {name} des messages
 // host.end({ completed, score, rounds, found })   fin de partie → la scène appelle act(state, {type:'minigameEnd', game:id, result}) puis affiche l'écran de résultat
 ```
 

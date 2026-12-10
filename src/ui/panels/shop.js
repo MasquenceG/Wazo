@@ -46,6 +46,7 @@ export const shopPanel = {
         status);
     });
     return h('div', { class: 'shop' },
+      h('p', { class: 'shop-balance' }, spriteImg('ui.seed', { size: 12 }), tt('shop.balance', { n: state.seeds }, state)),
       tabEl,
       h('div', { class: 'shop-list vscroll' }, items));
   },

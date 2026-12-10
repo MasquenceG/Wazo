@@ -11,7 +11,7 @@ import { loadAssets } from '../core/assets.js';
 import { createGestures } from '../core/input.js';
 import { startLoop } from '../core/loop.js';
 import { audio } from '../core/audio.js';
-import { readSave, writeSave, requestPersist } from '../core/storage.js';
+import { readSave, writeSave, requestPersist, SAVE_KEY } from '../core/storage.js';
 import { createGame, loadGame, serialize } from '../game/store.js';
 import { addFriendshipPoints, raiseFriendshipTo } from '../game/friendship.js';
 import { VISITOR_BY_ID } from '../game/catalog.js';
@@ -94,6 +94,16 @@ export class GameApp {
       if (document.hidden) onHide();
     });
     window.addEventListener('pagehide', onHide);
+    // Two tabs: the 'storage' event only fires in the OTHER tabs. The first tab
+    // that sees someone else write the save stops writing (no lost progress) and
+    // offers to reload, which resumes from the newest save.
+    window.addEventListener('storage', (e) => {
+      if (e.key !== SAVE_KEY || !this.session || this.elsewhere) return;
+      this.elsewhere = true;
+      this.session.freeze();
+      this.loop.pause();
+      this.ui.showElsewhere({ onReload: () => location.reload() });
+    });
     loadMinigames();
 
     const raw = readSave();

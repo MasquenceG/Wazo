@@ -8,6 +8,8 @@ export const UI_TEXTS = {
   boot: {
     loading: 'Chargement…',
     rotate: 'Tourne ton téléphone : Wazo se joue en hauteur.',
+    elsewhere: 'Wazo est ouvert dans un autre onglet. Pour ne rien perdre, cet onglet-ci se met en pause.',
+    reload: 'Reprendre ici',
   },
 
   saveError: {

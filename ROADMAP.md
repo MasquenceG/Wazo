@@ -11,7 +11,10 @@ Tout le jeu jouable avec des sprites provisoires générés en code (voir [docs/
 - [x] Scènes, onboarding, panneaux HTML, PWA hors-ligne
 - [x] Mini-jeux : Pluie de baies, Chant en écho, Cache-cache
 - [x] QA navigateur mobile (recette complète, défauts corrigés : voir CHANGELOG)
-- [ ] Reste de la recette : deux onglets ouverts (le dernier qui sauvegarde écrase l'autre), service worker à vérifier sur HTTPS (le navigateur intégré refuse tout service worker)
+- [x] Deux onglets ouverts : l'onglet devancé se met en pause au lieu d'écraser la sauvegarde
+- [ ] Service worker à vérifier sur HTTPS (le navigateur intégré refuse tout service worker)
+- [ ] Équilibrage : Pluie de baies rapporte vite le plafond de 30 graines (scores de 100+ contre 40-55 prévus) ; visiteurs un peu plus fréquents les premiers jours
+- [ ] Cosmétique (avec le vrai pixel art) : HUD de l'écho en double, icône d'entrain, pot de gauche sur le tronc, popup de niveau qui masque la mue, « Bonsoir » à 4 h
 - [ ] Mise en ligne : push sur `main`, activer GitHub Pages (Settings → Pages → GitHub Actions)
 - [ ] Test sur le vrai téléphone (installation sur l'écran d'accueil, son, sauvegarde persistante sur iOS)
 

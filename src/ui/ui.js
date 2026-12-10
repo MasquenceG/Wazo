@@ -350,6 +350,13 @@ export function createUI(root, app) {
       L.screen.hidden = true;
       fill(L.screen);
     },
+    /** Another tab wrote the save: this one stops saving until it is reloaded. */
+    showElsewhere({ onReload }) {
+      fill(L.screen, h('div', { class: 'loading' },
+        h('p', {}, tt('boot.elsewhere')),
+        button(tt('boot.reload'), onReload, { cls: 'primary' })));
+      L.screen.hidden = false;
+    },
     /**
      * The save cannot be read: nothing is overwritten; the raw text can be copied.
      * @param {{ message: string, raw: string, onRetry(): void, onRestart(): void }} o

@@ -1,0 +1,101 @@
+# Palette partagée de Wazo : à inclure dans chaque sprite.
+#   include ../_palette_wazo.pxs      (chemin relatif au .pxs qui inclut, avec des '/')
+# Fichier inclus (nom en '_') : tools/build-art.ps1 ne le construit pas seul.
+#
+# Un caractère = une couleur. '#' est interdit (il ouvre un commentaire).
+# Ajouter une couleur ici plutôt que dans un sprite : tous les assets du jeu
+# partagent alors exactement les mêmes teintes (doc : docs/ASSETS.md).
+#
+# ---------------------------------------------------------------------------
+# 1) COULEURS CLÉS DE RECOLORATION (docs/TECH.md) : valeurs EXACTES, à ne
+#    jamais modifier. Le jeu les remplace à l'exécution par la palette choisie
+#    par la joueuse : elles ne doivent servir QUE sur l'oiseau et ses
+#    variantes, et jamais en dehors de leur zone.
+#
+#    Lettre = couleur de la clé, en français :
+#      R = Rouge   -> plumage principal (body)
+#      B = Bleu    -> ailes / queue      (wing)
+#      J = Jaune   -> ventre / gorge     (belly)
+#      M = Magenta -> crête / joues      (accent)
+#    Teinte :  minuscule = clair,  MAJUSCULE = moyen,  chiffre = sombre
+#              (1 = plumage, 2 = ailes, 3 = ventre, 4 = crête, dans l'ordre du tableau).
+#
+#    | Zone     | Clair | Moyen | Sombre |
+#    | body     |   r   |   R   |   1    |
+#    | wing     |   b   |   B   |   2    |
+#    | belly    |   j   |   J   |   3    |
+#    | accent   |   m   |   M   |   4    |
+#
+# 2) PIXELS MARQUEURS D'ANCRAGE (docs/TECH.md) : couleurs RÉSERVÉES, sur
+#    l'oiseau seulement, au plus UN pixel de chaque par frame. Le jeu relève
+#    leur position (accessoires de tête et de cou) puis les efface.
+#      ^ = point « tête » (#00ff00)     * = point « cou » (#00ffff)
+#
+# 3) COULEURS FIXES (jamais recolorées) : contour, œil, bec, pattes, décor.
+#    Une lumière unique en haut à gauche ; contour brun-prune, jamais de noir pur.
+# ---------------------------------------------------------------------------
+palette
+. transparent
+
+# --- couleurs clés : plumage principal (body) ---
+r #ff8080    # body clair
+R #e04040    # body moyen
+1 #a02020    # body sombre
+# --- couleurs clés : ailes / queue (wing) ---
+b #80a0ff    # wing clair
+B #4060e0    # wing moyen
+2 #2030a0    # wing sombre
+# --- couleurs clés : ventre / gorge (belly) ---
+j #ffff90    # belly clair
+J #e0e040    # belly moyen
+3 #a0a020    # belly sombre
+# --- couleurs clés : crête / joues (accent) ---
+m #ff90ff    # accent clair
+M #e040e0    # accent moyen
+4 #a020a0    # accent sombre
+
+# --- pixels marqueurs d'ancrage (réservés, 1 de chaque au plus par frame) ---
+^ #00ff00    # point « tête » : milieu du bas du chapeau
+* #00ffff    # point « cou » : milieu du bas du collier / nœud
+
+# --- contours, œil, blancs, ombre ---
+K #2e1d26    # contour principal (brun-prune très sombre, chaud)
+k #6b4344    # contour doux / trait intérieur (sous l'aile, plis)
+E #1e1422    # pupille
+H #ffffff    # reflet de l'œil (1 px)
+W #fff6e6    # blanc crème : nuages, neige au soleil, plumes blanches de décor
+w #c8d2ea    # blanc ombré bleuté : neige et nuages à l'ombre
+G #00000040  # ombre portée (noir 25 %, seule transparence partielle admise)
+
+# --- bec et pattes (orangés, jamais recolorés) ---
+o #ffd37a    # bec / pattes, reflet
+O #f29e3b    # bec / pattes
+U #b45f2b    # bec / pattes, ombre et contour intérieur
+
+# --- feuillage, herbe ---
+v #b5dc63    # vert clair : herbe au soleil, jeunes pousses
+V #6cb04a    # vert moyen : herbe, feuillage
+F #3a7d44    # vert foncé : feuillage à l'ombre
+f #24513f    # vert très foncé : sous-bois, creux, contour du feuillage
+
+# --- bois, paille ---
+t #d9a066    # bois clair : planches éclairées
+T #a0663d    # bois moyen : tronc, perchoir, cabane
+d #66402c    # bois sombre : écorce, ombres du bois
+y #ecd29b    # paille / sable / chemin : nid, graines
+
+# --- pierre ---
+s #c3b8b5    # pierre claire
+S #8c8088    # pierre (gris chaud)
+
+# --- ciel, eau ---
+c #c7ecf7    # ciel clair (horizon)
+C #86c8ec    # ciel
+a #a6e0f0    # eau : reflet, écume
+A #4a95d1    # eau
+N #2c5f99    # eau profonde
+
+# --- fleurs ---
+p #f7a1bf    # fleur rose
+Y #ffd84f    # fleur jaune, soleil
+L #a184d8    # fleur lavande

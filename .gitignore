@@ -1,0 +1,10 @@
+# Sorties intermédiaires du pipeline Aseprite (tools/build-art.ps1) :
+# .aseprite/.png/.gif construits et aperçus de revue
+art/build/
+art/preview/
+
+# OS / éditeurs
+Thumbs.db
+.DS_Store
+.vscode/
+*.log

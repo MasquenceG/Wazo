@@ -1,0 +1,19 @@
+# Wazo — instructions pour les agents
+
+Jeu web 100 % front-end (GitHub Pages) : un petit oiseau pixel art à nommer, soigner, habiller et emmener dans différents décors. Conçu pour une joueuse qui aime les oiseaux, pour 10-15 min par jour.
+
+## Documents de référence
+
+- [docs/GDD.md](docs/GDD.md) — game design (quoi et pourquoi).
+- [docs/TECH.md](docs/TECH.md) — contrat technique (stack, arborescence, formats, sauvegarde). **À respecter.**
+- [docs/ASSETS.md](docs/ASSETS.md) — pipeline pixel art Aseprite (Docker) et liste des sprites.
+
+## Règles
+
+- HTML/CSS/JS natif, modules ES, **aucune dépendance, aucun build**. Chemins relatifs.
+- Pas de Node/Python sur la machine : tests et serveur via Docker (`tools/test.ps1`, `tools/serve.ps1`).
+- Logique de jeu pure (sans DOM, temps injecté) dans `src/game/`, couverte par `tests/`.
+- Le jeu doit rester jouable sans aucun asset image (placeholders générés en code).
+- Ne jamais punir la joueuse : l'oiseau ne meurt pas, ne s'enfuit pas.
+- Racine : `CLAUDE.md`, `README.md`, `ROADMAP.md`, `CHANGELOG.md` à jour dans le même changement que le code.
+- Pixel art : jamais d'image générée par IA ; passer par le skill `pixel-art-aseprite` / `C:\Users\maxgo\source\claude-code\pixel-art\ase.ps1`.

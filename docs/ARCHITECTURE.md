@@ -93,7 +93,9 @@ export default {
 // host (fourni par la scène qui lance le mini-jeu) :
 // host.width, host.height (180, 320)
 // host.drawBackground(ctx)            décor courant assombri de 25 %
-// host.bird                           { sprite (recoloré), equip, voiceF0 } ; dessin via core/renderer
+// host.bird                           { sprite (recoloré, pour new Animator), equip: {head, neck}, voiceF0 }
+// host.drawBird(ctx, footX, footY, frame, { flip = false, shadow = true })
+//                                     dessine l'oiseau recoloré + ses accessoires, pieds au point donné (x-24, y-46)
 // host.sprites                        getSprite / getRecolored
 // host.audio                          core/audio
 // host.tuning                         src/data/tuning.js
@@ -103,3 +105,6 @@ export default {
 ```
 
 Les gains (graines, plafonds journaliers, amitié, besoins) sont calculés **uniquement** par `src/game/` à partir de `result`.
+
+- Registre : `src/minigames/index.js` exporte `MINIGAMES = { berries, echo, hide }`.
+- Banc d'essai : `index.html?debug=minigame&game=berries` → `src/main.js` fait `import('./debug/minigame-harness.js')` puis appelle son export par défaut `run({ canvas, ui })` ; le banc crée lui-même écran, boucle, gestes et un host factice.

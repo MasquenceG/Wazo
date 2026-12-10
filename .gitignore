@@ -3,6 +3,9 @@
 art/build/
 art/preview/
 
+# Worktrees Claude Code
+.claude/worktrees/
+
 # OS / éditeurs
 Thumbs.db
 .DS_Store

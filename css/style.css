@@ -1,0 +1,118 @@
+/* Wazo — base styles. --px = CSS size of one logical pixel (set by src/core/renderer.js). */
+:root {
+  --px: 2px;
+  --ink: #2e1d26;
+  --ink-soft: #6b4344;
+  --paper: #fff6e6;
+  --bands: #1d1418;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bands);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--paper);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Game canvas: positioned and sized by createScreen() (integer scale in physical pixels). */
+#screen {
+  position: fixed;
+  display: block;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+/* HTML layer exactly over the canvas; only its children catch pointer events. */
+#ui {
+  position: fixed;
+  pointer-events: none;
+  overflow: hidden;
+  font-size: calc(var(--px) * 7);
+}
+#ui > * { pointer-events: auto; }
+
+.hint {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--px) * 4);
+  transform: translateX(-50%);
+  max-width: calc(var(--px) * 170);
+  padding: calc(var(--px) * 2) calc(var(--px) * 4);
+  background: rgba(46, 29, 38, 0.78);
+  border: var(--px) solid var(--ink-soft);
+  border-radius: calc(var(--px) * 2);
+  text-align: center;
+  white-space: nowrap;
+}
+.hint a { color: #ffd84f; }
+
+/* ---------------------------------------------------------------------- */
+/* Debug sprite gallery (?debug=sprites)                                   */
+/* ---------------------------------------------------------------------- */
+html.debug {
+  height: auto;
+  overflow: auto;
+}
+body.debug {
+  height: auto;
+  overflow: visible;
+  background: #f3efe6;
+  color: var(--ink);
+  -webkit-user-select: text;
+  user-select: text;
+}
+body.debug #screen, body.debug #ui { display: none; }
+
+.gallery-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #fff6e6;
+  border-bottom: 3px solid var(--ink);
+  font-size: 14px;
+}
+.gallery-bar .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gallery-bar label { display: inline-flex; align-items: center; gap: 4px; }
+.gallery-bar button { font: inherit; padding: 2px 8px; border: 2px solid var(--ink); background: #fff; border-radius: 4px; cursor: pointer; }
+.gallery-bar button.on { background: var(--ink); color: var(--paper); }
+.gallery-bar select { font: inherit; }
+.muted { color: #8a7470; font-size: 12px; }
+
+.gallery { padding: 8px 14px 40px; }
+.gallery h2 { margin: 18px 0 8px; font-size: 18px; }
+.gallery section { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.gallery section h2 { flex-basis: 100%; }
+.card { background: #fffaf2; border: 2px solid #d8cbb8; border-radius: 6px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; max-width: 100%; }
+.card.wide { flex-basis: 100%; }
+.card-title { flex-basis: 100%; display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.badge { font-size: 11px; padding: 0 6px; border-radius: 8px; background: #e6dccb; }
+.badge.real { background: #b5dc63; }
+.warn { flex-basis: 100%; color: #a02a32; font-size: 12px; }
+.card figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.card figcaption { font-size: 11px; color: #6b4344; white-space: nowrap; }
+canvas.px { image-rendering: crisp-edges; image-rendering: pixelated; display: block; }
+body[data-bg="light"] canvas.px { background: #e9f0e1; }
+body[data-bg="dark"] canvas.px { background: #2e2a36; }
+body[data-bg="sky"] canvas.px { background: #a2d8f0; }
+body[data-bg="checker"] canvas.px {
+  background-color: #ffffff;
+  background-image: linear-gradient(45deg, #ddd 25%, transparent 25%, transparent 75%, #ddd 75%), linear-gradient(45deg, #ddd 25%, transparent 25%, transparent 75%, #ddd 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+}

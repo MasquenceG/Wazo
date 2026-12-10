@@ -6,11 +6,13 @@ Tout le jeu jouable avec des sprites provisoires générés en code (voir [docs/
 
 - [x] Game design (GDD), contrat technique, architecture
 - [x] Pipeline pixel art Aseprite → jeu (`tools/build-art.ps1`)
-- [ ] Logique de jeu pure + tests (besoins, amitié, économie, envies, carnet, événements, sauvegarde)
-- [ ] Moteur (rendu net, sprites + recoloration + ancres, gestes, audio WebAudio) et placeholders
-- [ ] Scènes, onboarding, panneaux HTML, PWA hors-ligne
-- [ ] Mini-jeux : Pluie de baies, Chant en écho, Cache-cache
-- [ ] QA navigateur (mobile + PC) et déploiement GitHub Pages
+- [x] Logique de jeu pure + tests (besoins, amitié, économie, envies, carnet, événements, sauvegarde)
+- [x] Moteur (rendu net, sprites + recoloration + ancres, gestes, audio WebAudio) et placeholders
+- [x] Scènes, onboarding, panneaux HTML, PWA hors-ligne
+- [x] Mini-jeux : Pluie de baies, Chant en écho, Cache-cache
+- [ ] QA navigateur (mobile + PC)
+- [ ] Mise en ligne : push sur `main`, activer GitHub Pages (Settings → Pages → GitHub Actions)
+- [ ] Test sur le vrai téléphone (installation sur l'écran d'accueil, son, sauvegarde persistante sur iOS)
 
 ## Ensuite : 0.2 — le vrai pixel art
 

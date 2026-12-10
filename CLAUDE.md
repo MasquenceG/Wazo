@@ -6,7 +6,13 @@ Jeu web 100 % front-end (GitHub Pages) : un petit oiseau pixel art à nommer, so
 
 - [docs/GDD.md](docs/GDD.md) — game design (quoi et pourquoi).
 - [docs/TECH.md](docs/TECH.md) — contrat technique (stack, arborescence, formats, sauvegarde). **À respecter.**
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — découpage du code et contrats (logique `act`/`tick` → events, moteur, hôte des mini-jeux).
 - [docs/ASSETS.md](docs/ASSETS.md) — pipeline pixel art Aseprite (Docker) et liste des sprites.
+
+## Commandes
+
+- Tests : `.\tools\test.ps1` · serveur local : `.\tools\serve.ps1` (http://localhost:8080) · sprites : `.\tools\build-art.ps1`.
+- Pages utiles : `?nosw` (sans service worker), `?cheats=1` (`window.wazo.cheats`), `?debug=sprites`, `?debug=minigame&game=berries|echo|hide`.
 
 ## Règles
 

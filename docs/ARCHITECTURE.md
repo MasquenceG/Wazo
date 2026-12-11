@@ -22,7 +22,7 @@ Complète [TECH.md](TECH.md) (contraintes, formats) et [GDD.md](GDD.md) (règles
 | `src/data/` (sauf sprites.js) | Dev Systèmes | `tuning.js`, `colors.js`, `items.js`, `decors.js`, `visitors.js`, `quests.js`, `events.js`, `unlocks.js`, `texts.js`, `secrets.js` |
 | `tests/` | Dev Systèmes (puis tous) | `node --test` |
 | `src/scenes/`, `src/ui/`, `src/main.js`, `index.html`, `css/`, `sw.js`, `manifest.webmanifest`, `icons/` | Dev Jeu & UI (phase 2) | intégration, scènes, panneaux HTML, onboarding, PWA |
-| `src/minigames/` | Dev Mini-jeux (phase 2) | Pluie de baies, Chant en écho, Cache-cache |
+| `src/minigames/` | Dev Mini-jeux (phase 2) | Pluie de baies, Chant en écho, Cache-cache, Jeu des paires (v1.1) ; modes Normal et Défi |
 | `tools/`, `art/`, `assets/`, `docs/ASSETS.md` | Tech-Art | pipeline Aseprite |
 
 ## Contrat 1 — logique de jeu (`src/game/`)
@@ -38,7 +38,11 @@ act(state, action, now)              // → events[] ; MUTE state. Toute action 
 tick(state, now)                     // → events[] ; appelé ~toutes les 10 s : besoins, bascule de jour, fin de mangeoire, événements datés
 // Sélecteurs (lecture seule) : getMood, getLevel, getLevelProgress, isUnlocked, getQuests, getShop,
 // getEligibleVisitors / pickVisitor(state, now, rand), getActiveEvents, getSeason, getPeriod, getVoice(state), etc.
+// v1.1 : getWeekly / weeklyEffect, getPlanter, getMedals, getHello, concertCast, getVisitorCheckSec, getProps,
+// getPlayMenu (modes Défi, médailles), getTreasures (2 étagères, trésors exposés), getSouvenirs, getCarnet.
 ```
+
+Modules v1.1 : `weekly.js` (défi de la semaine, thèmes dans `src/data/weekly.js`), `garden.js` (jardinière, herbier), `medals.js` (médailles des mini-jeux) ; formules des mini-jeux par mode dans `minigame-rules.js` (`berriesParams(mode, weeklyEffect)`, `echoParams`, `hideParams`, `pairsParams`, `minigameBaseSeeds`). Simulation de 90 jours : `tests/game-sim90.test.js`.
 
 - `action` = `{ type, ...params }`. Types attendus (liste à tenir à jour dans `src/game/actions.js`, avec JSDoc) : onboarding (`hatch`, `chooseRobe`, `setName`, `placeNest`, `finishOnboarding`), soins (`pet`, `feed`, `bath`, `whistle`, `featherCatch`, `featherEnd`, `trick`, `cuddle`), progression (`claimNest`, `observe`, `minigameEnd`, `claimEvent`, `claimQuestBonus`), boutique/style (`buy`, `setColor`, `equip`, `setDecor`, `setPerch`, `fillFeeder`), options (`rename`, `setSetting`, `setPronoun`).
 - `event` = `{ type, ...data }` que scènes/UI traduisent en animations, sons, popups. Exemples : `friendship`, `levelUp {level, unlocks}`, `seeds {amount, reason}`, `refused {reason}` (ex. rassasié), `favoriteFood`, `questProgress`, `questDone`, `allQuestsDone`, `newSpecies`, `stamp`, `item {kind,id}`, `molt`, `letter`, `reunion`, `daysTogether {count, gift}`, `newDay`, `eventStart {id}`, `capReached`. Liste exhaustive tenue dans `src/game/events.js`.
@@ -59,15 +63,23 @@ new Animator(sprite).play(tag, { loop = true, onEnd }) ; .update(dtMs) ; .frame 
 createScreen(canvasEl)            // 180×320 logiques, échelle entière, retourne { ctx, scale, toLogical(clientX, clientY), onResize(cb) }
 drawSprite(ctx, sprite, frame, x, y, { flip = false, alpha = 1 })   // x,y = coin haut-gauche, entiers
 drawAnchored(ctx, accSprite, anchorPoint, birdX, birdY, flip)       // accessoire posé sur l'ancre (TECH.md)
+capturePNG(canvas, scale = 4)     // → Promise<Blob> PNG agrandi au plus proche voisin (mode photo, v1.1)
+shareOrDownload(blob, filename, { title })  // → 'shared'|'downloaded'|'cancelled' ; à appeler depuis un geste (bouton « Partager »)
+photoFilename(name, date)         // → 'wazo-{nom}-{AAAA-MM-JJ}.png' ; rien n'est envoyé sur le réseau
 // input.js
 createGestures(canvasEl, screen, thresholds)  // émet { type:'tap'|'press'|'longpress'|'rubstart'|'rub'|'rubend'|'dragstart'|'drag'|'dragend', x, y, dx, dy, t }
 // audio.js
-audio.unlock() ; audio.setVolumes({ sfx, ambience }) ; audio.voice(kind, f0) ; audio.melody(notes, f0) ;
-audio.note(hz, ms) ; audio.sfx(name) ; audio.visitorCall(signature) ; audio.ambience(decorId | null, { night, season })
+audio.unlock() ; audio.setVolumes({ sfx, ambience, music }) ; audio.voice(kind, f0) ; audio.melody(notes, f0) ;
+audio.note(hz, ms) ; audio.sfx(name) ; audio.visitorCall(signature) ; audio.ambience(decorId | null, { night, season, rain })
+// v1.1 : bus musique (défaut 0,25) ; audio.setMusicDuck(mult) (×0,5 pendant les mini-jeux)
+audio.music(config | null)        // musique de fond générative (GDD §4.13), défauts MUSIC_DEFAULTS ; coupure de nuit = music(null) par l'appelant
+audio.musicBox(steps, { f0, tempo, loop, gain, onEnd })   // boîte à musique pentatonique → { stop(), playing }
+audio.sequence(items, { gap, onStep })  // Grand Concert : items { call } | { melody, f0 } | { voice, f0 } | { note } | { wait }, option at → { totalMs, done, stop() }
 //   signature (données de src/data/visitors.js) = { wave: 'sine'|'triangle'|'square'|'noise',
 //     notes: [[hzDébut, hzFin, durMs, silenceAprèsMs], ...], repeat = 1, vibratoHz = 0 }
 //   'noise' : bruit filtré passe-bande centré sur hzDébut. Générique : le moteur ne connaît aucune espèce.
-//   sfx names : 'click', 'buy', 'levelUp', 'seeds', 'splash', 'pop', 'whoosh', 'bell', 'error'
+//   sfx names : 'click', 'buy', 'levelUp', 'seeds', 'splash', 'pop', 'whoosh', 'bell', 'error', 'shutter', 'flip'
+//   ambiances : une par décor, dont 'window' (Rebord : feu, crépitements, grillons la nuit ; rain = pluie sur la vitre)
 //   voice kinds : 'piou', 'chirp', 'trill', 'sulk', 'yawn'
 // loop.js
 startLoop({ update(dtMs), render() })     // rAF, dt borné à 100 ms, pause quand l'onglet est caché

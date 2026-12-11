@@ -48,7 +48,7 @@ docs/                      GDD, TECH, ASSETS
 
 ## Sauvegarde
 
-- `localStorage`, clé `wazo.save`, JSON avec champ `version` (entier) et **migrations** successives.
+- `localStorage`, clé `wazo.save`, JSON avec champ `version` (entier) et **migrations** successives (`src/game/save.js` : `MIGRATIONS`). Version actuelle : **2** (v1.1). `migrateV1toV2` ajoute les champs v1.1 (provisions, jardinière, herbier, trésors exposés, défi de la semaine, médailles, records, `lettersBase`…) et rattrape les récompenses des paliers déjà passés ; l'événement `v11Intro` les présente au premier chargement.
 - Export/import de la sauvegarde en texte (sauvegarde de secours, changement de téléphone).
 - La progression hors-ligne est calculée au chargement à partir de l'heure enregistrée.
 

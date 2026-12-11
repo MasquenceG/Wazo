@@ -140,6 +140,20 @@ export const PIXEL_ICONS = {
     '.KGK....',
     '..K.....',
   ],
+  // Photo mode button (v1.1).
+  camera: [
+    '...KKKK.....',
+    '..KssssK....',
+    '.KKKKKKKKKK.',
+    'KsssssssssoK',
+    'KssKKKKsssK.',
+    'KsKaAAaKssK.',
+    'KsKAaaAKssK.',
+    'KsKaAAaKssK.',
+    'KssKKKKsssK.',
+    'KSSSSSSSSSK.',
+    '.KKKKKKKKKK.',
+  ],
   // Canvas bitmaps --------------------------------------------------------
   // Ghost hand pointing up; hotspot = fingertip (HAND_HOTSPOT).
   hand: [

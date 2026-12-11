@@ -9,18 +9,27 @@ import { drawAt } from './world.js';
 
 const FLY_SPEED = 95;
 const HOP_RANGE = 6; // px around its point (a random walk of hops would drift off narrow spots)
+const ROOF_DY = 27; // birdhouse base -> top of its roof (prop.birdhouse 24x32, origin at the bottom)
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 export class VisitorActor {
   /**
-   * @param {{ id: string, point: number, staySec: number }} pick from pickVisitor()
+   * @param {{ id: string, point: number, pos?: {x, y}, staySec: number, still?: boolean }} pick from pickVisitor()
+   *   point 4 = the birdhouse roof: `pos` is used and the visitor stays there.
+   *   still: no flight to another point (Grand Concert).
    * @param {object} decor decor data (points.visitors, points.ground)
    */
   constructor(pick, decor) {
     this.id = pick.id;
     this.decor = decor;
-    this.points = decor.points.visitors;
-    this.pointIndex = pick.point % this.points.length;
+    const list = decor.points.visitors;
+    const own = pick.pos && (pick.point >= list.length || pick.birdhouse);
+    // birdhouse: pos = base of prop.birdhouse (24x32); the feet land on its roof
+    const roofDy = pick.birdhouse ? ROOF_DY : 0;
+    this.points = own ? [{ x: pick.pos.x, y: pick.pos.y - roofDy }] : list;
+    this.pointIndex = own ? 0 : pick.point % this.points.length;
+    this.hopRange = roofDy ? 3 : HOP_RANGE;
+    this.still = !!pick.still;
     this.stayMs = pick.staySec * 1000;
     this.sprite = getSprite(pick.id);
     this.anim = new Animator(this.sprite).play('fly');
@@ -101,10 +110,10 @@ export class VisitorActor {
       this.flip = Math.random() < 0.5;
       const dir = this.flip ? -1 : 1;
       const home = this.points[this.pointIndex];
-      const nx = Math.max(home.x - HOP_RANGE, Math.min(home.x + HOP_RANGE, this.x + dir * rnd(3, 7)));
+      const nx = Math.max(home.x - this.hopRange, Math.min(home.x + this.hopRange, this.x + dir * rnd(3, 7)));
       this.anim.play('hop', { loop: false, onEnd: () => this.anim.play('idle') });
       this.hop = { x0: this.x, tx: nx, t: 0 };
-    } else if (r < 0.75 && this.points.length > 1) {
+    } else if (r < 0.75 && this.points.length > 1 && !this.still) {
       let next = Math.floor(Math.random() * this.points.length);
       if (next === this.pointIndex) next = (next + 1) % this.points.length;
       this.pointIndex = next;

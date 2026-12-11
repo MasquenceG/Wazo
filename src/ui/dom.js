@@ -70,6 +70,11 @@ export function iconOf(desc, size = 16) {
   return spriteImg(desc.sprite, { frame: desc.frame ?? 0, size });
 }
 
+/** Mini-game medal: a coloured pixel disc (bronze | silver | gold) + optional label. */
+export function medalChip(tier, label = null) {
+  return h('span', { class: `medal medal-${tier}`, title: label || null }, h('i', { 'aria-hidden': 'true' }), label ? h('span', {}, label) : null);
+}
+
 /** Button helper. */
 export function button(label, onClick, { cls = '', icon = null, disabled = false, title = null } = {}) {
   return h('button', { type: 'button', class: `btn ${cls}`.trim(), onclick: onClick, disabled, title }, icon, label != null ? h('span', { class: 'btn-label' }, label) : null);

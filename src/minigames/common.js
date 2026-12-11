@@ -49,15 +49,10 @@ export const FALLBACK_TEXTS = {
   'echo.listen': 'Écoute bien…',
   'echo.yourTurn': 'À toi !',
   'echo.good': 'Bravo !',
-  'echo.hardWin': 'Quatorze manches ! Un vrai chœur !',
   'hide.watch': 'Regarde bien…',
   'hide.choose': 'Où est {name} ?',
   'hide.end': 'Bravo ! {found} / {max}',
   'hide.perfect': '{max} sur {max} ! Bravo !',
-  'pairs.hudLeft': '{found} / {total}',
-  'pairs.hudRight': '{moves} {moves:coup|coups}',
-  'pairs.start': 'À toi ! Retourne deux cartes.',
-  'pairs.end': 'Toutes les paires en {moves} coups !',
 };
 
 /**

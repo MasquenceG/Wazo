@@ -12,7 +12,8 @@ Jeu web 100 % front-end (GitHub Pages) : un petit oiseau pixel art à nommer, so
 ## Commandes
 
 - Tests : `.\tools\test.ps1` · serveur local : `.\tools\serve.ps1` (http://localhost:8080) · sprites : `.\tools\build-art.ps1`.
-- Pages utiles : `?nosw` (sans service worker), `?cheats=1` (`window.wazo.cheats`), `?debug=sprites`, `?debug=minigame&game=berries|echo|hide`.
+- Pages utiles : `?nosw` (sans service worker), `?cheats=1` (`window.wazo.cheats`), `?debug=sprites`, `?debug=minigame&game=berries|echo|hide|pairs`.
+- Le service worker (`sw.js`) liste chaque module : tout nouveau fichier `src/**` doit y être ajouté (et `CACHE_VERSION` incrémenté à chaque version).
 
 ## Règles
 

@@ -3,29 +3,42 @@
 
 import { audio } from '../../core/audio.js';
 import { TUNING } from '../../data/tuning.js';
-import { serialize } from '../../game/store.js';
+import { serialize, getProps, isUnlocked } from '../../game/store.js';
 import { h, button } from '../dom.js';
 import { tt } from '../texts-ui.js';
 import { detectPlatform, isStandalone, homeTipKey } from '../platform.js';
 
+const SLIDER_LABEL = { sfx: 'options.sound', ambience: 'options.ambience', music: 'options.music' };
+
 function slider(c, key) {
   const { state, app } = c;
+  const label = tt(SLIDER_LABEL[key], {}, state);
   const input = h('input', {
     type: 'range',
     min: '0',
     max: '100',
     step: '5',
-    value: String(Math.round((state.settings[key] ?? 1) * 100)),
-    'aria-label': tt(key === 'sfx' ? 'options.sound' : 'options.ambience', {}, state),
+    value: String(Math.round((state.settings[key] ?? TUNING.settings[key] ?? 1) * 100)),
+    'aria-label': label,
   });
   input.addEventListener('change', () => {
     app.act({ type: 'setSetting', key, value: Number(input.value) / 100 }, { silent: true });
     if (key === 'sfx') audio.sfx('click');
+    // music box: starts / stops with its slider (0 = off)
+    if (key === 'music' && app.scene && app.scene.refreshAmbience) app.scene.refreshAmbience();
   });
   input.addEventListener('input', () => {
     app.previewVolume(key, Number(input.value) / 100);
   });
-  return h('label', { class: 'opt-row' }, h('span', {}, tt(key === 'sfx' ? 'options.sound' : 'options.ambience', {}, state)), input);
+  return h('label', { class: 'opt-row' }, h('span', {}, label), input);
+}
+
+/** Music slider once the music box is owned; before, a hint once it is in the shop. */
+function musicRow(c) {
+  const { state } = c;
+  if (getProps(state).musicbox) return slider(c, 'music');
+  if (isUnlocked(state, 'musicbox')) return h('p', { class: 'help' }, tt('options.musicHint', {}, state));
+  return null;
 }
 
 async function copyText(text, area) {
@@ -139,6 +152,7 @@ export const optionsPanel = {
       parts.push(h('section', { class: 'opt-section' },
         slider(c, 'sfx'),
         slider(c, 'ambience'),
+        state.phase === 'play' ? musicRow(c) : null,
         h('label', { class: 'opt-row' },
           h('span', {}, tt('options.vibrate', {}, state)),
           h('input', {

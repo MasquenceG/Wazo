@@ -157,6 +157,8 @@ export const TEXTS = {
     hard: 'Défi',
     recordHard: 'Record Défi : {record}',
     medal: { bronze: 'Bronze', silver: 'Argent', gold: 'Or' },
+    recordMoves: 'Record : {record} {record:coup|coups}',
+    recordHardMoves: 'Record Défi : {record} {record:coup|coups}',
   },
 
   minigames: {
@@ -197,6 +199,7 @@ export const TEXTS = {
       hardRules: 'Huit paires à retrouver. Rien ne presse !',
       hudLeft: '{found} / {total}',
       hudRight: '{moves} {moves:coup|coups}',
+      start: 'À toi ! Retourne deux cartes.',
       end: 'Toutes les paires en {moves} coups !',
     },
     medal: {
@@ -217,6 +220,10 @@ export const TEXTS = {
     tired: '{name} fatigue un peu, mais on peut jouer pour le plaisir !',
     abandoned: 'Partie arrêtée. Rien de perdu !',
     locked: 'Ça se débloque au niveau {level}.',
+    // v1.1 result screen
+    moves: '{n} {n:coup|coups}',
+    recordMoves: 'Record : {record} {record:coup|coups}',
+    bonusSeeds: 'Dont +{n} grâce au défi de la semaine',
   },
 
   friendship: {
@@ -378,6 +385,7 @@ export const TEXTS = {
     choose: 'Que mettre dans la mangeoire ?',
     feast: 'Festin (×{n})',
     feastFilled: 'Un festin dans la mangeoire ! Les oiseaux rares vont adorer.',
+    noFeast: "Pas de festin en réserve : il y en a à la Boutique.",
   },
 
   weekly: {
@@ -422,6 +430,9 @@ export const TEXTS = {
     herbierCount: '{n} / 4 plantes',
     herbierEmpty: 'Fais pousser une plante pour remplir cette page.',
     herbierComplete: "L'herbier est complet ! Te voilà Main verte.",
+    sown: "C'est semé : {plant} ! Arrose-la un peu chaque jour.",
+    chooseSeed: 'Quel sachet semer ?',
+    locked: 'La jardinière arrive au niveau 9.',
   },
 
   birdhouse: {
@@ -436,6 +447,8 @@ export const TEXTS = {
     remove: 'Ranger',
     pickSlot: 'Quelle place ?',
     shown: 'Exposé près du nid',
+    slot: 'Place {n}',
+    hint: "Touche un trésor pour le voir ou l'exposer près du nid.",
   },
 
   photo: {
@@ -443,11 +456,14 @@ export const TEXTS = {
     saved: 'Photo enregistrée !',
     shared: 'Photo prête à partager !',
     error: "La photo n'a pas pu être enregistrée.",
+    ready: 'Clic ! Jolie photo de {name}.',
+    share: 'Partager',
   },
 
   concert: {
     intro: 'Pour vos 90 jours, les amis à plumes de {name} sont venus chanter !',
     replay: 'Revoir le Grand Concert',
+    notReady: 'Le Grand Concert, ce sera pour vos 90 jours ensemble !',
   },
 
   intro: {

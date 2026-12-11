@@ -12,11 +12,19 @@ Tout le jeu jouable avec des sprites provisoires générés en code (voir [docs/
 - [x] Mini-jeux : Pluie de baies, Chant en écho, Cache-cache
 - [x] QA navigateur mobile (recette complète, défauts corrigés : voir CHANGELOG)
 - [x] Deux onglets ouverts : l'onglet devancé se met en pause au lieu d'écraser la sauvegarde
-- [x] Service worker vérifié sur HTTPS (actif sur GitHub Pages, cache `wazo-v1`)
+- [x] Service worker vérifié sur HTTPS (actif sur GitHub Pages, cache `wazo-v1`, `wazo-v2` depuis la v1.1)
 - [ ] Équilibrage : Pluie de baies rapporte vite le plafond de 30 graines (scores de 100+ contre 40-55 prévus) ; visiteurs un peu plus fréquents les premiers jours
-- [ ] Cosmétique (avec le vrai pixel art) : HUD de l'écho en double, icône d'entrain, pot de gauche sur le tronc, popup de niveau qui masque la mue, « Bonsoir » à 4 h
+- [x] Popup de niveau qui masquait la mue (la mue se joue après, puis son popup)
+- [ ] Cosmétique (avec le vrai pixel art) : HUD de l'écho en double, icône d'entrain, pot de gauche sur le tronc, « Bonsoir » à 4 h
 - [x] Mise en ligne : https://masquenceg.github.io/Wazo/ (déployé par GitHub Actions à chaque push sur `main`)
 - [ ] Test sur le vrai téléphone (installation sur l'écran d'accueil, son, sauvegarde persistante sur iOS)
+
+## En cours : v1.1 — une progression sur 90 jours
+
+- [x] Phase A : logique (20 niveaux, sauvegarde v2, défi de la semaine, modes Défi et médailles, jardinière, nichoir, trésors exposés, concert), sprites placeholders, audio (musique, ambiance fenêtre, séquences)
+- [x] Phase B : scènes et UI (popups v1.1, Normal / Défi, médailles, défi de la semaine dans les Envies, boutique par quantité et remises, festin, bain moussant, herbier, étagères de trésors, nichoir, Rebord de fenêtre, mode photo, boîte à musique, Grand Concert et « Revoir »)
+- [ ] Tableau « Espèces vues ici » de la Balade : compter par décor (aujourd'hui, toute espèce vue ailleurs mais possible ici compte)
+- [ ] Test sur le vrai téléphone (partage de la photo, musique, concert)
 
 ## Ensuite : 0.2 — le vrai pixel art
 
@@ -29,14 +37,13 @@ Dessin des sprites avec Aseprite (Docker local), par priorité du GDD §6 :
 
 ## Plus tard (idées du GDD)
 
-1. Mode photo (PNG ×4 + partage)
-2. Météo du jour seedée
-3. Nouveaux décors : rebord de fenêtre, bord de mer, jardin d'hiver ; variantes saisonnières
-4. Jardinage qui attire certaines espèces
-5. Nouvelles espèces et chants plus fidèles
-6. Il imite ton sifflement (micro), plus de tours, mini-jeu « Vol plané »
-7. Musique générative douce
-8. Un compagnon pour l'oiseau, décoration du nid
+1. Météo du jour seedée
+2. Nouveaux décors : bord de mer, jardin d'hiver ; variantes saisonnières
+3. Nouvelles espèces et chants plus fidèles
+4. Il imite ton sifflement (micro), plus de tours, mini-jeu « Vol plané »
+5. Un compagnon pour l'oiseau, décoration du nid
+
+(Mode photo, Rebord de fenêtre, jardinage et musique générative : faits en v1.1.)
 
 ## En attente du PO
 

@@ -501,6 +501,86 @@ body {
 .quest-progress { font-weight: 700; color: var(--wood-d); }
 .teaser { font-style: italic; color: var(--wood-d); }
 
+/* -- v1.1 ----------------------------------------------------------------------- */
+/* weekly challenge (Envies) */
+.weekly { display: flex; flex-direction: column; gap: var(--px); }
+.weekly-card { display: flex; flex-direction: column; gap: var(--px); padding: calc(var(--px) * 2); background: #eef5fb; border: var(--b) solid var(--sky); }
+.weekly.done .weekly-card { background: #f1f8df; border-color: var(--leaf); }
+.weekly-head { display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--px) * 2); }
+.weekly-days { color: var(--wood-d); font-weight: 700; white-space: nowrap; }
+.weekly-effect { font-size: 0.9em; }
+.weekly-goal { font-size: 0.9em; font-weight: 600; }
+.weekly-progress { display: flex; align-items: center; gap: calc(var(--px) * 2); }
+.weekly-progress .gauge-bar i { background: var(--sky); }
+.weekly.done .weekly-progress .gauge-bar i { background: var(--leaf); }
+
+/* medals (Jouer, result card, Souvenirs) */
+.medal { display: inline-flex; align-items: center; gap: var(--px); font-size: 0.8em; font-weight: 700; color: var(--wood-d); }
+.medal i { display: inline-block; width: calc(var(--px) * 5); height: calc(var(--px) * 5); border: var(--px) solid var(--ink); border-radius: 50%; background: var(--parchment); }
+.medal-bronze i { background: #c8803e; }
+.medal-silver i { background: #d4d8e0; }
+.medal-gold i { background: var(--gold); }
+.medal-none i { opacity: 0.35; }
+.medal-row { display: inline-flex; gap: var(--px); margin-left: auto; }
+.medals-list li { justify-content: space-between; }
+
+/* play: Normal / Défi */
+.mg-name { display: flex; align-items: center; gap: calc(var(--px) * 2); }
+.mg-actions { display: flex; flex-wrap: wrap; gap: calc(var(--px) * 2); margin-top: var(--px); }
+#ui .btn.mode-hard { background: #f3d9c2; box-shadow: 0 var(--b) 0 var(--red), inset 0 calc(var(--b) * -1) 0 var(--wood-l); }
+.mode-locked { padding: var(--px) 0; }
+#ui .chip.combo .px-img { margin-right: var(--px); }
+.result-mode { font-weight: 700; color: var(--wood-d); text-align: center; }
+
+/* shop: quantity, discount, specials */
+.qty-stepper { display: inline-flex; align-items: center; gap: calc(var(--px) * 2); margin-top: var(--px); }
+#ui .qty-stepper .btn { padding: 0; font-size: 1.1em; }
+.qty-value { min-width: calc(var(--px) * 12); text-align: center; }
+.badge-discount { display: inline-block; padding: 0 var(--px); background: var(--red); color: var(--paper); font-weight: 800; }
+.shop-info small.discount s { color: var(--ink-soft); }
+
+/* care: bubble bath stock */
+.btn-badge { position: absolute; top: calc(var(--px) * -4); right: calc(var(--px) * -3); display: inline-flex; align-items: center; padding: 0 var(--px); background: var(--sky); color: var(--paper); border: var(--px) solid var(--ink); font-size: 0.75em; font-weight: 800; line-height: 1.3; pointer-events: none; }
+
+/* carnet: seasons, shelves, herbarium, concert */
+#ui .species-cell.off-season { opacity: 0.7; }
+.back-in { color: var(--sky); font-weight: 700; }
+.visible-now { margin-top: calc(var(--px) * -1); }
+.shelf { display: flex; flex-direction: column; gap: var(--px); margin-bottom: calc(var(--px) * 2); }
+.shelf.complete h3 { color: var(--leaf-d) !important; }
+#ui .species-cell.displayed { border-color: var(--leaf-d); background: #f1f8df; }
+.cell-badge { position: absolute; left: var(--px); top: var(--px); }
+.herbier-list { display: flex; flex-direction: column; gap: calc(var(--px) * 2); }
+.herbier-page { display: flex; gap: calc(var(--px) * 3); align-items: flex-start; padding: calc(var(--px) * 2); background: #fffaf2; border: var(--b) solid var(--wood-l); }
+.herbier-page.empty { background: var(--parchment); }
+.herbier-page.empty .herbier-art .px-img { opacity: 0.6; }
+.herbier-art { flex: none; padding: var(--px); background: #e9f0e1; border: var(--b) solid var(--ink); }
+.herbier-text { display: flex; flex-direction: column; gap: var(--px); font-size: 0.9em; }
+.herbier-text small { color: var(--ink-soft); }
+.herbier-text .attracts { color: var(--leaf-d); font-weight: 700; }
+.herbier .btn { align-self: flex-start; }
+.concert-btn { align-self: flex-start; margin: calc(var(--px) * 2) 0; }
+.challenges .chip { padding: var(--px) calc(var(--px) * 2); background: #f1f8df; border: var(--b) solid var(--leaf); font-size: 0.85em; font-weight: 700; display: inline-flex; align-items: center; gap: var(--px); }
+.challenges .chip.locked { background: transparent; }
+
+/* planter popup: seed packets */
+.seed-list { display: flex; flex-direction: column; gap: calc(var(--px) * 2); width: 100%; }
+.seed-list .btn { justify-content: flex-start; }
+
+/* photo mode: the HTML layer disappears, the canvas alone stays */
+#ui.photo-mode > * { visibility: hidden !important; }
+#ui .tab-photo { flex: none !important; min-height: max(40px, calc(var(--px) * 16)); }
+.photo-preview {
+  display: block;
+  width: calc(var(--px) * 90);
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border: var(--b) solid var(--ink);
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
 /* options */
 .options { gap: calc(var(--px) * 3) !important; }
 .opt-section { display: flex; flex-direction: column; gap: calc(var(--px) * 2); padding-bottom: calc(var(--px) * 3); border-bottom: var(--px) dashed var(--wood-l); }

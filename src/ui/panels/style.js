@@ -3,8 +3,9 @@
 
 import { audio } from '../../core/audio.js';
 import { getStyle, isUnlocked, unlockLevel } from '../../game/store.js';
-import { h, spriteImg, pixelImg, swatch } from '../dom.js';
+import { h, spriteImg, pixelImg, swatch, button } from '../dom.js';
 import { tt } from '../texts-ui.js';
+import { takePhoto } from '../photo.js';
 import { tabs } from './shared.js';
 
 function colorsTab(c, st) {
@@ -104,6 +105,10 @@ export const stylePanel = {
     if (current === 'accessories') body = accessoriesTab(c, st);
     else if (current === 'perch') body = perchTab(c, st);
     else body = colorsTab(c, st);
+    // v1.1 (level 14): photo mode, next to the tabs
+    if (st.photo) {
+      el.append(button(null, () => takePhoto(c.app), { icon: pixelImg('camera', { size: 12 }), cls: 'icon-btn tab-photo', title: tt('photo.button', {}, state) }));
+    }
     return h('div', { class: 'style' }, el, h('div', { class: 'vscroll' }, body));
   },
 };

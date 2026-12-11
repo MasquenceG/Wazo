@@ -50,7 +50,7 @@ export const UI_TEXTS = {
 
   minigames: {
     scoreRounds: 'Manches réussies : {n}',
-    scoreFound: 'Trouvé : {n} / 8',
+    scoreFound: 'Trouvé : {n} / {max}',
     resultTitle: 'Partie terminée !',
   },
 

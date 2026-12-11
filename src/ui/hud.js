@@ -79,8 +79,11 @@ export function createHud(els, handlers) {
         seeds.textContent = formatCount(state.seeds);
       }
       const left = state.phase === 'play' ? quests.left + (quests.bonus === 'ready' ? 1 : 0) : 0;
-      questsPill.hidden = left <= 0;
+      // v1.1: a new / won weekly challenge flags the wishes icon too
+      const weeklyNews = state.phase === 'play' && !!badges.quests;
+      questsPill.hidden = left <= 0 && !weeklyNews;
       if (left > 0) questsPill.textContent = quests.bonus === 'ready' && quests.left === 0 ? '!' : String(quests.left);
+      else if (weeklyNews) questsPill.textContent = '!';
       for (const [id, b] of Object.entries(buttons)) {
         b.dot.hidden = !badges[id];
         b.el.classList.toggle('on', open === id);

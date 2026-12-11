@@ -3,12 +3,64 @@
 ## [Non publié]
 
 ### Ajouté
+- **v1.1, scènes et UI** :
+  - popup « Du nouveau ! » à l'ouverture d'une sauvegarde v1 ;
+  - lignes « Nouveautés en boutique » et lettres des niveaux 11 à 20 dans le popup de niveau ;
+  - tiroir Jouer :
+    - boutons **Normal / Défi** (verrou « Niveau N ») ;
+    - record de chaque mode (paires : moins de coups) ;
+    - médaille ;
+  - écran de fin :
+    - mode joué ;
+    - coups ;
+    - bonus du défi de la semaine ;
+    - médailles (un seul popup quand une partie en gagne plusieurs) ;
+  - **défi de la semaine** dans les Envies (effet, objectif, barre, jours restants) et popups de début et de réussite ;
+  - boutique :
+    - provisions achetées de 1 à 99 (bain moussant, festin, sachets) ;
+    - remise −50 % de la semaine gourmande ;
+    - objets spéciaux avec icône `sprite:tag` ;
+    - étape précédente du nichoir requise ;
+  - mangeoire : choix graines ou **festin** ;
+  - **bain moussant** (bulles, badge « ×n » sur le bouton Bain) ;
+  - **jardinière** :
+    - semer, arroser, pousses dessinées dans le décor ;
+    - onglet **Herbier** du carnet ;
+  - **nichoir** construit en 3 étapes dans le Verger, avec des visiteurs posés sur le toit ;
+  - trésors :
+    - deux étagères ;
+    - « Exposer près du nid » (2 places) ;
+    - le trésor exposé dit sa phrase quand on le touche ;
+  - carnet :
+    - « Revient en {mois} » ;
+    - espèces visibles en ce moment ;
+  - souvenirs :
+    - records des 8 modes ;
+    - médailles ;
+    - défis réussis ;
+    - **« Revoir le Grand Concert »** ;
+  - décor **Rebord de fenêtre** : premier plan, particules derrière la vitre, pluie sur la vitre les jours de neige ;
+  - **mode photo** (Style, niveau 14) :
+    - l'interface disparaît, déclic ;
+    - PNG 720×1280 ;
+    - bouton « Partager » (ou téléchargement), rien n'est envoyé ailleurs ;
+  - **boîte à musique** :
+    - musique douce coupée la nuit et pendant le concert ;
+    - baissée de moitié pendant les mini-jeux ;
+    - curseur Musique dans les Options ;
+  - **Grand Concert** des 90 jours :
+    - jusqu'à 4 visiteurs arrivent un à un et chantent, puis l'oiseau chante sa mélodie ;
+    - lettre et cadeaux après la scène ;
+  - tours combinés (Petit concert, Grand final) et Salut ;
+  - refus en douceur (sans son d'erreur) pour la jardinière, le festin, le concert pas encore prêt.
 - Carnet : flèches ◀ ▶ sur la page d'une espèce pour passer à la voisine.
 - Mini-jeux jamais joués : leur règle s'affiche dans le tiroir Jouer à la place de « Pas encore de record ».
 - Téléphone tenu à l'horizontale : écran « Tourne ton téléphone » au lieu d'un HUD tronqué.
 - Boutique : solde de graines affiché en haut du tiroir.
 
 ### Corrigé
+- Le popup de niveau ne masque plus la mue : l'oiseau se secoue une fois le popup fermé, puis vient le popup de la mue.
+- Service worker : cache `wazo-v2` avec tous les modules de la v1.1 (jeu hors-ligne complet).
 - Deux onglets ouverts : l'onglet qui voit l'autre sauvegarder se met en pause (« Reprendre ici ») au lieu d'écraser sa progression.
 - Décors : à la Mare, la mangeoire ne chevauche plus le perchoir et aucun visiteur ne se pose sur l'eau ; points revus au Sous-bois (branche collée au chêne, mangeoire posée au sol, visiteur sur la souche) et à la Prairie (visiteurs sur la colline et le fil de clôture, plus dans le ciel).
 - Les visiteurs ne dérivent plus de leur point à force de sautiller (±6 px).

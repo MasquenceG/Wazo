@@ -4,19 +4,36 @@
 // Rewards are computed only by src/game/ (action minigameEnd).
 
 import { TUNING } from '../data/tuning.js';
+import { FOODS } from '../data/items.js';
 import { getSprite, getRecolored } from '../core/assets.js';
 import { audio } from '../core/audio.js';
-import { getBird, getVoice } from '../game/store.js';
+import { getBird, getVoice, weeklyEffect } from '../game/store.js';
+import { VISITOR_BY_ID } from '../game/catalog.js';
 import { drawDecor, drawBird, darken, W, H } from './world.js';
+
+/**
+ * What the pairs game may show (Contract 3 host.collection): species observed (first met
+ * first), treasures owned, foods (owned first, then the free / known ones). Pure.
+ */
+export function minigameCollection(state) {
+  const species = Object.entries(state.carnet || {})
+    .filter(([id]) => VISITOR_BY_ID.has(id))
+    .sort(([, a], [, b]) => (a.firstSeen || 0) - (b.firstSeen || 0))
+    .map(([id]) => id);
+  const owned = FOODS.filter((f) => (state.foods || {})[f.id] > 0).map((f) => f.id);
+  const foods = [...owned, ...FOODS.map((f) => f.id).filter((id) => !owned.includes(id))];
+  return { species, treasures: (state.treasures || []).slice(), foods };
+}
 
 export class MinigameScene {
   /**
    * @param {object} app
-   * @param {{ id: string, game: { create(host): object }, onExit: () => void }} opts
+   * @param {{ id: string, mode?: 'normal'|'hard', game: { create(host): object }, onExit: () => void }} opts
    */
-  constructor(app, { id, game, onExit }) {
+  constructor(app, { id, mode = 'normal', game, onExit }) {
     this.app = app;
     this.id = id;
+    this.mode = mode === 'hard' || mode === 'challenge' ? 'hard' : 'normal';
     this.game = game;
     this.onExit = onExit;
     this.instance = null;
@@ -34,6 +51,14 @@ export class MinigameScene {
     const sprite = getRecolored('bird', look.ramps);
     return {
       id: this.id,
+      // v1.1 (Contract 3): 'normal' | 'challenge' (Défi)
+      mode: this.mode === 'hard' ? 'challenge' : 'normal',
+      collection: minigameCollection(this.state),
+      signature(speciesId) {
+        const v = VISITOR_BY_ID.get(speciesId);
+        return v ? v.signature : null;
+      },
+      weeklyEffect: weeklyEffect(this.state, this.app.session.now()),
       width: W,
       height: H,
       drawBackground(ctx) {
@@ -79,6 +104,8 @@ export class MinigameScene {
     this.app.ui.showHud(false);
     this.app.ui.closeDrawer();
     this.app.ui.banner(null);
+    // music box: halved during mini-games (GDD §4.13)
+    audio.setMusicDuck(TUNING.audio.musicMinigameMult ?? 0.5);
     this.start();
     this.onVisibility = () => {
       if (document.hidden) this.pause();
@@ -90,6 +117,7 @@ export class MinigameScene {
     document.removeEventListener('visibilitychange', this.onVisibility);
     this.destroyInstance();
     this.app.ui.minigame.hide();
+    audio.setMusicDuck(1);
   }
 
   destroyInstance() {
@@ -130,7 +158,12 @@ export class MinigameScene {
     this.ended = true;
     this.destroyInstance();
     if (wasRunning) {
-      this.app.quietly(() => this.app.session.act({ type: 'minigameEnd', game: this.id, result: { completed: false, score: 0, rounds: 0, found: 0 } }));
+      this.app.quietly(() => this.app.session.act({
+        type: 'minigameEnd',
+        game: this.id,
+        mode: this.mode,
+        result: { completed: false, score: 0, rounds: 0, found: 0, moves: 0 },
+      }));
       this.app.ui.toast(this.app.ui.text('minigames.abandoned'));
     }
     this.onExit();
@@ -139,7 +172,8 @@ export class MinigameScene {
   finish(result) {
     if (this.ended) return;
     this.ended = true;
-    const events = this.app.session.act({ type: 'minigameEnd', game: this.id, result });
+    // result.moves (pairs) is kept as is: the logic computes the record and medals from it
+    const events = this.app.session.act({ type: 'minigameEnd', game: this.id, mode: this.mode, result });
     const ev = events.find((e) => e.type === 'minigameResult');
     this.app.ui.minigame.showResult(ev || null, {
       onReplay: () => {

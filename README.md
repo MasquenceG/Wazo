@@ -6,6 +6,7 @@ Un petit jeu cosy en pixel art : un matin de vent, un œuf tombe du vieux pommie
 - Pensé pour le téléphone, en portrait. Installable sur l'écran d'accueil (PWA) et jouable hors-ligne.
 - Sauvegarde locale (`localStorage`), avec export et import en texte.
 - Session de 10 à 15 min par jour, sans aucune punition : l'oiseau ne meurt pas et ne part pas.
+- Une progression pensée pour 90 jours (v1.1) : 20 niveaux, défi de la semaine, modes Défi et médailles, jardinière et herbier, nichoir, mode photo, boîte à musique, et un Grand Concert pour les 90 jours.
 
 **Jouer : https://masquenceg.github.io/Wazo/** (sur téléphone : « Ajouter à l'écran d'accueil » pour l'installer).
 
@@ -25,7 +26,7 @@ Ouvre http://localhost:8080. Pour tester sur un téléphone du même wifi : `.\t
 | `/?nosw` | sans service worker (développement) |
 | `/?cheats=1` | triche de test : `wazo.cheats.seeds(n)`, `friendship(n)`, `advance(heures)`, `newDay()`, `visitor(id)`, `unlockAll()` |
 | `/?debug=sprites` | galerie de tous les sprites, animés, avec recoloration et ancres |
-| `/?debug=minigame&game=berries` | banc d'essai d'un mini-jeu (`berries`, `echo`, `hide`) |
+| `/?debug=minigame&game=berries` | banc d'essai d'un mini-jeu (`berries`, `echo`, `hide`, `pairs`) |
 
 ## Tests
 
@@ -67,8 +68,8 @@ src/core/        moteur (rendu, sprites, gestes, audio, stockage)
 src/game/        règles du jeu, pures et testées
 src/data/        contenu : réglages, teintes, objets, décors, oiseaux, textes, sprites
 src/scenes/      scènes (titre, éclosion, jardin, mini-jeux)
-src/ui/          panneaux HTML
-src/minigames/   Pluie de baies, Chant en écho, Cache-cache
+src/ui/          panneaux HTML, popups, mode photo
+src/minigames/   Pluie de baies, Chant en écho, Cache-cache, Jeu des paires
 art/, tools/     sources Aseprite et scripts
 tests/           tests node:test
 ```

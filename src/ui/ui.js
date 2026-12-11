@@ -3,10 +3,10 @@
 // save-error screen. Sizes use the --px CSS variable set by the renderer.
 
 import { audio } from '../core/audio.js';
-import { getMood, getFeeder } from '../game/store.js';
-import { h, fill, button, pixelImg } from './dom.js';
+import { getMood, getFeeder, getPlanter, getTreasures, isUnlocked } from '../game/store.js';
+import { h, fill, button, pixelImg, spriteImg } from './dom.js';
 import { tt } from './texts-ui.js';
-import { feedbackFor, rewardViews } from './feedback.js';
+import { feedbackFor, rewardViews, mergeMedals } from './feedback.js';
 import { createPopups } from './popups.js';
 import { createPrefs } from './prefs.js';
 import { createHud } from './hud.js';
@@ -59,6 +59,15 @@ export function createUI(root, app) {
   const popups = createPopups({ modal: L.modal, toasts: L.toasts, banner: L.banner });
   const once = new Set();
   const state = () => app.session && app.session.state;
+  // Popups held while the Grand Concert plays (day 90: letter and gifts come after the scene).
+  let held = [];
+  let heldTimer = null;
+  const HOLD_MAX_MS = 120000; // safety: never keep them forever
+
+  function holdPopup(p) {
+    held.push(p);
+    if (!heldTimer) heldTimer = setTimeout(() => ui.releaseHeld(), HOLD_MAX_MS);
+  }
 
   let hudVisible = false;
   let drawer = null; // { name, panel, c }
@@ -227,15 +236,138 @@ export function createUI(root, app) {
         ],
       });
     },
+    /** E15: "Remplir — 20" and, from level 7 with feasts in stock, "Festin (×n)". */
     feederPopup() {
       const st = state();
       const f = getFeeder(st, app.session.now());
+      const buttons = [];
+      if (!f.active) buttons.push({ label: tt('feeder.fill', { cost: f.cost }, st), primary: true, onClick: () => app.act({ type: 'fillFeeder', kind: 'seed' }) });
+      // a feast replaces a seed fill (never a running feast)
+      if (f.canFeast && !(f.active && f.kind === 'feast')) {
+        buttons.push({ label: tt('feeder.feast', { n: f.feasts }, st), primary: f.active, onClick: () => app.act({ type: 'fillFeeder', kind: 'feast' }) });
+      }
+      let text = tt('feeder.help');
+      if (f.active) text = tt('feeder.active', { min: f.remainingMin }, st);
+      else if (buttons.length > 1) text = tt('feeder.choose', {}, st);
       popups.show({
         kind: 'feeder',
         title: tt('feeder.title'),
-        text: f.active ? tt('feeder.active', { min: f.remainingMin }, st) : tt('feeder.help'),
-        buttons: f.active ? [] : [{ label: tt('feeder.fill', { cost: f.cost }, st), primary: true, onClick: () => app.act({ type: 'fillFeeder' }) }],
+        text,
+        lines: !f.active && buttons.length > 1 ? [tt('feeder.help')] : [],
+        buttons,
+        okLabel: buttons.length ? tt('ui.close', {}, st) : null,
       });
+    },
+
+    /** E14: the planter (plant, stage, watering, sowing). */
+    planterPopup() {
+      const st = state();
+      const now = app.session.now();
+      const p = getPlanter(st, now);
+      if (!p.unlocked) {
+        ui.toast(tt('garden.locked', {}, st));
+        return;
+      }
+      const lines = [];
+      if (p.plant) {
+        if (p.attractsText) lines.push(p.attractsText);
+        if (p.wateredToday) lines.push(tt('garden.watered', {}, st));
+      }
+      const owned = p.seeds.filter((s) => s.qty > 0);
+      if (!owned.length) lines.push(tt('garden.noSeeds', {}, st));
+      const buttons = [];
+      if (p.canWater) buttons.push({ label: tt('garden.water', {}, st), primary: true, onClick: () => app.act({ type: 'water' }) });
+      if (owned.length) buttons.push({ label: tt('garden.sow', {}, st), primary: !p.plant, onClick: () => ui.sowPopup() });
+      const tag = p.plant ? (p.bloom ? p.plant : ['seeded', 'sprout', 'bud'][p.stage] || 'bud') : 'empty';
+      popups.show({
+        kind: 'planter',
+        icon: { sprite: 'prop.planter', frame: tag },
+        title: tt('garden.title', {}, st),
+        text: p.plant ? `${p.name} · ${p.stageName}` : tt('garden.empty', {}, st),
+        lines,
+        buttons,
+        okLabel: tt('ui.close', {}, st),
+      });
+    },
+
+    /** Seed packet choice (sowing over a plant asks first: garden.replace). */
+    sowPopup() {
+      const st = state();
+      const p = getPlanter(st, app.session.now());
+      const sow = (seed) => {
+        if (p.plant) ui.confirm(tt('garden.replace', {}, st), () => app.act({ type: 'sow', seed }), { yes: tt('garden.sow', {}, st) });
+        else app.act({ type: 'sow', seed });
+      };
+      popups.show({
+        kind: 'planter',
+        icon: { sprite: 'prop.planter', frame: 'empty' },
+        title: tt('garden.chooseSeed', {}, st),
+        body: h('div', { class: 'seed-list' },
+          p.seeds.filter((s) => s.qty > 0).map((s) => button(`${s.name} ×${s.qty}`, () => {
+            popups.closeCurrent();
+            sow(s.id);
+          }, { icon: spriteImg(s.id, { size: 12 }), cls: 'small' }))),
+        okLabel: tt('ui.cancel', {}, st),
+      });
+    },
+
+    /** A treasure of the box: its phrase, and "Exposer près du nid" / "Ranger" (GDD §4.12). */
+    treasurePopup(id) {
+      const st = state();
+      const tr = getTreasures(st);
+      const x = tr.items.find((it) => it.id === id);
+      if (!x || !x.owned) return;
+      const slot = tr.display.indexOf(id) + 1;
+      const buttons = [];
+      if (slot > 0) {
+        buttons.push({ label: tt('display.remove', {}, st), onClick: () => app.act({ type: 'displayTreasure', slot, id: null }) });
+      } else if (tr.displaySlots === 1) {
+        buttons.push({ label: tt('display.button', {}, st), primary: true, onClick: () => app.act({ type: 'displayTreasure', slot: 1, id }) });
+      } else if (tr.displaySlots >= 2) {
+        // queued now, shown as soon as this popup closes
+        buttons.push({ label: tt('display.button', {}, st), primary: true, onClick: () => ui.slotPopup(id) });
+      }
+      popups.show({
+        kind: 'treasure',
+        icon: { sprite: id },
+        title: x.name,
+        text: x.phrase,
+        lines: slot > 0 ? [tt('display.shown', {}, st)] : [],
+        buttons,
+        okLabel: buttons.length ? tt('ui.close', {}, st) : null,
+      });
+    },
+
+    /** Which of the two places by the nest. */
+    slotPopup(id) {
+      const st = state();
+      const tr = getTreasures(st);
+      const name = (n) => {
+        const cur = tr.display[n - 1];
+        const it = cur && tr.items.find((x) => x.id === cur);
+        return it ? `${tt('display.slot', { n }, st)} (${it.name})` : tt('display.slot', { n }, st);
+      };
+      popups.show({
+        kind: 'treasure',
+        icon: { sprite: id },
+        title: tt('display.pickSlot', {}, st),
+        buttons: [1, 2].map((n) => ({ label: name(n), primary: !tr.display[n - 1], onClick: () => app.act({ type: 'displayTreasure', slot: n, id }) })),
+        okLabel: tt('ui.cancel', {}, st),
+      });
+    },
+
+    /** Show the popups held during the Grand Concert. */
+    releaseHeld() {
+      clearTimeout(heldTimer);
+      heldTimer = null;
+      const list = held;
+      held = [];
+      for (const p of list) popups.show(p);
+    },
+
+    /** Photo mode: hide the whole HTML layer (the canvas alone stays). */
+    setPhotoMode(on) {
+      root.classList.toggle('photo-mode', !!on);
     },
 
     /** Feedback of game events (popups, toasts, sounds, badges). */
@@ -243,7 +375,10 @@ export function createUI(root, app) {
       const st = state();
       if (!st) return;
       const now = app.session.now();
-      for (const ev of events) {
+      let holding = false;
+      for (const ev of mergeMedals(events)) {
+        // Day 90: the "90 jours" popup, the letter and the gifts wait for the end of the concert scene.
+        if ((ev.type === 'daysTogether' && ev.concert) || (ev.type === 'concert' && !ev.replay)) holding = true;
         const fb = feedbackFor(ev, st, now);
         if (fb.once) {
           if (once.has(fb.once)) continue;
@@ -267,7 +402,11 @@ export function createUI(root, app) {
               ui.openDrawer('quests', { first: true });
             };
           }
-          popups.show(p);
+          // e.g. the molt popup: the scene shows it once the bird has shaken (never hidden by a popup)
+          const deferred = fb.afterAnim && app.scene && typeof app.scene.deferPopup === 'function' && app.scene.deferPopup(fb.afterAnim, p);
+          if (deferred) continue;
+          if (holding) holdPopup(p);
+          else popups.show(p);
         }
         if (ev.type === 'settingChanged') audio.setVolumes(st.settings);
       }

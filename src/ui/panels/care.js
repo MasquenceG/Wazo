@@ -1,7 +1,7 @@
 // Wazo — care tray (GDD §5 E5): foods to drag onto the bird, gauges as icons,
 // Bain / Siffler. In the onboarding tutorial only the expected control is active.
 
-import { FOODS } from '../../data/items.js';
+import { FOODS, SUPPLIES } from '../../data/items.js';
 import { TUNING } from '../../data/tuning.js';
 import { audio } from '../../core/audio.js';
 import { h, spriteImg, pixelImg, button } from '../dom.js';
@@ -30,6 +30,13 @@ export const carePanel = {
       audio.sfx('click');
       c.app.do('startBath');
     }, { icon: pixelImg('drop', { size: 10 }), cls: 'small' });
+    // v1.1: bubble bath in stock -> "×n" badge (one is used by the next useful bath)
+    const bubbles = (state.supplies && state.supplies['item.bubbles']) || 0;
+    if (bathBtn && bubbles > 0) {
+      bathBtn.classList.add('has-badge');
+      const name = (SUPPLIES.find((s) => s.id === 'item.bubbles') || {}).name || '';
+      bathBtn.append(h('span', { class: 'btn-badge', title: name }, `×${bubbles}`));
+    }
     const whistleBtn = button(tt('care.whistle', {}, state), () => {
       audio.sfx('click');
       c.app.do('whistle');

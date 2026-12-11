@@ -12,7 +12,7 @@ import { createGestures } from '../core/input.js';
 import { startLoop } from '../core/loop.js';
 import { audio } from '../core/audio.js';
 import { readSave, writeSave, requestPersist, SAVE_KEY } from '../core/storage.js';
-import { createGame, loadGame, serialize } from '../game/store.js';
+import { createGame, loadGame, serialize, getProps, getVoice } from '../game/store.js';
 import { addFriendshipPoints, raiseFriendshipTo } from '../game/friendship.js';
 import { VISITOR_BY_ID } from '../game/catalog.js';
 import { createUI } from '../ui/ui.js';
@@ -50,6 +50,9 @@ export class GameApp {
     this.pending = [];
     this.quiet = 0;
     this.tickAcc = 0;
+    this.pendingConcert = null; // Grand Concert announced outside the main scene
+    this.musicOn = false;
+    this.photoBusy = false;
     let offset = 0;
     if (cheats) {
       try {
@@ -220,7 +223,8 @@ export class GameApp {
     requestPersist();
   }
 
-  startMinigame(id) {
+  /** @param {string} id @param {'normal'|'hard'} [mode] Défi = 'hard' */
+  startMinigame(id, mode = 'normal') {
     loadMinigames().then((reg) => {
       const game = reg[id];
       if (!game) {
@@ -231,9 +235,33 @@ export class GameApp {
       this.ui.closeDrawer();
       this.setScene(new MinigameScene(this, {
         id,
+        mode,
         game,
         onExit: () => this.setScene(main || new MainScene(this)),
       }));
+    });
+  }
+
+  /**
+   * Music box (GDD §4.13): generative music while it is owned and its volume > 0;
+   * cut at night (22 h - 7 h) and during the Grand Concert (`night` true).
+   */
+  refreshMusic(night = false, off = false) {
+    const st = this.session && this.session.state;
+    const A = TUNING.audio;
+    const want = !off && !!st && st.phase === 'play' && !!getProps(st).musicbox && (st.settings.music ?? A.music) > 0 && !(night && A.musicNightOff);
+    if (want === this.musicOn) return;
+    this.musicOn = want;
+    if (!want) {
+      audio.music(null);
+      return;
+    }
+    audio.music({
+      f0: getVoice(st).f0,
+      noteMs: A.musicNoteMs,
+      phraseNotes: A.musicPhraseNotes,
+      restSec: A.musicRestSec,
+      pitchDiv: A.musicPitchDiv,
     });
   }
 
@@ -263,6 +291,11 @@ export class GameApp {
   }
 
   onSessionEvents(events) {
+    // Day 90 reached outside the main scene (mini-game, title): the concert waits for it.
+    if (!(this.scene instanceof MainScene)) {
+      const concert = events.find((e) => e.type === 'concert');
+      if (concert) this.pendingConcert = concert;
+    }
     if (this.scene && this.scene.onEvents) {
       try {
         this.scene.onEvents(events);

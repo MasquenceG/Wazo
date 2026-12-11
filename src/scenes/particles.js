@@ -19,6 +19,8 @@ const KINDS = {
   firefly: () => ({ sprite: 'fx.firefly', vx: rnd(-6, 6), vy: rnd(-4, 4), life: rnd(6000, 11000), wander: true, blink: true, glow: true }),
   floatHeart: () => ({ sprite: 'fx.heart', vx: rnd(-3, 3), vy: rnd(-12, -8), life: 9000, sway: 6, swayHz: 0.4, fadeIn: 600 }),
   fluff: () => ({ sprite: 'acc.head.fluff', vx: rnd(14, 22), vy: rnd(-26, -18), life: 2600, sway: 6, swayHz: 1 }),
+  // v1.1: bubble bath (fx.bubble 6x6)
+  bubble: () => ({ sprite: 'fx.bubble', vx: rnd(-4, 4), vy: rnd(-18, -10), life: rnd(1400, 2200), sway: 4, swayHz: 1.1 }),
 };
 
 export class Particles {

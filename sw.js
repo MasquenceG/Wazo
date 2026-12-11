@@ -8,7 +8,7 @@
 // All paths are relative to the worker's location (site served under /Wazo/).
 // Not registered on localhost or with ?nosw (see src/main.js).
 
-const CACHE_VERSION = 'wazo-v1';
+const CACHE_VERSION = 'wazo-v2';
 const ASSETS_CACHE = 'wazo-assets';
 
 const SHELL = [
@@ -28,9 +28,14 @@ const SHELL = [
   './src/core/input.js',
   './src/core/loop.js',
   './src/core/pixels.js',
+  './src/core/placeholders/accessories.js',
   './src/core/placeholders/bird.js',
+  './src/core/placeholders/common.js',
+  './src/core/placeholders/decor-window.js',
   './src/core/placeholders/decors.js',
+  './src/core/placeholders/garden.js',
   './src/core/placeholders/objects.js',
+  './src/core/placeholders/trinkets.js',
   './src/core/placeholders/ui.js',
   './src/core/placeholders/visitors.js',
   './src/core/prng.js',
@@ -48,6 +53,7 @@ const SHELL = [
   './src/data/tuning.js',
   './src/data/unlocks.js',
   './src/data/visitors.js',
+  './src/data/weekly.js',
   './src/game/actions.js',
   './src/game/ambience.js',
   './src/game/calendar.js',
@@ -56,6 +62,8 @@ const SHELL = [
   './src/game/days.js',
   './src/game/events.js',
   './src/game/friendship.js',
+  './src/game/garden.js',
+  './src/game/medals.js',
   './src/game/minigame-rules.js',
   './src/game/minigames.js',
   './src/game/mood.js',
@@ -73,6 +81,7 @@ const SHELL = [
   './src/game/time.js',
   './src/game/visitors.js',
   './src/game/voice.js',
+  './src/game/weekly.js',
   './src/game/welcome.js',
   './src/minigames/index.js',
   './src/minigames/common.js',
@@ -82,6 +91,8 @@ const SHELL = [
   './src/minigames/echo-logic.js',
   './src/minigames/hide.js',
   './src/minigames/hide-logic.js',
+  './src/minigames/pairs.js',
+  './src/minigames/pairs-logic.js',
   './src/scenes/bird-actor.js',
   './src/scenes/clock.js',
   './src/scenes/game-app.js',
@@ -110,6 +121,7 @@ const SHELL = [
   './src/ui/panels/shop.js',
   './src/ui/panels/style.js',
   './src/ui/panels/walk.js',
+  './src/ui/photo.js',
   './src/ui/pixel-icons.js',
   './src/ui/platform.js',
   './src/ui/popups.js',

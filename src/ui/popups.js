@@ -18,6 +18,14 @@ const ICON_OF_KIND = {
   allQuests: { pixel: 'scroll' },
   questBonus: { pixel: 'scroll' },
   feeder: { sprite: 'prop.feeder', frame: 'full' },
+  // v1.1
+  intro: { sprite: 'fx.sparkle' },
+  medal: { sprite: 'acc.neck.medal' },
+  weekly: { pixel: 'scroll' },
+  planter: { sprite: 'prop.planter', frame: 'empty' },
+  bloom: { sprite: 'prop.planter', frame: 'sunflower' },
+  birdhouse: { sprite: 'prop.birdhouse', frame: 'done' },
+  photo: { pixel: 'camera' },
 };
 
 /**
@@ -27,6 +35,8 @@ export function createPopups(layers) {
   const queue = [];
   let current = null;
   const idle = [];
+
+  let closeCurrent = () => {};
 
   function render(p) {
     const icon = p.species ? spriteImg(p.species, { frame: 'idle', size: 24, cls: 'big3' }) : iconOf(p.icon || ICON_OF_KIND[p.kind], 16);
@@ -38,6 +48,7 @@ export function createPopups(layers) {
       if (p.onClose) p.onClose();
       next();
     };
+    closeCurrent = close;
     const buttons = (p.buttons || []).map((b) => button(b.label, () => {
       if (b.onClick) b.onClick();
       if (b.close !== false) close();
@@ -81,6 +92,10 @@ export function createPopups(layers) {
     },
     get open() {
       return !!current || queue.length > 0;
+    },
+    /** Close the popup on screen (buttons placed in its `body`). */
+    closeCurrent() {
+      closeCurrent();
     },
     /** Run fn once no popup is open or queued. */
     whenIdle(fn) {

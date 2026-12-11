@@ -8,6 +8,19 @@ import { h, spriteImg, pixelImg, button } from '../dom.js';
 import { tt } from '../texts-ui.js';
 import { confirmButton } from './shared.js';
 
+/** E15: seeds only -> direct fill; with feasts in stock -> the choice popup (seeds / feast). */
+function feederAction(c, f) {
+  const { state, app } = c;
+  if (f.canFeast && !(f.active && f.kind === 'feast')) {
+    return button(f.active ? tt('feeder.feast', { n: f.feasts }, state) : tt('feeder.fill', { cost: f.cost }, state), () => {
+      audio.sfx('click');
+      app.ui.feederPopup();
+    }, { cls: 'small', icon: spriteImg('item.feast', { size: 12 }) });
+  }
+  if (f.active) return null;
+  return button(tt('feeder.fill', { cost: f.cost }, state), () => app.act({ type: 'fillFeeder', kind: 'seed' }), { cls: 'small', disabled: state.seeds < f.cost });
+}
+
 export const walkPanel = {
   id: 'walk',
   title: (c) => tt('walk.title', {}, c.state),
@@ -41,7 +54,7 @@ export const walkPanel = {
         h('div', { class: 'decor-thumb icon' }, spriteImg('prop.feeder', { frame: f.active ? 'full' : 'empty', size: 24, cls: 'big2' })),
         h('b', {}, tt('walk.feederTitle')),
         h('small', {}, f.active ? tt('feeder.active', { min: f.remainingMin }, state) : tt('feeder.empty', {}, state)),
-        f.active ? null : button(tt('feeder.fill', { cost: f.cost }, state), () => app.act({ type: 'fillFeeder' }), { cls: 'small', disabled: state.seeds < f.cost })));
+        feederAction(c, f)));
     }
     return h('div', { class: 'walk hscroll' }, cards);
   },

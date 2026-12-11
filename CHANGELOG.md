@@ -2,6 +2,9 @@
 
 ## [Non publié]
 
+### Modifié
+- **Plein écran sur téléphone** (navigateur et application installée) : plus de bandes noires. Le décor remplit la largeur et se prolonge en haut (ciel) et en bas (sol) ; HUD collé en haut de l'écran et barre d'outils en bas, sous l'encoche et au-dessus de la barre d'accueil. Sur PC, bandes sombres sur les côtés comme avant. La photo reste le décor seul en 720×1280. Cache du service worker `wazo-v3`.
+
 ### Ajouté
 - **v1.1, scènes et UI** :
   - popup « Du nouveau ! » à l'ouverture d'une sauvegarde v1 ;

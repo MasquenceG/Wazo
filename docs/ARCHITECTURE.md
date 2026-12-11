@@ -60,7 +60,8 @@ spriteDataURL(id, frame = 0, ramps?) // pour les icônes HTML (img src)
 // animator.js
 new Animator(sprite).play(tag, { loop = true, onEnd }) ; .update(dtMs) ; .frame ; .tag ; .done
 // renderer.js
-createScreen(canvasEl)            // 180×320 logiques, échelle entière, retourne { ctx, scale, toLogical(clientX, clientY), onResize(cb) }
+createScreen(canvasEl, { ui })    // monde 180×320 logiques en plein écran (TECH.md « Rendu »), retourne { ctx, view, world, rect,
+                                  //   drawFrame(draw), worldBox(), toLogical(clientX, clientY), onResize(cb) } ; computeLayout() pur, testé
 drawSprite(ctx, sprite, frame, x, y, { flip = false, alpha = 1 })   // x,y = coin haut-gauche, entiers
 drawAnchored(ctx, accSprite, anchorPoint, birdX, birdY, flip)       // accessoire posé sur l'ancre (TECH.md)
 capturePNG(canvas, scale = 4)     // → Promise<Blob> PNG agrandi au plus proche voisin (mode photo, v1.1)

@@ -1,7 +1,11 @@
 /**
- * Pixel-perfect screen: a 180x320 logical canvas scaled by the largest integer
- * factor in PHYSICAL pixels, centred, with an HTML #ui layer laid exactly on
- * top. Plus sprite drawing helpers (integer positions, no smoothing), and the
+ * Full-screen pixel screen. The game world is 180x320 logical pixels; it fills
+ * the width of a phone (or the height of a wider screen) and the canvas covers
+ * the whole viewport: the rows above / below the world (and narrow columns on
+ * its sides) continue its edge pixels, so no black bars on tall phones. The
+ * HTML #ui layer spans the world's width and the full viewport height (HUD at
+ * the top of the screen, bottom bar at the bottom, safe areas included).
+ * Plus sprite drawing helpers (integer positions, no smoothing), and the
  * photo mode helpers of v1.1 (capturePNG, shareOrDownload, photoFilename):
  * everything stays on the device, nothing is sent over the network.
  */
@@ -9,13 +13,60 @@
 export const WIDTH = 180;
 export const HEIGHT = 320;
 
+/** From this many physical pixels per logical pixel, the scale may be fractional (phones). */
+const FRACTIONAL_MIN = 4;
+/** Side bands wider than this (logical px) stay dark instead of repeating the edge (tablets, desktop). */
+const SIDE_STRETCH_MAX = 24;
+
+/**
+ * Layout of the screen for a viewport. Pure.
+ * @param {{vw:number, vh:number, dpr:number, insets?:{top:number,bottom:number}, width?:number, height?:number}} p
+ * @returns {{s:number, view:{width,height,x0,y0}, canvas:{left,top,width,height}, ui:{left,top,width,height},
+ *           world:{left,top,width,height}}}  s = CSS px per logical px; boxes in CSS px, view in logical px.
+ */
+export function computeLayout({ vw, vh, dpr = 1, insets = { top: 0, bottom: 0 }, width = WIDTH, height = HEIGHT }) {
+  const fit = Math.max(1e-6, Math.min(vw / width, vh / height));
+  const s = fit * dpr >= FRACTIONAL_MIN ? fit : Math.max(1, Math.floor(fit * dpr + 1e-6)) / dpr;
+  // Vertical: the canvas covers the full height; the world is centred in the safe area.
+  const viewH = Math.max(height, Math.ceil(vh / s - 1e-6));
+  const safeTop = Math.max(0, insets.top || 0);
+  const safeH = Math.max(0, vh - safeTop - Math.max(0, insets.bottom || 0));
+  const wantTop = (safeTop + (safeH - height * s) / 2) / s;
+  const y0 = Math.min(Math.max(0, Math.round(wantTop)), viewH - height);
+  // Horizontal: narrow side bands repeat the edge columns, wide ones stay dark.
+  const side = (vw / s - width) / 2;
+  let viewW = width;
+  let x0 = 0;
+  let canvasLeft;
+  if (side > 0.25 && side <= SIDE_STRETCH_MAX) {
+    // x0 rounded up and one spare column: the canvas overflows both edges (no sliver of body showing).
+    x0 = Math.ceil(side - 1e-6);
+    viewW = Math.ceil(vw / s - 1e-6) + 1;
+    canvasLeft = side * s - x0 * s;
+  } else {
+    canvasLeft = Math.max(0, Math.floor(((vw - width * s) / 2) * dpr)) / dpr;
+  }
+  const worldLeft = canvasLeft + x0 * s;
+  return {
+    s,
+    view: { width: viewW, height: viewH, x0, y0 },
+    canvas: { left: canvasLeft, top: 0, width: viewW * s, height: viewH * s },
+    ui: { left: worldLeft, top: 0, width: width * s, height: Math.max(vh, height * s) },
+    world: { left: worldLeft, top: y0 * s, width: width * s, height: height * s },
+  };
+}
+
 /**
  * @param {HTMLCanvasElement} canvasEl
  * @param {{ui?: HTMLElement, width?: number, height?: number}} [opts]
- * @returns {{canvas, ctx, ui, width, height, scale, dpr, cssScale, rect:{left,top,width,height},
- *           toLogical(clientX, clientY):{x,y}, onResize(cb):Function, resize():void, destroy():void}}
- *   scale = physical pixels per logical pixel (integer); cssScale = scale / dpr (CSS px per logical px).
- *   The CSS variable --px (= cssScale px) is set on <html> and on the ui layer.
+ * @returns {{canvas, ctx, ui, width, height, scale, dpr, cssScale, view:{width,height,x0,y0},
+ *           rect:{left,top,width,height}, world:{left,top,width,height},
+ *           toLogical(clientX, clientY):{x,y}, drawFrame(draw):void, worldBox():{x,y,w,h},
+ *           onResize(cb):Function, resize():void, destroy():void}}
+ *   width/height = the world (180x320); view = the whole canvas in logical px, the world at (x0, y0).
+ *   scale = physical px per logical px; cssScale = CSS px per logical px; rect = the #ui box, world = the world box (CSS px).
+ *   Draw every frame through drawFrame(ctx => ...): world coordinates, then the bands are filled.
+ *   CSS variables set on <html> and the ui layer: --px (CSS px per logical px), --wy (world top inside #ui).
  */
 export function createScreen(canvasEl, { ui = null, width = WIDTH, height = HEIGHT } = {}) {
   canvasEl.width = width;
@@ -24,6 +75,7 @@ export function createScreen(canvasEl, { ui = null, width = WIDTH, height = HEIG
   ctx.imageSmoothingEnabled = false;
   const listeners = new Set();
   let mq = null;
+  let probe = null;
 
   const screen = {
     canvas: canvasEl,
@@ -34,13 +86,29 @@ export function createScreen(canvasEl, { ui = null, width = WIDTH, height = HEIG
     scale: 1,
     dpr: 1,
     cssScale: 1,
+    view: { width, height, x0: 0, y0: 0 },
     rect: { left: 0, top: 0, width, height },
+    world: { left: 0, top: 0, width, height },
     toLogical(clientX, clientY) {
       const r = canvasEl.getBoundingClientRect();
-      return {
-        x: ((clientX - r.left) * width) / (r.width || 1),
-        y: ((clientY - r.top) * height) / (r.height || 1),
-      };
+      const v = screen.view;
+      const k = (r.width || 1) / v.width; // CSS px per logical px
+      return { x: (clientX - r.left) / k - v.x0, y: (clientY - r.top) / k - v.y0 };
+    },
+    /** Draws one frame: `draw(ctx)` in world coordinates, then the bands around the world. */
+    drawFrame(draw) {
+      const v = screen.view;
+      ctx.setTransform(1, 0, 0, 1, v.x0, v.y0);
+      try {
+        draw(ctx);
+      } finally {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        fillBands();
+      }
+    },
+    /** The world inside the canvas, in canvas pixels (for the photo mode). */
+    worldBox() {
+      return { x: screen.view.x0, y: screen.view.y0, w: width, h: height };
     },
     onResize(cb) {
       listeners.add(cb);
@@ -52,40 +120,63 @@ export function createScreen(canvasEl, { ui = null, width = WIDTH, height = HEIG
       window.removeEventListener('orientationchange', resize);
       if (window.visualViewport) window.visualViewport.removeEventListener('resize', resize);
       if (mq) mq.removeEventListener('change', onDpr);
+      if (probe) probe.remove();
       listeners.clear();
     },
   };
 
-  function place(el, left, top, w, h) {
+  /** Repeats the world's edge rows / columns into the bands around it (canvas to itself, no readback). */
+  function fillBands() {
+    const { width: W, height: H, x0, y0 } = screen.view;
+    if (y0 > 0) ctx.drawImage(canvasEl, x0, y0, width, 1, x0, 0, width, y0);
+    const below = H - y0 - height;
+    if (below > 0) ctx.drawImage(canvasEl, x0, y0 + height - 1, width, 1, x0, y0 + height, width, below);
+    if (x0 > 0) ctx.drawImage(canvasEl, x0, 0, 1, H, 0, 0, x0, H);
+    const right = W - x0 - width;
+    if (right > 0) ctx.drawImage(canvasEl, x0 + width - 1, 0, 1, H, x0 + width, 0, right, H);
+  }
+
+  /** Safe-area insets (notch, home indicator) in CSS px, read from env() through a hidden probe. */
+  function readInsets() {
+    if (typeof document === 'undefined' || !document.body) return { top: 0, bottom: 0 };
+    if (!probe) {
+      probe = document.createElement('div');
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;'
+        + 'padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);';
+      document.body.append(probe);
+    }
+    const cs = getComputedStyle(probe);
+    return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
+  }
+
+  function place(el, box) {
     el.style.position = 'fixed';
-    el.style.left = `${left}px`;
-    el.style.top = `${top}px`;
-    el.style.width = `${w}px`;
-    el.style.height = `${h}px`;
+    el.style.left = `${box.left}px`;
+    el.style.top = `${box.top}px`;
+    el.style.width = `${box.width}px`;
+    el.style.height = `${box.height}px`;
   }
 
   function resize() {
     const dpr = window.devicePixelRatio || 1;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    // +1e-6: fractional dpr (e.g. 2.0000000298) must not lose a whole step.
-    const scale = Math.max(1, Math.floor(Math.min((vw * dpr) / width, (vh * dpr) / height) + 1e-6));
-    const physW = width * scale;
-    const physH = height * scale;
-    // Offsets rounded to whole physical pixels so every logical pixel stays crisp.
-    const left = Math.max(0, Math.floor((vw * dpr - physW) / 2)) / dpr;
-    const top = Math.max(0, Math.floor((vh * dpr - physH) / 2)) / dpr;
-    const cssW = physW / dpr;
-    const cssH = physH / dpr;
-    place(canvasEl, left, top, cssW, cssH);
-    if (ui) {
-      place(ui, left, top, cssW, cssH);
-      ui.style.setProperty('--px', `${scale / dpr}px`);
+    const L = computeLayout({ vw: window.innerWidth, vh: window.innerHeight, dpr, insets: readInsets(), width, height });
+    const v = L.view;
+    const old = screen.view;
+    const changed = L.s !== screen.cssScale || dpr !== screen.dpr || v.width !== old.width || v.height !== old.height
+      || v.x0 !== old.x0 || v.y0 !== old.y0 || L.ui.left !== screen.rect.left || L.ui.height !== screen.rect.height;
+    if (canvasEl.width !== v.width) canvasEl.width = v.width;
+    if (canvasEl.height !== v.height) canvasEl.height = v.height;
+    place(canvasEl, L.canvas);
+    const px = `${L.s}px`;
+    const wy = `${L.world.top - L.ui.top}px`;
+    for (const el of ui ? [ui, document.documentElement] : [document.documentElement]) {
+      el.style.setProperty('--px', px);
+      el.style.setProperty('--wy', wy);
     }
-    document.documentElement.style.setProperty('--px', `${scale / dpr}px`);
+    if (ui) place(ui, L.ui);
     ctx.imageSmoothingEnabled = false;
-    const changed = scale !== screen.scale || dpr !== screen.dpr || left !== screen.rect.left || top !== screen.rect.top;
-    Object.assign(screen, { scale, dpr, cssScale: scale / dpr, rect: { left, top, width: cssW, height: cssH } });
+    Object.assign(screen, { scale: L.s * dpr, dpr, cssScale: L.s, view: v, rect: L.ui, world: L.world });
     if (changed) for (const cb of [...listeners]) cb(screen);
     watchDpr(dpr);
   }
@@ -108,7 +199,7 @@ export function createScreen(canvasEl, { ui = null, width = WIDTH, height = HEIG
   return screen;
 }
 
-/** Fills the whole canvas. */
+/** Fills the whole canvas (world coordinates: from (0, 0) to the canvas size, enough to cover the world). */
 export function clear(ctx, color = '#000') {
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -238,16 +329,17 @@ function canvasToBlob(c) {
 }
 
 /**
- * Copies `canvas` (the 180x320 scene) into an off-screen canvas `scale` times
- * larger, nearest neighbour (no smoothing, exact pixels), and encodes it as PNG.
+ * Copies `canvas` (or the `box` of it holding the 180x320 world, see
+ * screen.worldBox()) into an off-screen canvas `scale` times larger, nearest
+ * neighbour (no smoothing, exact pixels), and encodes it as PNG.
  * Draw the scene without the HUD into `canvas` before calling.
- * @returns {Promise<Blob>} image/png (720x1280 for the scene at x4)
+ * @returns {Promise<Blob>} image/png (720x1280 for the world at x4)
  */
-export function capturePNG(canvas, scale = 4) {
+export function capturePNG(canvas, scale = 4, box = null) {
   try {
     const s = Math.max(1, Math.floor(scale) || 1);
-    const { width: w, height: h } = canvas;
-    const src = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+    const { x = 0, y = 0, w = canvas.width, h = canvas.height } = box || {};
+    const src = canvas.getContext('2d').getImageData(x, y, w, h).data;
     const out = makeCanvas(w * s, h * s);
     const c = out.getContext('2d');
     c.imageSmoothingEnabled = false;

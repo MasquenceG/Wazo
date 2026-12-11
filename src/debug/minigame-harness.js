@@ -220,7 +220,7 @@ export default async function run({ canvas, ui }) {
       if (state.game && !state.paused) state.game.update(dt);
     },
     render() {
-      if (state.game) state.game.render(ctx);
+      if (state.game) screen.drawFrame((c) => state.game.render(c));
     },
     onPause() {
       if (state.game && !state.paused) state.game.pause();

@@ -39,8 +39,8 @@ export function takePhoto(app) {
     let pending;
     try {
       // the scene alone, drawn right now into the screen canvas, then copied x4
-      scene.render(app.screen.ctx, { photo: true });
-      pending = capturePNG(app.screen.canvas, P.scale);
+      app.screen.drawFrame((ctx) => scene.render(ctx, { photo: true }));
+      pending = capturePNG(app.screen.canvas, P.scale, app.screen.worldBox());
     } catch (err) {
       pending = Promise.reject(err);
     }

@@ -1,6 +1,52 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { upscaleNearest, photoFilename, shareOrDownload, capturePNG } from '../src/core/renderer.js';
+import { upscaleNearest, photoFilename, shareOrDownload, capturePNG, computeLayout } from '../src/core/renderer.js';
+
+const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6, `${msg}: ${a} vs ${b}`);
+
+test('computeLayout: a tall phone (PWA, notch) is filled edge to edge, the world centred in the safe area', () => {
+  // iPhone 15 installed: 393x852 CSS px, dpr 3, status bar 59 px, home indicator 34 px
+  const L = computeLayout({ vw: 393, vh: 852, dpr: 3, insets: { top: 59, bottom: 34 } });
+  near(L.s, 393 / 180, 'scale fills the width');
+  assert.deepEqual([L.view.width, L.view.x0], [180, 0]);
+  assert.ok(L.view.height * L.s >= 852, 'canvas covers the full height');
+  assert.equal(L.view.y0, 41); // (59 + (759 - 698.7) / 2) / 2.18 = 40.8
+  assert.deepEqual([L.canvas.left, L.canvas.top], [0, 0]);
+  assert.deepEqual([L.ui.left, L.ui.top, L.ui.height], [0, 0, 852]);
+  near(L.ui.width, 393, 'ui spans the width');
+  near(L.world.top, 41 * L.s, 'world top');
+  assert.ok(L.world.top >= 59 && L.world.top + L.world.height <= 852 - 34 + L.s, 'world inside the safe area');
+});
+
+test('computeLayout: Android standalone (no insets) and exact 9:16 screens', () => {
+  const A = computeLayout({ vw: 412, vh: 839, dpr: 2.625 });
+  near(A.s, 412 / 180, 'fills the width');
+  assert.ok(A.view.height * A.s >= 839);
+  assert.equal(A.view.y0, Math.round((839 - 320 * A.s) / 2 / A.s));
+  const B = computeLayout({ vw: 360, vh: 640, dpr: 3 });
+  assert.deepEqual([B.s, B.view.width, B.view.height, B.view.x0, B.view.y0], [2, 180, 320, 0, 0]);
+});
+
+test('computeLayout: a short viewport repeats the side columns and leaves no sliver uncovered', () => {
+  // phone browser with its bars: height-limited, ~5 logical px of side band each side
+  const L = computeLayout({ vw: 393, vh: 660, dpr: 3 });
+  near(L.s, 660 / 320, 'fills the height');
+  assert.ok(L.view.x0 > 0 && L.view.width > 180);
+  assert.ok(L.canvas.left <= 0, 'canvas starts at or before the left edge');
+  assert.ok(L.canvas.left + L.view.width * L.s >= 393, 'and ends at or after the right edge');
+  near(L.world.left, (393 - 180 * L.s) / 2, 'world centred');
+  assert.equal(L.view.y0, 0);
+});
+
+test('computeLayout: desktop keeps an integer scale and dark side bands', () => {
+  const L = computeLayout({ vw: 1920, vh: 1080, dpr: 1 });
+  assert.equal(L.s, 3);
+  assert.deepEqual([L.view.width, L.view.x0], [180, 0]);
+  assert.equal(L.canvas.left, 690);
+  assert.equal(L.view.height, 360);
+  assert.equal(L.view.y0, 20);
+  assert.deepEqual([L.ui.left, L.ui.top, L.ui.width, L.ui.height], [690, 0, 540, 1080]);
+});
 
 test('upscaleNearest: every pixel becomes an exact scale x scale block', () => {
   // 2x2 image: red, green / blue, transparent

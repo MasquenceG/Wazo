@@ -13,7 +13,8 @@ Document de référence pour tous les agents. Toute évolution d'un contrat ci-d
 
 ## Rendu
 
-- Canvas de jeu à **résolution logique 180 × 320** (portrait 9:16), agrandi par **facteur entier** maximal qui tient dans la fenêtre, centré (bandes autour). `imageSmoothingEnabled = false`, CSS `image-rendering: pixelated`.
+- Monde de jeu à **résolution logique 180 × 320** (portrait 9:16). **Plein écran** (`createScreen` / `computeLayout`, `src/core/renderer.js`) : sur téléphone le monde remplit la largeur (facteur fractionnaire dès 4 pixels physiques par pixel logique) et le canvas couvre tout l'écran ; le monde est centré dans la zone sûre (encoche, barre d'accueil) et les bandes au-dessus / en dessous répètent ses lignes de bord (ciel, sol), les colonnes de côté aussi si elles sont étroites. Sur PC : facteur entier, bandes sombres sur les côtés. Les scènes dessinent toujours en coordonnées du monde via `screen.drawFrame(ctx => …)` ; `screen.toLogical` renvoie des coordonnées du monde. `imageSmoothingEnabled = false`, CSS `image-rendering: pixelated`.
+- La couche HTML `#ui` a la largeur du monde et toute la hauteur de l'écran : HUD en haut, barre en bas (zones sûres comprises). Variables CSS : `--px` (pixels CSS par pixel logique), `--wy` (haut du monde dans `#ui`, pour ce qui s'ancre à un point du décor), `--sat` / `--sab` (zones sûres haut / bas).
 - **1 pixel d'asset = 1 pixel logique** : on ne met jamais un sprite à l'échelle dans le monde (net, style Stardew Valley).
 - Le monde, l'oiseau, les décors et les mini-jeux sont dessinés dans le canvas. Les **menus/panneaux** (boutons, inventaire, dialogues, saisie du nom) sont en **HTML/CSS par-dessus**, stylés pixel (bordures épaisses, couleurs de la palette), pour rester lisibles et accessibles.
 

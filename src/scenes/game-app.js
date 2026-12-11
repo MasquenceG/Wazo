@@ -354,9 +354,10 @@ export class GameApp {
   }
 
   render() {
-    const ctx = this.screen.ctx;
-    if (this.scene) this.scene.render(ctx);
-    else clear(ctx, '#2e1d26');
+    this.screen.drawFrame((ctx) => {
+      if (this.scene) this.scene.render(ctx);
+      else clear(ctx, '#2e1d26');
+    });
   }
 
   // -- QA cheats (?cheats=1) -------------------------------------------------------

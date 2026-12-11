@@ -45,7 +45,7 @@ export const fakeSignature = (id) => (String(id).startsWith('visitor.') ? { wave
 /**
  * @returns {{host, log:{hud:object[], ends:object[], audio:Array, birdDraws:number, bg:number, sprites:Set<string>}}}
  */
-export function fakeHost({ seed = 1, rand = null, mode = 'normal', collection = COLLECTION, signature = fakeSignature } = {}) {
+export function fakeHost({ seed = 1, rand = null, mode = 'normal', collection = COLLECTION, signature = fakeSignature, decor = undefined } = {}) {
   const log = { hud: [], ends: [], audio: [], birdDraws: 0, bg: 0, sprites: new Set() };
   const cache = new Map();
   const get = (id) => {
@@ -76,6 +76,7 @@ export function fakeHost({ seed = 1, rand = null, mode = 'normal', collection = 
     mode,
     collection,
     signature,
+    decor,
     setHud(h) {
       log.hud.push({ ...h });
     },

@@ -1,6 +1,6 @@
 // Wazo — popups (one at a time, queued), toasts and the top banner.
 
-import { h, fill, iconOf, button, spriteImg } from './dom.js';
+import { h, fill, iconOf, button, spriteImg, frenchSpacing } from './dom.js';
 import { tt } from './texts-ui.js';
 
 const ICON_OF_KIND = {
@@ -124,7 +124,7 @@ export function createPopups(layers) {
         fill(layers.banner);
         return;
       }
-      if (layers.banner.textContent === text && !layers.banner.hidden) return;
+      if (layers.banner.textContent === frenchSpacing(text) && !layers.banner.hidden) return;
       fill(layers.banner, h('div', { class: 'banner-text' }, text));
       layers.banner.hidden = false;
     },

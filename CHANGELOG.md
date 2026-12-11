@@ -65,6 +65,17 @@
 - Décors : à la Mare, la mangeoire ne chevauche plus le perchoir et aucun visiteur ne se pose sur l'eau ; points revus au Sous-bois (branche collée au chêne, mangeoire posée au sol, visiteur sur la souche) et à la Prairie (visiteurs sur la colline et le fil de clôture, plus dans le ciel).
 - Les visiteurs ne dérivent plus de leur point à force de sautiller (±6 px).
 - Accords : « Dans tes affaires : Framboises ! », « Observation notée : Mésange bleue ! », certificat « amies pour la vie » avec Elle.
+- QA v1.1 :
+  - Balade, « Espèces vues ici » : compté par décor (le carnet retient les décors de chaque observation). Rattrapage des anciennes sauvegardes : une espèce déjà vue compte dans les décors possédés où elle peut venir.
+  - Salut de bienvenue : plus de « Bonsoir » à 4 h. « Coucou, oiseau de nuit ! » avant 5 h, « Bonjour ! » de 5 h à 7 h.
+  - Cache-cache : les pots restent dans une zone propre à chaque décor (`points.pots`, transmise au mini-jeu par `host.decor`). Ils ne chevauchent plus le tronc du Verger ni l'eau de la Mare, et sont posés sur l'appui au Rebord.
+  - Chant en écho : le HUD n'affiche plus la manche deux fois (« Mélodie : n notes » / « Manche x / y »).
+  - Nichoir : point `birdhouseRoof` dans le décor au lieu d'un décalage codé en dur.
+  - Triche `unlockAll` : donne aussi les spéciaux et 10 de chaque fourniture.
+  - Icône d'entrain : un ballon de plage au lieu d'un rond barré qui évoquait un sens interdit.
+  - Casse : « à la boutique », « Le festin d'oiseaux ».
+  - Typographie : espace insécable avant ! ? : ; » et après « dans les panneaux, popups, toasts et HUD des mini-jeux. Le « ! » ne passe plus seul à la ligne.
+  - Pluie de baies vérifiée par simulation (bot, 40 parties par profil), sans changement de réglage. Partie correcte en Normal : environ 16 graines ; Averse : environ 20 ; le plafond n'est jamais atteint.
 
 ## [0.1.0] — 2026-12-10 — MVP avec placeholders
 

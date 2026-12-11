@@ -86,7 +86,8 @@ export const TEXTS = {
   seasons: { spring: 'Printemps', summer: 'Été', autumn: 'Automne', winter: 'Hiver' },
 
   welcome: {
-    hello: { dawn: 'Bonjour !', day: 'Bonjour !', dusk: 'Bonsoir !', night: 'Bonsoir !' },
+    // night = 22 h-minuit ; smallHours = 0-5 h ; earlyMorning = 5-7 h (src/game/welcome.js helloKey)
+    hello: { dawn: 'Bonjour !', day: 'Bonjour !', dusk: 'Bonsoir !', night: 'Bonsoir !', smallHours: 'Coucou, oiseau de nuit !', earlyMorning: 'Bonjour !' },
     back: 'Te revoilà !',
     short: ["{name} t'attendait sur son perchoir.", '{name} est content{e} de te revoir !', '{name} gonfle ses plumes de joie.'],
     away: 'Pendant ton absence, {name} {first} et {second}.',
@@ -121,7 +122,7 @@ export const TEXTS = {
     refused: {
       full: "{name} n'a plus faim. {Il} secoue la tête.",
       clean: "{name} trempe une patte… et ressort : pas besoin de bain aujourd'hui !",
-      noFood: "Il n'en reste plus. Tu en trouveras à la Boutique.",
+      noFood: "Il n'en reste plus. Tu en trouveras à la boutique.",
       locked: 'Ça se débloque au niveau {level}.',
       seeds: 'Pas assez de graines.',
       phase: 'Pas tout de suite !',
@@ -173,8 +174,8 @@ export const TEXTS = {
     echo: {
       name: 'Chant en écho',
       rules: "Écoute la mélodie de {name}, puis touche les fleurs dans le même ordre.",
-      hudLeft: 'Manche {round}',
-      hudRight: '{round} / {max}',
+      hudLeft: 'Mélodie : {notes} notes', // length of the melody to repeat (the round is on the right)
+      hudRight: 'Manche {round} / {max}',
       joker: 'Oups ! On la refait ensemble ?',
       end: 'On a chanté {n} notes ensemble !',
       win: 'Douze manches ! Quel duo !',
@@ -268,7 +269,7 @@ export const TEXTS = {
     cuddle: 'Câlin (appui long sur {lui|elle})',
     friendForLife: "{Ami|Amie} pour la vie : médaille, teinte Or et certificat d'amitié",
     weekly: 'Le Défi de la semaine',
-    feast: "Le Festin d'oiseaux (en boutique)",
+    feast: "Le festin d'oiseaux (en boutique)",
     'minigame.pairs': 'Mini-jeu : Jeu des paires',
     planter: 'La jardinière (sachets de graines en boutique)',
     display: 'Exposer un trésor près du nid',
@@ -385,7 +386,7 @@ export const TEXTS = {
     choose: 'Que mettre dans la mangeoire ?',
     feast: 'Festin (×{n})',
     feastFilled: 'Un festin dans la mangeoire ! Les oiseaux rares vont adorer.',
-    noFeast: "Pas de festin en réserve : il y en a à la Boutique.",
+    noFeast: 'Pas de festin en réserve : il y en a à la boutique.',
   },
 
   weekly: {

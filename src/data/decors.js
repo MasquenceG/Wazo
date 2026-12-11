@@ -13,9 +13,12 @@
 //   feeder     feeder (prop.feeder 24x32)
 //   pumpkin    prop.pumpkin during the 'pumpkins' event
 //   planter    planter (prop.planter 24x32, level 9), every decor (v1.1)
-//   birdhouse  birdhouse (prop.birdhouse 24x32, level 15), orchard only (v1.1); also the
-//              5th arrival point of the tits once the birdhouse is finished
+//   birdhouse  birdhouse (prop.birdhouse 24x32, level 15), orchard only (v1.1)
+//   birdhouseRoof  feet of a tit landing on the finished birdhouse's roof: the 5th arrival
+//              point of the tits (top of the 'done' frame; move it with the real sprite)
 //   visitors   4 arrival points of wild visitors (feet)
+//   pots       Cache-cache: y = pot centre line, [xMin, xMax] = free band the visible pots
+//              (26 px wide, mg.pot) stay in, so that none stands over a trunk, the water...
 // thumb: top-left corner of the 60x60 crop used as the decor card in the Walk panel.
 // ambience: key of the generative ambience loop (src/core/audio.js).
 // particlesMaxY: season particles drawn only above this y (window: behind the glass).
@@ -38,12 +41,14 @@ export const DECORS = [
       pumpkin: { x: 64, y: 286 },
       planter: { x: 88, y: 290 },
       birdhouse: { x: 28, y: 206 },
+      birdhouseRoof: { x: 28, y: 179 }, // ridge of prop.birdhouse:done, 27 px above its base
       visitors: [
         { x: 30, y: 276 },
         { x: 70, y: 170 },
         { x: 150, y: 240 },
         { x: 120, y: 276 },
       ],
+      pots: { y: 220, xMin: 46, xMax: 180 }, // right of the apple tree trunk (x <= 45)
     },
     thumb: { x: 10, y: 100 },
   },
@@ -70,6 +75,7 @@ export const DECORS = [
         { x: 120, y: 270 }, // front bank, under the pontoon
         { x: 162, y: 236 }, // on the pontoon deck
       ],
+      pots: { y: 280, xMin: 20, xMax: 170 }, // front bank, below the water
     },
     thumb: { x: 20, y: 200 },
   },
@@ -95,6 +101,7 @@ export const DECORS = [
         { x: 96, y: 278 }, // ground, among dead leaves
         { x: 128, y: 245 }, // top of the mossy stump
       ],
+      pots: { y: 282, xMin: 4, xMax: 176 }, // ground, in front of the oak, the birches and the stump
     },
     thumb: { x: 100, y: 100 },
   },
@@ -120,6 +127,7 @@ export const DECORS = [
         { x: 40, y: 280 }, // grass
         { x: 150, y: 258 }, // poppies, foot of the post
       ],
+      pots: { y: 278, xMin: 4, xMax: 176 }, // grass, in front of the fence post (base y ~262)
     },
     thumb: { x: 100, y: 140 },
   },
@@ -147,6 +155,7 @@ export const DECORS = [
         { x: 120, y: 170 },
         { x: 76, y: 170 },
       ],
+      pots: { y: 252, xMin: 22, xMax: 158 }, // on the sill, between the curtains
     },
     thumb: { x: 16, y: 108 },
   },

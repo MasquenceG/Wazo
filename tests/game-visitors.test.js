@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { local, newGame, setLevel, find, findAll, sequence } from './game-helpers.js';
-import { act, getEligibleVisitors, pickVisitor, getCarnet, getVisitorCheckSec, concertCast } from '../src/game/store.js';
+import { act, getEligibleVisitors, pickVisitor, getCarnet, getVisitorCheckSec, concertCast, getWalk, serialize, loadGame } from '../src/game/store.js';
 import { mulberry32 } from '../src/game/rng.js';
 import { VISITORS } from '../src/data/visitors.js';
+import { DECORS } from '../src/data/decors.js';
 
 const DAY_IDS = VISITORS.filter((v) => !v.night).map((v) => v.id);
 
@@ -197,6 +198,84 @@ test('Grand Concert cast: the 4 most observed species (owl included), ties by th
   add('visitor.robin', 1, 1);
   assert.deepEqual(concertCast(state), ['visitor.robin']);
 });
+test('finished birdhouse: the tits may land on its roof, a point of the decor data (birdhouseRoof)', () => {
+  const { state } = newGame();
+  setLevel(state, 15);
+  seenAll(state, 0);
+  state.days.count = 30;
+  const june = local(2027, 6, 10, 12);
+  const roof = DECORS.find((d) => d.id === 'bg.orchard').points.birdhouseRoof;
+  assert.deepEqual(roof, { x: 28, y: 179 });
+  const draw = () => {
+    const rand = mulberry32(7);
+    const out = [];
+    for (let i = 0; i < 6000; i++) {
+      const p = pickVisitor(state, june, rand);
+      if (p) out.push(p);
+    }
+    return out;
+  };
+  assert.ok(!draw().some((p) => p.birdhouse), 'not before the last step');
+  state.owned.specials = ['special.birdhouse1', 'special.birdhouse2', 'special.birdhouse3'];
+  const picks = draw();
+  const onRoof = picks.filter((p) => p.birdhouse);
+  assert.ok(onRoof.length > 10);
+  for (const p of onRoof) {
+    assert.ok(['visitor.bluetit', 'visitor.greattit'].includes(p.id), p.id);
+    assert.equal(p.point, 4);
+    assert.deepEqual(p.pos, roof);
+  }
+  state.decor = 'bg.woods';
+  state.owned.decors.push('bg.woods');
+  assert.ok(!draw().some((p) => p.birdhouse), 'orchard only');
+});
+
+test('Walk « Espèces vues ici »: a species counts only in the decors where it was observed', () => {
+  const { state, now } = newGame();
+  setLevel(state, 7);
+  state.owned.decors.push('bg.woods');
+  const card = (d) => getWalk(state).find((x) => x.id === d);
+  act(state, { type: 'observe', species: 'visitor.robin' }, now); // in the orchard
+  act(state, { type: 'observe', species: 'visitor.bluetit' }, now);
+  assert.deepEqual(state.carnet['visitor.robin'].decors, ['bg.orchard']);
+  assert.equal(card('bg.orchard').speciesSeen, 2);
+  assert.equal(card('bg.woods').speciesSeen, 0, 'robin and blue tit live in the woods too, but were not seen there');
+  assert.equal(card('bg.meadow').speciesSeen, 0, 'never been there');
+  assert.equal(card('bg.woods').speciesTotal, 14);
+  act(state, { type: 'setDecor', decor: 'bg.woods' }, now);
+  act(state, { type: 'observe', species: 'visitor.robin' }, now);
+  act(state, { type: 'observe', species: 'visitor.robin' }, now);
+  assert.deepEqual(state.carnet['visitor.robin'].decors, ['bg.orchard', 'bg.woods'], 'each decor once');
+  assert.deepEqual(card('bg.woods').speciesSeenIds, ['visitor.robin']);
+  assert.equal(card('bg.orchard').speciesSeen, 2);
+});
+
+test('« Espèces vues ici » on an older save (entries without decors): owned decors where the species lives, never the others', () => {
+  const { state, now } = newGame();
+  setLevel(state, 7);
+  state.owned.decors = ['bg.orchard', 'bg.pond'];
+  for (const id of ['visitor.robin', 'visitor.blackbird', 'visitor.wagtail', 'visitor.owl']) state.carnet[id] = { count: 2, firstSeen: now, lastSeen: now };
+  // before the save is reloaded, the selector already uses the same fallback
+  assert.equal(getWalk(state).find((x) => x.id === 'bg.woods').speciesSeen, 0);
+  const { state: s } = loadGame(serialize(state), now + 60000);
+  assert.deepEqual(s.carnet['visitor.robin'].decors, ['bg.orchard']);
+  assert.deepEqual(s.carnet['visitor.blackbird'].decors, ['bg.orchard'], 'woods and meadow not owned');
+  assert.deepEqual(s.carnet['visitor.wagtail'].decors, ['bg.pond']);
+  assert.deepEqual(s.carnet['visitor.owl'].decors, ['bg.orchard', 'bg.pond']);
+  const card = (d) => getWalk(s).find((x) => x.id === d);
+  assert.equal(card('bg.orchard').speciesSeen, 3);
+  assert.equal(card('bg.pond').speciesSeen, 2);
+  assert.equal(card('bg.woods').speciesSeen, 0);
+  assert.equal(card('bg.meadow').speciesSeen, 0);
+  assert.equal(card('bg.window').speciesSeen, 0);
+  // a decor bought later only counts what is observed there from then on
+  s.owned.decors.push('bg.woods');
+  assert.equal(getWalk(s).find((x) => x.id === 'bg.woods').speciesSeen, 0);
+  // reloading again changes nothing (no duplicate, no re-backfill)
+  const again = loadGame(serialize(s), now + 120000).state;
+  assert.deepEqual(again.carnet['visitor.robin'].decors, ['bg.orchard']);
+});
+
 test('Return of the swallows: swallow guaranteed on the first pond / meadow visit, until observed', () => {
   const { state } = newGame();
   setLevel(state, 7);

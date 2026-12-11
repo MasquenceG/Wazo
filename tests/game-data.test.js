@@ -102,6 +102,10 @@ test('decors: 5 decors with every scene point inside 180x320, planter everywhere
   assert.deepEqual(orchard.visitors, [{ x: 30, y: 276 }, { x: 70, y: 170 }, { x: 150, y: 240 }, { x: 120, y: 276 }]);
   assert.deepEqual(orchard.planter, { x: 88, y: 290 });
   assert.deepEqual(orchard.birdhouse, { x: 28, y: 206 });
+  // the roof point of the tits sits on the birdhouse sprite (24x32 above its base), never elsewhere
+  assert.equal(DECORS.filter((d) => d.points.birdhouseRoof).length, 1);
+  assert.equal(orchard.birdhouseRoof.x, orchard.birdhouse.x);
+  assert.ok(orchard.birdhouseRoof.y < orchard.birdhouse.y && orchard.birdhouseRoof.y > orchard.birdhouse.y - 32);
   assert.deepEqual(DECORS.map((d) => [d.level, d.price]), [[1, 0], [3, 250], [5, 450], [7, 700], [12, 2000]]);
   assert.equal(DECORS[4].particlesMaxY, 200);
   assert.deepEqual(PERCHES.map((p) => p.id), ['perch.branch', 'perch.log', 'perch.ring', 'perch.swing', 'perch.teacup', 'perch.cherry', 'perch.moon']);

@@ -69,7 +69,8 @@ export default {
 
     function refreshHud() {
       const round = s.run.round;
-      hud.set({ left: text('echo.hudLeft', { round }), right: text('echo.hudRight', { round, max: E.maxRounds }) });
+      // left: length of the melody to repeat ; right: the round (shown once)
+      hud.set({ left: text('echo.hudLeft', { notes: E.seqLength(round) }), right: text('echo.hudRight', { round, max: E.maxRounds }) });
     }
 
     function finish(result) {

@@ -4,8 +4,17 @@ import { spriteDataURL } from '../core/assets.js';
 import { pixelIconURL } from './pixel-icons.js';
 
 /**
+ * French typography of displayed texts (pure): a no-break space before ! ? : ; » and
+ * after «, so that the punctuation never wraps alone onto a new line (QA v1.1).
+ */
+export function frenchSpacing(s) {
+  return String(s).replace(/ ([!?:;»])/g, ' $1').replace(/« /g, '« ');
+}
+
+/**
  * h('div', { class: 'x', onclick: fn, style: {...}, dataset: {...} }, ...children)
  * Attributes false / null / undefined are skipped; true -> empty attribute.
+ * Text children (and `text`) go through frenchSpacing.
  */
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
@@ -15,7 +24,7 @@ export function h(tag, attrs = {}, ...children) {
     else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
     else if (k === 'dataset') Object.assign(el.dataset, v);
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
-    else if (k === 'text') el.textContent = v;
+    else if (k === 'text') el.textContent = frenchSpacing(v);
     else if (k === 'value') el.value = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
@@ -26,7 +35,7 @@ export function h(tag, attrs = {}, ...children) {
 function append(el, children) {
   for (const c of children.flat(Infinity)) {
     if (c == null || c === false) continue;
-    el.append(c.nodeType ? c : document.createTextNode(String(c)));
+    el.append(c.nodeType ? c : document.createTextNode(typeof c === 'string' ? frenchSpacing(c) : String(c)));
   }
 }
 

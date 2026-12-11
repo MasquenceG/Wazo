@@ -4,7 +4,7 @@
 import { TUNING } from '../data/tuning.js';
 import { SPRITES } from '../data/sprites.js';
 import { COLORS } from '../data/colors.js';
-import { ACCESSORIES } from '../data/items.js';
+import { ACCESSORIES, SPECIALS, SUPPLIES } from '../data/items.js';
 import { DECORS, PERCHES } from '../data/decors.js';
 import { createScreen, clear } from '../core/renderer.js';
 import { loadAssets } from '../core/assets.js';
@@ -420,7 +420,10 @@ export class GameApp {
         if (!VISITOR_BY_ID.has(full)) return `inconnu : ${full}`;
         return app.do('forceVisitor', full) ? full : 'scène principale requise';
       },
-      /** Level 10, 5000 seeds, every color / accessory / decor / perch. */
+      /**
+       * Last level (20), 5000 seeds, every color / accessory / decor / perch, every special
+       * object (music box, the 3 birdhouse steps) and supplies (bubble baths, feasts, seed packets).
+       */
       unlockAll() {
         const s = ensure();
         const st = s.state;
@@ -432,6 +435,10 @@ export class GameApp {
         for (const d of DECORS) if (!st.owned.decors.includes(d.id)) st.owned.decors.push(d.id);
         for (const p of PERCHES) if (!st.owned.perches.includes(p.id)) st.owned.perches.push(p.id);
         st.owned.feeder = true;
+        st.owned.specials = st.owned.specials || [];
+        for (const sp of SPECIALS) if (!st.owned.specials.includes(sp.id)) st.owned.specials.push(sp.id);
+        st.supplies = st.supplies || {};
+        for (const sup of SUPPLIES) st.supplies[sup.id] = Math.max(st.supplies[sup.id] || 0, 10);
         s.save();
         app.quietly(() => s.dispatch(ctx.events));
         app.ui.toast('Cheat : tout est débloqué');

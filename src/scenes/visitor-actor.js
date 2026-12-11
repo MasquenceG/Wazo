@@ -9,13 +9,13 @@ import { drawAt } from './world.js';
 
 const FLY_SPEED = 95;
 const HOP_RANGE = 6; // px around its point (a random walk of hops would drift off narrow spots)
-const ROOF_DY = 27; // birdhouse base -> top of its roof (prop.birdhouse 24x32, origin at the bottom)
+const ROOF_HOP_RANGE = 3; // on the narrow birdhouse roof
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 export class VisitorActor {
   /**
-   * @param {{ id: string, point: number, pos?: {x, y}, staySec: number, still?: boolean }} pick from pickVisitor()
-   *   point 4 = the birdhouse roof: `pos` is used and the visitor stays there.
+   * @param {{ id: string, point: number, pos?: {x, y}, birdhouse?: boolean, staySec: number, still?: boolean }} pick from pickVisitor()
+   *   point 4 = the birdhouse roof: `pos` (decor.points.birdhouseRoof, feet) is used and the visitor stays there.
    *   still: no flight to another point (Grand Concert).
    * @param {object} decor decor data (points.visitors, points.ground)
    */
@@ -24,11 +24,9 @@ export class VisitorActor {
     this.decor = decor;
     const list = decor.points.visitors;
     const own = pick.pos && (pick.point >= list.length || pick.birdhouse);
-    // birdhouse: pos = base of prop.birdhouse (24x32); the feet land on its roof
-    const roofDy = pick.birdhouse ? ROOF_DY : 0;
-    this.points = own ? [{ x: pick.pos.x, y: pick.pos.y - roofDy }] : list;
+    this.points = own ? [{ x: pick.pos.x, y: pick.pos.y }] : list;
     this.pointIndex = own ? 0 : pick.point % this.points.length;
-    this.hopRange = roofDy ? 3 : HOP_RANGE;
+    this.hopRange = pick.birdhouse ? ROOF_HOP_RANGE : HOP_RANGE;
     this.still = !!pick.still;
     this.stayMs = pick.staySec * 1000;
     this.sprite = getSprite(pick.id);

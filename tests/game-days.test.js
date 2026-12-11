@@ -171,3 +171,18 @@ test('welcome text: back, short absence, ambient text with activities', () => {
   assert.match(find(loadGame(text, now + 2 * H).events, 'welcome').text, /Pépin/);
   assert.match(find(loadGame(text, now + 20 * H).events, 'welcome').text, /^Pendant ton absence, Pépin .+ et .+\.$/);
 });
+
+test('welcome greeting follows the hour: no « Bonsoir » at 4 h in the morning', () => {
+  const { state } = newGame({ now: local(2026, 12, 10, 10) });
+  const text = serialize(state);
+  const hello = (h, d = 11) => find(loadGame(text, local(2026, 12, d, h, 30)).events, 'welcome').hello;
+  assert.equal(hello(8), 'Bonjour !');
+  assert.equal(hello(15), 'Bonjour !');
+  assert.equal(hello(20), 'Bonsoir !');
+  assert.equal(hello(23), 'Bonsoir !');
+  assert.equal(hello(0), 'Coucou, oiseau de nuit !');
+  assert.equal(hello(4), 'Coucou, oiseau de nuit !');
+  assert.equal(hello(5), 'Bonjour !');
+  assert.equal(hello(6), 'Bonjour !');
+  assert.equal(find(loadGame(text, local(2026, 12, 11, 4)).events, 'welcome').period, 'night', 'the period itself is unchanged');
+});

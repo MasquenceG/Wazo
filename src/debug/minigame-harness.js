@@ -128,6 +128,7 @@ export default async function run({ canvas, ui }) {
   const host = {
     width: screen.width,
     height: screen.height,
+    decor: DECOR,
     drawBackground(c) {
       clear(c, '#000');
       drawSprite(c, bg, 0, 0, 0);

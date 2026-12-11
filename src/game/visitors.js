@@ -12,6 +12,7 @@ import { addSeeds, grant } from './rewards.js';
 import { progressQuests } from './quests.js';
 import { progressWeekly, weeklyEffect } from './weekly.js';
 import { getActiveEvents } from './calendar.js';
+import { legacySeenDecors } from './state.js';
 import { t } from './text.js';
 
 const V = TUNING.visitor;
@@ -115,10 +116,10 @@ export function guaranteedVisitor(state, now) {
 function arrival(state, id, rand) {
   const decor = DECOR_BY_ID.get(state.decor) || DECORS[0];
   const points = decor.points.visitors.length || V.points;
-  // Birdhouse finished (orchard): the tits may land on its roof, 5th arrival point.
-  const roof = decor.points.birdhouse && isBirdhouseDone(state) && TUNING.birdhouse.species.includes(id);
+  // Birdhouse finished (orchard): the tits may land on its roof (points.birdhouseRoof), 5th arrival point.
+  const roof = decor.points.birdhouseRoof && isBirdhouseDone(state) && TUNING.birdhouse.species.includes(id);
   const point = randInt(rand, 0, roof ? points : points - 1);
-  const pos = point < points ? decor.points.visitors[point] : decor.points.birdhouse;
+  const pos = point < points ? decor.points.visitors[point] : decor.points.birdhouseRoof;
   return {
     id,
     point,
@@ -136,7 +137,8 @@ function arrival(state, id, rand) {
  * @param {number} now
  * @param {() => number} rand
  * @returns {{ id: string, point: number, pos: {x, y}, birdhouse: boolean, staySec: number, guaranteed: boolean } | null}
- *   point = index of decor.points.visitors (4 = the birdhouse roof, pos is resolved anyway)
+ *   point = index of decor.points.visitors (4 = the birdhouse roof: pos = decor.points.birdhouseRoof,
+ *   the feet of the visitor ; pos is resolved anyway)
  */
 export function pickVisitor(state, now, rand) {
   if (state.phase !== 'play' && state.phase !== 'tutorial') return null;
@@ -179,9 +181,12 @@ export function observe(ctx, species) {
     ctx.events.push({ type: 'refused', action: 'observe', reason: 'unknown' });
     return;
   }
-  const entry = state.carnet[species] || (state.carnet[species] = { count: 0, firstSeen: now, lastSeen: now });
+  const entry = state.carnet[species] || (state.carnet[species] = { count: 0, firstSeen: now, lastSeen: now, decors: [] });
   entry.count += 1;
   entry.lastSeen = now;
+  // Per-decor tracking (Walk cards "Espèces vues ici").
+  if (!Array.isArray(entry.decors)) entry.decors = legacySeenDecors(state, species);
+  if (state.decor && !entry.decors.includes(state.decor)) entry.decors.push(state.decor);
   const S = V.seeds;
   let seeds = 0;
   let kind = 'again';
@@ -278,8 +283,18 @@ export function getCarnet(state, now = null) {
   };
 }
 
-/** Species already seen in a decor (Walk cards). */
+/**
+ * Species already observed IN this decor (Walk cards), out of the species that can come
+ * there. Uses carnet[id].decors (filled by observe); an entry without it (older save)
+ * falls back to legacySeenDecors.
+ */
 export function speciesSeenIn(state, decor) {
   const all = VISITORS.filter((v) => rarityIn(v, decor));
-  return { seen: all.filter((v) => state.carnet[v.id]).map((v) => v.id), total: all.length };
+  const seenHere = (v) => {
+    const entry = state.carnet[v.id];
+    if (!entry) return false;
+    const decors = Array.isArray(entry.decors) ? entry.decors : legacySeenDecors(state, v.id);
+    return decors.includes(decor);
+  };
+  return { seen: all.filter(seenHere).map((v) => v.id), total: all.length };
 }

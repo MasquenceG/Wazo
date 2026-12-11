@@ -4,7 +4,10 @@ import { hideParams } from '../src/game/minigame-rules.js';
 import { mulberry32 } from '../src/game/rng.js';
 import { fakeHost, lastHud, runUntil, stubCtx } from './minigames-helpers.js';
 import hide from '../src/minigames/hide.js';
-import { roundConfig, potXs, applySwap, finalSlot, genSwaps, swapPose, potAt } from '../src/minigames/hide-logic.js';
+import { roundConfig, potXs, potZone, applySwap, finalSlot, genSwaps, swapPose, potAt, POT_VISIBLE_W } from '../src/minigames/hide-logic.js';
+import { DECORS } from '../src/data/decors.js';
+import { SPRITES } from '../src/data/sprites.js';
+import { paintPlaceholder } from '../src/core/assets.js';
 
 const H = hideParams('normal');
 const HH = hideParams('challenge');
@@ -31,6 +34,65 @@ test('pots are evenly spaced, centred, inside the screen and never overlap', () 
   }
   assert.deepEqual(potXs(3), [44, 90, 136]);
   assert.deepEqual(potXs(5), [20, 55, 90, 125, 160]);
+});
+
+/** Pot centres as hide.js computes them in a decor zone. */
+const zoneXs = (n, z) => potXs(n, { xMin: z.xMin, xMax: z.xMax, potW: POT_VISIBLE_W, margin: 0 });
+const hex = (img, x, y) => {
+  const i = (y * img.width + x) * 4;
+  return `#${[0, 1, 2].map((k) => img.data[i + k].toString(16).padStart(2, '0')).join('')}`;
+};
+
+test('pots per decor (QA v1.1): every decor has a pot line, 3 / 4 / 5 visible pots stay in its band without overlapping', () => {
+  for (const d of DECORS) {
+    const z = potZone(d.id);
+    assert.ok(z && z.y > 200 && z.y + 13 < 300, `${d.id}: pot line on the ground`);
+    for (const n of [3, 4, 5]) {
+      const xs = zoneXs(n, z);
+      const gaps = xs.slice(1).map((x, i) => x - xs[i]);
+      assert.ok(gaps.every((g) => g >= POT_VISIBLE_W && Math.abs(g - gaps[0]) <= 1), `${d.id} ${n}: ${xs}`);
+      assert.ok(xs[0] - 13 >= z.xMin && xs[n - 1] + 12 < z.xMax && xs[n - 1] + 12 < 180, `${d.id} ${n}: ${xs} in [${z.xMin}, ${z.xMax}]`);
+    }
+  }
+  assert.equal(potZone('bg.nowhere'), null);
+});
+
+test('orchard: no pot stands over the apple tree trunk, in Normal (3-5 pots) and Défi (4-5 pots)', () => {
+  const img = paintPlaceholder(SPRITES['bg.orchard'], 'bg.orchard');
+  const TRUNK = new Set(['#2e1d26', '#d9a066', '#a0663d', '#66402c']);
+  const z = potZone('bg.orchard');
+  let trunkRight = 0;
+  for (let y = z.y - 16; y <= z.y + 15; y++) {
+    let x = 30; // inside the trunk
+    while (TRUNK.has(hex(img, x + 1, y))) x += 1;
+    trunkRight = Math.max(trunkRight, x);
+  }
+  assert.ok(trunkRight >= 40 && trunkRight < 50, `trunk right edge ${trunkRight}`);
+  for (const n of [3, 4, 5]) assert.ok(zoneXs(n, z)[0] - 13 > trunkRight, `${n} pots: ${zoneXs(n, z)}`);
+});
+
+test('pond: the pots stand on the front bank, not on the water', () => {
+  const img = paintPlaceholder(SPRITES['bg.pond'], 'bg.pond');
+  const WATER = new Set(['#4a95d1', '#a6e0f0', '#2c5f99']);
+  const z = potZone('bg.pond');
+  for (const n of [3, 4, 5]) {
+    for (const x of zoneXs(n, z)) for (let dx = -12; dx <= 12; dx += 4) assert.ok(!WATER.has(hex(img, x + dx, z.y + 13)), `${n} pots, x ${x + dx}`);
+  }
+});
+
+test('the game puts its pots on the decor line (host.decor), the default line without it', () => {
+  for (const [decor, mode] of [['bg.orchard', 'normal'], ['bg.window', 'challenge'], ['bg.woods', 'challenge']]) {
+    const { host } = fakeHost({ seed: 2, mode, decor });
+    const game = hide.create(host);
+    const z = potZone(decor);
+    const d = game.debug();
+    assert.equal(d.potY, z.y, decor);
+    assert.deepEqual(d.xs, zoneXs(d.pots.length, z), decor);
+  }
+  const { host } = fakeHost({ seed: 2 });
+  const d = hide.create(host).debug();
+  assert.equal(d.potY, H.potsY);
+  assert.deepEqual(d.xs, potXs(3));
 });
 
 test('swaps move the bird slot like a shell game', () => {

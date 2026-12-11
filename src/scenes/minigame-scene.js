@@ -61,6 +61,7 @@ export class MinigameScene {
       weeklyEffect: weeklyEffect(this.state, this.app.session.now()),
       width: W,
       height: H,
+      decor: this.state.decor, // current decor id (drawn by drawBackground; Cache-cache places its pots on it)
       drawBackground(ctx) {
         drawDecor(ctx, scene.state.decor);
         darken(ctx, TUNING.minigame.backgroundDarken);

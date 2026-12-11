@@ -117,6 +117,7 @@ export default {
 // host.mode                           'normal' | 'challenge' (v1.1 : mode Défi, GDD §4.4)
 // host.collection                     { species: [ids observés], treasures: [ids possédés], foods: [ids] } (faces du Jeu des paires)
 // host.signature(speciesId)           signature sonore d'une espèce (pour audio.visitorCall), ou null
+// host.decor                          (facultatif) id du décor courant ; Cache-cache pose ses pots sur sa ligne points.pots (src/data/decors.js)
 // host.end({ completed, score, rounds, found, moves })   fin de partie (moves : Jeu des paires, nombre de coups) → la scène appelle act(state, {type:'minigameEnd', game:id, result}) puis affiche l'écran de résultat
 ```
 

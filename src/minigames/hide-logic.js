@@ -2,6 +2,10 @@
  * Cache-cache — pure rules (GDD §4.4 C, Normal and Défi « Grand cache-cache »),
  * no DOM. `H` = hideParams(mode) of src/game/minigame-rules.js (rounds, potsAt, swapsAt, swapMsAt).
  */
+import { DECORS } from '../data/decors.js';
+
+/** Opaque width of mg.pot (columns 3..28 of its 32x32 frame): what must not overlap. */
+export const POT_VISIBLE_W = 26;
 
 /** Pots, swaps and swap duration (ms) of round r (1-based). */
 export function roundConfig(r, H) {
@@ -9,14 +13,26 @@ export function roundConfig(r, H) {
 }
 
 /**
- * Centres x of n pots, evenly spaced and centred, never overlapping (gap ≥ potSize)
- * and inside the screen with `margin` px on each side.
+ * Where the pots stand in a decor (src/data/decors.js points.pots): { y, xMin, xMax } =
+ * pot centre line and the free band the visible pots stay in (on the ground, clear of the
+ * orchard trunk, the pond water, the sill curtains). null = no data (default line).
  */
-export function potXs(n, { width = 180, potSize = 32, margin = 4, maxGap = 46 } = {}) {
-  if (n <= 1) return [Math.round(width / 2)];
-  const span = width - 2 * margin - potSize; // first centre → last centre
-  const gap = Math.min(maxGap, Math.floor(span / (n - 1)));
-  const x0 = width / 2 - (gap * (n - 1)) / 2;
+export function potZone(decorId) {
+  const d = DECORS.find((x) => x.id === decorId);
+  return d && d.points.pots ? { ...d.points.pots } : null;
+}
+
+/**
+ * Centres x of n pots, evenly spaced and centred in [xMin, xMax] (default: the screen),
+ * never overlapping (gap ≥ potW, the pot's width) and `margin` px inside the band.
+ */
+export function potXs(n, { width = 180, potSize = 32, margin = 4, maxGap = 46, xMin = 0, xMax = width, potW = potSize } = {}) {
+  const lo = xMin + margin + potW / 2; // first possible centre
+  const hi = xMax - margin - potW / 2; // last possible centre
+  const mid = (lo + hi) / 2;
+  if (n <= 1) return [Math.round(mid)];
+  const gap = Math.min(maxGap, Math.floor((hi - lo) / (n - 1)));
+  const x0 = mid - (gap * (n - 1)) / 2;
   return Array.from({ length: n }, (_, i) => Math.round(x0 + i * gap));
 }
 

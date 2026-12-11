@@ -1,7 +1,7 @@
 // Wazo — shape of the saved state (GDD §4.11) and its defaults. Pure.
 
 import { TUNING } from '../data/tuning.js';
-import { ROBE_BY_ID, START_COLORS } from './catalog.js';
+import { ROBE_BY_ID, START_COLORS, VISITOR_BY_ID } from './catalog.js';
 import { hashString } from './rng.js';
 import { dayKey } from './time.js';
 
@@ -60,7 +60,7 @@ export function createState({ now, seed }) {
     },
     decor: TUNING.start.decor,
     perch: TUNING.start.perch,
-    carnet: {}, // visitor id -> { count, firstSeen, lastSeen }
+    carnet: {}, // visitor id -> { count, firstSeen, lastSeen, decors: [decor ids where it was observed] }
     treasures: [],
     display: [null, null], // treasures shown by the nest (slot 2 from level 17)
     days: { count: 0, lastDayKey: null, played: [] },
@@ -102,10 +102,32 @@ export function fillDefaults(target, defaults) {
   return target;
 }
 
+/**
+ * Decors where a species of the bird book counts as seen, for an entry saved before
+ * `carnet[id].decors` existed (v1.0 saves, early v1.1 saves): the owned decors where the
+ * species can come. Generous on purpose (never punitive): a species seen before the
+ * per-decor tracking is counted in every owned decor it lives in, and never in a decor
+ * that is not owned yet.
+ * @returns {string[]}
+ */
+export function legacySeenDecors(state, speciesId) {
+  const def = VISITOR_BY_ID.get(speciesId);
+  const owned = state.owned && Array.isArray(state.owned.decors) ? state.owned.decors : [];
+  if (!def) return [];
+  return owned.filter((d) => def.decors[d] || def.decors['*']);
+}
+
 /** Fill any field missing from a (migrated) save. */
 export function normalizeState(raw) {
   const defaults = createState({ now: Number(raw.lastTick) || 0, seed: raw.seed });
   // A loaded game keeps its own daily block: don't merge a default day key into it.
   if (isPlainObject(raw.daily)) defaults.daily = { ...defaults.daily, dayKey: raw.daily.dayKey ?? defaults.daily.dayKey };
-  return fillDefaults(raw, defaults);
+  const state = fillDefaults(raw, defaults);
+  // Bird book entries without the per-decor tracking: see legacySeenDecors.
+  if (isPlainObject(state.carnet)) {
+    for (const [id, entry] of Object.entries(state.carnet)) {
+      if (isPlainObject(entry) && !Array.isArray(entry.decors)) entry.decors = legacySeenDecors(state, id);
+    }
+  }
+  return state;
 }

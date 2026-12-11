@@ -13,9 +13,10 @@ Tout le jeu jouable avec des sprites provisoires générés en code (voir [docs/
 - [x] QA navigateur mobile (recette complète, défauts corrigés : voir CHANGELOG)
 - [x] Deux onglets ouverts : l'onglet devancé se met en pause au lieu d'écraser la sauvegarde
 - [x] Service worker vérifié sur HTTPS (actif sur GitHub Pages, cache `wazo-v1`, `wazo-v2` depuis la v1.1)
-- [ ] Équilibrage : Pluie de baies rapporte vite le plafond de 30 graines (scores de 100+ contre 40-55 prévus) ; visiteurs un peu plus fréquents les premiers jours
+- [x] Équilibrage de la Pluie de baies (réglages v1.1, vérifié par simulation : partie correcte 15-20 graines, plafond seulement sur une partie quasi parfaite)
+- [ ] Équilibrage : visiteurs un peu plus fréquents les premiers jours
 - [x] Popup de niveau qui masquait la mue (la mue se joue après, puis son popup)
-- [ ] Cosmétique (avec le vrai pixel art) : HUD de l'écho en double, icône d'entrain, pot de gauche sur le tronc, « Bonsoir » à 4 h
+- [x] Cosmétique : HUD de l'écho en double, icône d'entrain, pots sur le tronc (zone de pots par décor), « Bonsoir » à 4 h
 - [x] Mise en ligne : https://masquenceg.github.io/Wazo/ (déployé par GitHub Actions à chaque push sur `main`)
 - [ ] Test sur le vrai téléphone (installation sur l'écran d'accueil, son, sauvegarde persistante sur iOS)
 
@@ -23,7 +24,9 @@ Tout le jeu jouable avec des sprites provisoires générés en code (voir [docs/
 
 - [x] Phase A : logique (20 niveaux, sauvegarde v2, défi de la semaine, modes Défi et médailles, jardinière, nichoir, trésors exposés, concert), sprites placeholders, audio (musique, ambiance fenêtre, séquences)
 - [x] Phase B : scènes et UI (popups v1.1, Normal / Défi, médailles, défi de la semaine dans les Envies, boutique par quantité et remises, festin, bain moussant, herbier, étagères de trésors, nichoir, Rebord de fenêtre, mode photo, boîte à musique, Grand Concert et « Revoir »)
-- [ ] Tableau « Espèces vues ici » de la Balade : compter par décor (aujourd'hui, toute espèce vue ailleurs mais possible ici compte)
+- [x] Tableau « Espèces vues ici » de la Balade : compté par décor (carnet `decors`)
+- [x] QA navigateur v1.1 (mini-jeux Normal / Défi, paires, concert pendant un mini-jeu, dates secrètes, migration d'une sauvegarde v1.0, journée v1.1 : voir CHANGELOG)
+- [ ] Petites finitions relevées en QA v1.1 : graines non formatées en boutique (« 1823 »), « Annuler » en bouton principal au semis, fleurs de l'écho en l'air sur le Rebord, silhouette d'espèce inconnue rognée dans le carnet, « Vous êtes ici » (vouvoiement), sous-titre du popup de médaille qui répète le nom
 - [ ] Test sur le vrai téléphone (partage de la photo, musique, concert)
 
 ## Ensuite : 0.2 — le vrai pixel art

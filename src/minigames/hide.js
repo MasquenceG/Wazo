@@ -6,11 +6,13 @@
  * failure: the next round always starts. host.mode 'normal': 8 rounds, 3-5
  * pots ; 'challenge' (« Grand cache-cache »): 10 rounds, 4-5 pots, more and
  * faster swaps. Numbers and formulas: hideParams(mode) of src/game/minigame-rules.js.
+ * Optional host.decor (current decor id): the pots stand on its points.pots line
+ * (src/data/decors.js), clear of the orchard trunk, the pond water, the sill curtains.
  * Contract 3 (docs/ARCHITECTURE.md). Gains are NOT computed here.
  */
 import { SPRITES } from '../data/sprites.js';
 import { drawSprite, drawShadow } from '../core/renderer.js';
-import { roundConfig, potXs, genSwaps, swapPose, potAt } from './hide-logic.js';
+import { roundConfig, potXs, potZone, genSwaps, swapPose, potAt, POT_VISIBLE_W } from './hide-logic.js';
 import { hideParams } from '../game/minigame-rules.js';
 import {
   clampDt, tagFrame, makeText, createHud, createTimeline, createParticles, createBird, createCountdown,
@@ -33,11 +35,13 @@ export default {
   id: ID,
   create(host) {
     const H = hideParams(host.mode);
-    const POT_Y = H.potsY; // pot centre
+    // Pots of the current decor (optional host.decor): on the ground, clear of trunks / water.
+    const zone = potZone(host.decor);
+    const POT_Y = zone ? zone.y : H.potsY; // pot centre
     const half = H.potSize / 2;
     const FEET_IN = POT_Y + half - 4; // feet of the bird hidden under a pot (pot bottom)
     const FEET_ON = POT_Y - half + 6; // feet of the bird standing on a closed pot
-    const HOVER = { x: host.width / 2, y: 168 };
+    const HOVER = { x: zone ? Math.round((zone.xMin + zone.xMax) / 2) : host.width / 2, y: 168 };
     const audio = host.audio;
     const f0 = host.bird.voiceF0 || 2600;
     const text = makeText(host);
@@ -76,7 +80,9 @@ export default {
     const potById = (id) => s.pots.find((p) => p.id === id);
 
     function layout(n, poof) {
-      s.xs = potXs(n, { width: host.width, potSize: H.potSize });
+      s.xs = zone
+        ? potXs(n, { width: host.width, xMin: zone.xMin, xMax: zone.xMax, potW: POT_VISIBLE_W, margin: 0 })
+        : potXs(n, { width: host.width, potSize: H.potSize });
       s.pots = s.xs.map((x, i) => ({ id: i, slot: i, x, y: POT_Y, lifted: false, content: null, wob: 0 }));
       if (poof) for (const p of s.pots) fx.dust(p.x, POT_Y + half - 3, 5);
     }

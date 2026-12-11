@@ -2,7 +2,7 @@
 
 import { audio } from '../core/audio.js';
 import { hideParams } from '../game/store.js';
-import { h, fill, button, pixelImg, spriteImg, medalChip } from './dom.js';
+import { h, fill, button, pixelImg, spriteImg, medalChip, frenchSpacing } from './dom.js';
 import { tt } from './texts-ui.js';
 
 /**
@@ -59,9 +59,9 @@ export function createMinigameUI(layer, getState) {
     },
     /** HUD of Contract 3: left / right chips, `msg` = short centred line ('' hides it). */
     setHud(l, r, msg = '') {
-      const ls = l == null ? '' : String(l);
-      const rs = r == null ? '' : String(r);
-      const ms = msg == null ? '' : String(msg);
+      const ls = l == null ? '' : frenchSpacing(l);
+      const rs = r == null ? '' : frenchSpacing(r);
+      const ms = msg == null ? '' : frenchSpacing(msg);
       if (left.textContent !== ls) left.textContent = ls;
       if (right.textContent !== rs) right.textContent = rs;
       left.parentNode.hidden = !ls;

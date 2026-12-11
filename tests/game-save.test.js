@@ -181,6 +181,9 @@ test('migration v1 -> v2 of a real v1.0 save: never lower a level, letters kept,
   assert.deepEqual(s.settings, { sfx: 0.5, ambience: 0.3, music: 0.25, vibrate: false });
   assert.deepEqual(s.planter, { plant: null, stage: 0, wateredOn: null });
   assert.deepEqual(s.display, [null, null]);
+  // bird book: per-decor tracking caught up with the owned decors where the species lives
+  assert.deepEqual(s.carnet['visitor.robin'].decors, ['bg.orchard', 'bg.woods']);
+  assert.equal(s.carnet['visitor.robin'].count, 5);
   // a low level is raised to the new threshold, never lowered
   const low = parseSave(JSON.stringify(v1Save({ friendship: 130 })));
   assert.equal(low.friendship, 150);

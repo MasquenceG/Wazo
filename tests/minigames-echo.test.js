@@ -118,7 +118,10 @@ test('a perfect game: 12 rounds, victory, end() once with rounds 12', () => {
   assert.equal(log.ends.length, 1);
   assert.deepEqual(log.ends[0], { completed: true, score: 90, rounds: 12, found: 0, moves: 0 });
   assert.equal(lastHud(log, 'message'), 'Douze manches ! Quel duo !');
-  assert.equal(lastHud(log, 'right'), '12 / 12');
+  // HUD: the round once (right), the length of the melody on the left (no duplicate)
+  assert.equal(lastHud(log, 'right'), 'Manche 12 / 12');
+  assert.equal(lastHud(log, 'left'), 'Mélodie : 13 notes');
+  assert.ok(log.hud.every((h) => h.left === undefined || !/Manche/.test(h.left)), 'the round is never shown twice');
   for (let i = 0; i < 200; i++) game.update(100);
   assert.equal(log.ends.length, 1);
 });
@@ -219,13 +222,15 @@ test('a perfect « Chœur » game: 3 notes to start, 14 rounds, victory, end() o
   assert.equal(game.debug().seq.length, 3);
   const first = log.audio.filter((a) => a[0] === 'note' && EH.notesHz.includes(a[1]) && a[2] === 336);
   assert.equal(first.length, 3);
-  assert.equal(lastHud(log, 'right'), '1 / 14');
+  assert.equal(lastHud(log, 'right'), 'Manche 1 / 14');
+  assert.equal(lastHud(log, 'left'), 'Mélodie : 3 notes');
   play(game);
   assert.equal(log.ends.length, 1);
   // notes sung: 3 + 4 + … + 16
   assert.deepEqual(log.ends[0], { completed: true, score: 133, rounds: 14, found: 0, moves: 0 });
   assert.equal(lastHud(log, 'message'), 'Quatorze manches ! Un vrai chœur !');
-  assert.equal(lastHud(log, 'right'), '14 / 14');
+  assert.equal(lastHud(log, 'right'), 'Manche 14 / 14');
+  assert.equal(lastHud(log, 'left'), 'Mélodie : 16 notes');
 });
 
 test('« Chœur » keeps one joker: the second mistake ends gently with the rounds succeeded', () => {

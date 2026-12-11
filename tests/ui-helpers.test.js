@@ -10,6 +10,15 @@ import { detectPlatform, homeTipKey, isStandalone } from '../src/ui/platform.js'
 import { tt, UI_TEXTS } from '../src/ui/texts-ui.js';
 import { hasText } from '../src/game/text.js';
 import { PIXEL_ICONS, mapRuns, mirrorMap, pixelIconURL } from '../src/ui/pixel-icons.js';
+import { frenchSpacing } from '../src/ui/dom.js';
+
+test('French spacing (QA v1.1): no-break space before ! ? : ; » and after «, nothing else changes', () => {
+  assert.equal(frenchSpacing('Miaou ? Euh… piou !'), 'Miaou ? Euh… piou !');
+  assert.equal(frenchSpacing('Mélodie : 3 notes ; « Piou »'), 'Mélodie : 3 notes ; « Piou »');
+  assert.equal(frenchSpacing('Acheter — 15'), 'Acheter — 15');
+  assert.equal(frenchSpacing('Bravo!'), 'Bravo!');
+  assert.equal(frenchSpacing(42), '42');
+});
 
 test('clock: offset and advance', () => {
   let wall = 1000;

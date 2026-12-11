@@ -2,6 +2,7 @@
 
 > **Version 1.1** — progression étendue à ~90 jours (retours PO et recette QA). Contrat technique : [TECH.md](TECH.md) (canvas 180×320, 1 px d'asset = 1 px, oiseau recolorable par 4 zones, menus HTML, 100 % front, `localStorage`).
 > Tous les chiffres sont des valeurs de départ, regroupés au §8 pour `src/data/`. **La liste exhaustive des écarts avec la v1.0, à implémenter, est au §10.**
+> **v1.2 — saisons réelles** (demande du PO : « le jeu en hiver quand c'est l'hiver ») : §4.9 « Saisons : le calendrier de la nature », §6 « Variantes et calques saisonniers », §7 (lots), §8, §9. Contrat technique : [ARCHITECTURE.md](ARCHITECTURE.md) § Saisons, [TECH.md](TECH.md) § Variantes saisonnières.
 > Repères de calcul : joueuse **assidue** ≈ 12 min/jour, tous les jours, ≈ **100 points d'amitié/jour** ; joueuse **moins assidue** ≈ 60/jour (sessions courtes ou un jour sur deux). « Jour N » = N-ième jour ensemble (jours joués).
 
 ---
@@ -19,7 +20,7 @@
 
 ### Pourquoi elle reviendra chaque jour
 
-Chaque jour, il y a **une trouvaille dans le nid** (graines, friandise ou trésor de collection) et **trois envies** nouvelles de l'oiseau. **Tous les 3-4 jours, pendant trois mois**, un moment fort visible : un niveau d'amitié (20 niveaux, chacun avec un déblocage et, à partir du 11, une lettre de l'oiseau) ou un palier « jours ensemble » avec cadeau. **Chaque semaine**, un nouveau **Défi de la semaine** change un petit quelque chose au jeu (les mésanges affluent, la boutique fait des prix sur les friandises, les graines dorées pleuvent…) et offre un objet unique. Le **carnet** (28 espèces, dont des oiseaux d'hiver) se remplit au fil des saisons, la **jardinière** fleurit en trois jours et attire certaines espèces, le **nichoir** se construit planche après planche. Le compteur **« Jours ensemble » ne se remet jamais à zéro** : chaque visite compte, sans culpabilité. Au **jour 90**, tous les amis à plumes de l'oiseau viennent lui donner un **Grand Concert**. Et le calendrier réel apporte des surprises : fêtes d'hiver, Chandeleur, étoiles filantes d'août, des dates secrètes, et chaque mois l'« anniversaire » de l'oiseau.
+Chaque jour, il y a **une trouvaille dans le nid** (graines, friandise ou trésor de collection) et **trois envies** nouvelles de l'oiseau. **Tous les 3-4 jours, pendant trois mois**, un moment fort visible : un niveau d'amitié (20 niveaux, chacun avec un déblocage et, à partir du 11, une lettre de l'oiseau) ou un palier « jours ensemble » avec cadeau. **Chaque semaine**, un nouveau **Défi de la semaine** change un petit quelque chose au jeu (les mésanges affluent, la boutique fait des prix sur les friandises, les graines dorées pleuvent…) et offre un objet unique. Le **carnet** (28 espèces, dont des oiseaux d'hiver) se remplit au fil des saisons, la **jardinière** fleurit en trois jours et attire certaines espèces, le **nichoir** se construit planche après planche. Le compteur **« Jours ensemble » ne se remet jamais à zéro** : chaque visite compte, sans culpabilité. Au **jour 90**, tous les amis à plumes de l'oiseau viennent lui donner un **Grand Concert**. Le décor lui-même suit **les vraies saisons, au jour près** (§4.9) : première neige et vitres givrées en décembre, perce-neige en mars, pommier en fleurs en avril, prairie fleurie en juin, feuilles rousses en octobre. Et le calendrier réel apporte des surprises : fêtes d'hiver, Chandeleur, étoiles filantes d'août, des dates secrètes, et chaque mois l'« anniversaire » de l'oiseau.
 
 Rien ne se rate : tout ce qui est lié aux niveaux ou aux jours arrive simplement plus tard pour une joueuse moins assidue ; un Défi de la semaine non terminé revient plus tard ; les événements datés reviennent chaque année.
 
@@ -32,7 +33,7 @@ Tout est jouable sans lire : une main fantôme montre le geste attendu. Textes c
 | # | Écran | Ce qui se passe | Durée |
 |---|---|---|---|
 | 1 | Titre | Logo « Wazo » sur le Verger à l'aube. Bouton **Commencer**. | — |
-| 2 | Prologue | Fondu sur l'herbe sous le pommier. « Cette nuit, le vent a soufflé fort sur le verger… » Un nid renversé, un petit œuf dans la mousse. « Un œuf est tombé. Il est encore tiède. » | 10 s |
+| 2 | Prologue | Fondu sur l'herbe sous le pommier (le Verger du jour, §4.9 : sous la neige en hiver). « Cette nuit, le vent a soufflé fort sur le verger… » Un nid renversé, un petit œuf dans la mousse. « Un œuf est tombé. Il est encore tiède. » (si `snow ≥ 0,3` : « Un œuf est tombé dans la neige. Il est encore tiède. ») | 10 s |
 | 3 | Réchauffer | « Garde ton doigt sur l'œuf pour le réchauffer. » Appui maintenu, un cœur se remplit autour (3 s cumulées). L'œuf tremble (`egg:wobble`), se fêle (`egg:crack`), éclot (`egg:hatch`). Un oisillon cligne des yeux (épi de duvet sur la tête) et fait « piou ». | 20 s |
 | 4 | Son plumage | Panneau HTML : 4 robes de départ (§4.6), aperçu en direct sur l'oisillon, flèches ◀ ▶, bouton **C'est lui !** | 30 s |
 | 5 | Son nom | Champ texte (1-12 caractères : lettres, espaces, `-`, `'`), bouton **Une idée ?** (nom au hasard dans la liste §4.6). Validation : l'oisillon répète « Piou ? … {Nom} ! » (jingle 3 notes avec sa voix). | 30 s |
@@ -134,12 +135,12 @@ Joueuse moins assidue (≈ 60/jour) : N10 vers le jour 35, N20 vers le jour 145 
 
 | Jour | Date | Ce qui se superpose au calendrier ci-dessus |
 |---|---|---|
-| 1-10 | 24/12 → 02/01 | Fêtes d'hiver déjà actives (guirlande, neige, Couronne de houx, Givre). Pinson du Nord, Grive litorne et Tarin des aulnes présents dès le début. |
+| 1-10 | 24/12 → 02/01 | Fêtes d'hiver déjà actives (guirlande, neige, Couronne de houx, Givre). Verger sous la neige, arbres nus, givre, la Mare commence à geler (§4.9). Pinson du Nord, Grive litorne et Tarin des aulnes présents dès le début. |
 | 2 | 25/12 | **Date secrète de Noël** : lettre à chatChoux + Étoile de Noël (§4.9). |
-| 31 | 23/01 | Le Rebord de fenêtre arrive en plein hiver : décor cosy, mésanges au carreau. |
+| 31 | 23/01 | Le Rebord de fenêtre arrive en plein hiver : décor cosy, jardin enneigé et givre aux coins des carreaux, mésanges au carreau. |
 | 41 | 02/02 | **Chandeleur** : crêpes. |
 | 51-53 | 12-14/02 | Fête des cœurs (Nœud cœur), pendant les niveaux 15-16. |
-| 72-90 | mars | Retour de la Fauvette à tête noire et du Rougequeue noir (nouvelles pages). |
+| 72-90 | mars | Dégel, perce-neige et crocus. Retour de la Fauvette à tête noire et du Rougequeue noir (nouvelles pages). |
 | 87-89 | 20-22/03 | **Premier jour du printemps** : pétales en pluie ; N20 tombe ces jours-là. |
 | 90 | 23/03 | Grand Concert, au début du printemps. |
 | 99+ | avril → | Retour des hirondelles, puis le 15 mai : **date secrète d'anniversaire**. |
@@ -514,9 +515,9 @@ Une teinte débloquée s'applique à **n'importe laquelle des 4 zones** (Atelier
 | La Mare | `bg.pond` | Nénuphars, roseaux, petit ponton, reflets | Niv. 3, 250 |
 | Le Sous-bois | `bg.woods` | Bouleaux et chênes, fougères, champignons, rais de lumière, souche moussue | Niv. 5, 450 |
 | La Prairie | `bg.meadow` | Coquelicots, bleuets, ciel immense, colline, piquet de clôture | Niv. 7, 700 |
-| **Le Rebord de fenêtre** (v1.1) | `bg.window` | Intérieur douillet, lumière chaude : rebord de fenêtre en bois au premier plan (le « sol »), rideaux à carreaux, plante en pot, tasse fumante, panier-nid sur une étagère. Derrière la vitre (moitié haute) : un jardin, une branche et une mangeoire suspendue où se posent les visiteurs. Neutre en saison (les particules de saison passent derrière la vitre). | Niv. 12, **2 000** |
+| **Le Rebord de fenêtre** (v1.1) | `bg.window` | Intérieur douillet, lumière chaude : rebord de fenêtre en bois au premier plan (le « sol »), rideaux à carreaux, plante en pot, tasse fumante, panier-nid sur une étagère. Derrière la vitre (moitié haute) : un jardin, une branche et une mangeoire suspendue où se posent les visiteurs. L'intérieur ne change pas avec la saison (sauf une lumière plus chaude l'hiver) ; le jardin derrière la vitre suit la saison et les carreaux se givrent l'hiver (§4.9) ; les particules de saison passent derrière la vitre. | Niv. 12, **2 000** |
 
-Composition commune : ciel 0-120, plan moyen 120-220, sol 220-320 ; zones « calmes » sous le HUD (0-20 et 292-320). Chaque décor déclare dans `src/data/decors.js` : point du perchoir, ligne de sol (y, x min, x max), nid, vasque, mangeoire, **jardinière** (v1.1), 4 points d'arrivée des visiteurs, son d'ambiance. Exemple Verger : perchoir (104,176), sol y = 276 pour x ∈ [24,156], nid (40,132), vasque (132,280), mangeoire (156,200), visiteurs (30,276) (70,170) (150,240) (120,276).
+Composition commune : ciel 0-120, plan moyen 120-220, sol 220-320 ; zones « calmes » sous le HUD (0-20 et 292-320). **Tous les décors suivent la saison du jour** (v1.2, §4.9 : sol, arbres, fleurs, fruits, eau, ciel, props enneigés). Chaque décor déclare dans `src/data/decors.js` : point du perchoir, ligne de sol (y, x min, x max), nid, vasque, mangeoire, **jardinière** (v1.1), 4 points d'arrivée des visiteurs, son d'ambiance. Exemple Verger : perchoir (104,176), sol y = 276 pour x ∈ [24,156], nid (40,132), vasque (132,280), mangeoire (156,200), visiteurs (30,276) (70,170) (150,240) (120,276).
 
 **Points v1.1** (valeurs de départ, à ajuster en scène sans chevaucher vasque, courge ni mangeoire) — jardinière `planter` : Verger (88,290), Mare (84,290), Sous-bois (78,288), Prairie (150,290), Rebord (34,262) ; nichoir `birdhouse` (Verger seulement) : (28,206), sur le tronc du pommier, sous le nid. **Rebord de fenêtre** : perchoir (100,196) (un crochet de rideau), sol (le rebord) y = 262 pour x ∈ [20,160], nid (36,150) (panier sur l'étagère), vasque (140,266) (soucoupe), mangeoire (150,112) (dehors, derrière la vitre), courge (70,266), visiteurs **derrière la vitre** (150,112) (40,96) (120,170) (76,170), vignette Balade (60,150). Ambiance `window` : crépitement doux de cheminée (impulsions de bruit filtré passe-bas 1 kHz, 2-6 par seconde, très faibles) + pluie fine sur la vitre les jours de flocons.
 
@@ -689,14 +690,238 @@ Aucun nouveau sprite. Bouton « Revoir le Grand Concert » dans Carnet → Souve
 
 Écran Calendrier : grille du mois avec une petite plume sur chaque jour joué (aucune case « ratée » marquée).
 
-#### Saisons (procédural, dates fixes)
+#### Saisons : le calendrier de la nature (v1.2)
 
-| Saison | Dates | Effet visuel |
+> Remplace les saisons de la v1.0 (des particules seulement, sur les dates astronomiques : le 11 décembre était encore « l'automne »). Contrat technique : [ARCHITECTURE.md](ARCHITECTURE.md) § Saisons ; formats et replis du vrai pixel art : [TECH.md](TECH.md) § Variantes saisonnières des décors.
+
+Le jeu suit **les vraies saisons, au jour près** : le 11 décembre, le Verger est poudré de neige, les arbres sont nus, l'herbe est givrée et l'oiseau fait de la buée le matin. Le décor change un tout petit peu chaque jour, jamais d'un coup.
+
+**Principes**
+
+- **Calendrier météorologique**, hémisphère nord (France), sur le **jour de jeu** (date locale du téléphone, bascule à 4 h, §4.0) : **hiver** du 1er décembre à fin février, **printemps** mars-mai, **été** juin-août, **automne** septembre-novembre. `getSeason` renvoie ce découpage (sons, particules, mini-jeux) à la place des dates astronomiques.
+- **Une progression continue, pas quatre images** : 19 **paramètres de nature** (de 0 à 1) et 5 **étapes de couleur** sont interpolés **linéairement** entre des **jalons datés** `MM-JJ` (données ci-dessous), sur une année de référence de 365 jours, en boucle (le 31/12 enchaîne sur le 01/01 ; le 29/02 vaut la moyenne du 28/02 et du 01/03). Mêmes valeurs chaque année et pour tout le monde : pas de météo aléatoire (seuls les **jours de flocons** sont tirés, comme en v1.0).
+- **Jamais de saut** : aucun paramètre ne bouge de plus de **0,08 par jour** ; les éléments (fleurs, pommes, feuilles…) apparaissent un par un sur des seuils stables, les couleurs changent par une trame ordonnée. Le décor se met à jour à la bascule du jour de jeu (4 h), sans transition.
+- **Seulement visuel** : aucune règle de jeu ne lit ces paramètres. Les `months` des espèces (§4.7) restent la seule saisonnalité du gameplay ; visiteurs, envies, économie et règles des mini-jeux sont inchangés.
+- **Doux** : l'hiver est cosy (neige, givre, vasque qui fume, lumière chaude au Rebord), jamais triste. L'oiseau n'a jamais froid : aucune jauge, aucun malus, aucun frisson. La lumière de saison est **peinte dans le décor** (ciel, sol, lointains) : elle ne teinte jamais l'oiseau ni les visiteurs (plus de « voile froid / chaud » global).
+
+**Le calendrier de la nature** (ce qu'on voit ; les valeurs exactes sont dans les jalons plus bas)
+
+| Période | Ce qu'on voit |
+|---|---|
+| **1er-14 déc.** | L'hiver commence : gelées blanches, ciel pâle et laiteux, arbres nus. La neige tient à partir du 3 et gagne chaque jour ; les bords de la Mare gèlent ; givre aux coins des carreaux du Rebord ; la vasque fume ; buée de l'oiseau le matin. **Le 11 décembre** : sol à moitié blanc, branches et clôtures poudrées, givre partout. |
+| **15 déc.-14 janv.** | Fêtes d'hiver : flocons tous les jours jusqu'au 2 janvier, la couche s'épaissit ; la Mare se prend en glace autour d'une poche d'eau libre ; pommes tombées, rouges sur la neige (le régal des grives litornes) ; houx du Sous-bois chargé de baies. |
+| **15 janv.-5 févr.** | Cœur de l'hiver : tout est blanc, glace et givre au maximum. |
+| **6 févr.-fin févr.** | La neige recule en plaques, la glace fond ; perce-neige dès la fin janvier, crocus en février. |
+| **mars** | Dégel (dernières plaques vers le 12) ; l'herbe vert-de-gris reverdit ; perce-neige, crocus et anémones au maximum du 1er au 15 ; 20-22 mars : pluie de pétales (événement) ; premiers bourgeons et premières fleurs d'arbres en fin de mois. |
+| **avril** | Feuilles vert tendre ; **pommier en fleurs** (pic le 15), aubépine en fleurs derrière la vitre ; pétales qui volent ; pâquerettes, pissenlits, jacinthes des bois. |
+| **mai** | Feuillage plein, encore tendre ; fin de la floraison vers le 12 ; prés fleuris ; premiers nénuphars ; premiers coquelicots en fin de mois. |
+| **juin** | Vert profond ; **prairie fleurie au maximum** (coquelicots, bleuets, marguerites, trèfle) ; nénuphars en fleur ; petites pommes vertes ; lucioles le soir (pic du 15 juin au 20 juillet). |
+| **juillet** | Plein été ; les pommes grossissent. |
+| **août** | **L'herbe dore** (pic le 25) ; les fleurs passent ; les pommes rougissent ; lucioles plus rares ; étoiles filantes (événement). |
+| **septembre** | **Pommes rouges au Verger** (pic le 15), premières pommes au sol ; les feuilles virent à partir du 20 et commencent à tomber. |
+| **octobre** | Feuillage doré puis roux (roux vers le 25) ; feuilles qui tombent en nombre (pic le 25), tapis de feuilles mortes ; champignons au Sous-bois (pic le 10) ; baies rouges dans les haies ; horizons couleur pêche ; courges (événement). |
+| **novembre** | Les arbres se dénudent (**nus le 28**), dernières feuilles brunes ; premières gelées vers le 10 ; buée de l'oiseau dès le 20 environ ; fin de mois : premiers flocons possibles (la neige ne tient qu'à partir du 3 décembre). |
+
+**Paramètres de nature** (0 → 1 ; jalons dans `src/data/seasons.js`)
+
+| Paramètre | Ce qu'il pilote | Repères |
 |---|---|---|
-| Printemps | 20/03-20/06 | Pétales roses (1 particule / 2 s) |
-| Été | 21/06-21/09 | Lucioles au crépuscule (19-23 h) |
-| Automne | 22/09-20/12 | Feuilles mortes (1 / 1,5 s), voile chaud |
-| Hiver | 21/12-19/03 | Flocons un jour sur deux (tirage seedé par jour), voile froid |
+| `cold` | froid : buée (≥ 0,5), oiseau en boule (≥ 0,6), vasque qui fume (≥ 0,5), lumière chaude du Rebord (≥ 0,4), soleil bas et pâle (Prairie), rais de lumière pâles (Sous-bois) | 1 le 15 janv. ; 0 du 15 mai au 1er sept. ; 0,80 le 11 déc. |
+| `snow` | couverture de neige : sol, chapeaux de neige, props | > 0 du 26 nov. au 11 mars ; 1 du 15 janv. au 5 févr. ; 0,44 le 11 déc. |
+| `snowfall` | probabilité qu'un jour de jeu soit un jour de flocons | 0,55 le 10 janv. ; 0 du 10 mars au 25 nov. |
+| `frost` | givre : herbe, fils, carreaux du Rebord | du 1er nov. au 1er avril ; 1 le 10 janv. ; 0,83 le 11 déc. |
+| `ice` | glace de la Mare (1 ≈ 70 % de la surface, jamais tout) | du 5 déc. au 1er mars ; 1 du 20 janv. au 5 févr. |
+| `foliage` | feuillage des arbres et arbustes caducs (0 = nus) | 1 du 15 mai au 1er oct. ; 0 du 28 nov. au 25 mars |
+| `blossom` | fleurs d'arbres (pommier, aubépine) | 1 le 15 avril ; du 15 mars au 20 mai |
+| `fruit` | pommes sur l'arbre | 1 le 15 sept. ; du 1er juin au 25 nov. |
+| `ripe` | pommes vertes → rouges (seuil par pomme) | 0,5 le 25 août, 1 dès le 15 sept. |
+| `windfall` | pommes tombées au sol (sur la neige l'hiver) | 1 le 15 oct. ; du 20 août au 15 févr. |
+| `fallen` | feuilles mortes au sol | 1 le 10 nov. ; du 20 sept. au 15 avril |
+| `leafDrop` | feuilles qui tombent (particules) | 1 le 25 oct. ; du 15 sept. au 30 nov. |
+| `bulbs` | perce-neige, crocus, anémones | 1 du 1er au 15 mars ; du 20 janv. au 20 avril |
+| `springFlowers` | pâquerettes, pissenlits, ficaires, jacinthes des bois | 1 du 25 avril au 20 mai |
+| `summerFlowers` | coquelicots, bleuets, marguerites, fleurs de trèfle, salicaires | 1 du 15 juin au 20 juillet |
+| `lilies` | nénuphars (fleurs dès 0,85) | 1 en juillet-août ; du 1er mai au 10 nov. |
+| `mushrooms` | champignons du Sous-bois | 1 le 10 oct. ; 0 de mi-janvier à fin mars |
+| `berries` | baies rouges (houx, aubépine) | 1 le 15 nov. ; du 15 sept. au 15 mars |
+| `fireflies` | lucioles du soir (nombre maximal) | 1 du 15 juin au 20 juillet ; du 25 mai au 1er sept. |
+
+**Étapes de couleur** : chaque matière a quelques rampes nommées ; entre deux jalons d'étapes différentes, la matière passe de l'une à l'autre par un fondu (règles de dessin, point 2). `ciel` suit `sky` ; `grass`, `meadow` et `far` suivent `grass` ; `leaf` suit `leaf` ; `mist` (fond du Sous-bois) suit `mist` ; `water` suit `water`.
+
+**Jalons, prêts à copier** dans `src/data/seasons.js` (vérifiés : aucune variation de plus de 0,08 par jour, sauf les deux changements invisibles signalés) :
+
+```js
+// [MM-JJ, valeur], jalons triés par date : interpolation linéaire, en boucle sur l'année (365 j ; 29/02 = 58,5).
+// Avant le premier jalon et après le dernier : on interpole entre le dernier et le premier (année suivante).
+export const SEASON_KEYS = {
+  cold:          [['01-15', 1], ['02-15', 0.85], ['03-01', 0.6], ['03-20', 0.3], ['04-20', 0.05], ['05-15', 0],
+                  ['09-01', 0], ['10-01', 0.1], ['11-01', 0.3], ['11-20', 0.5], ['12-01', 0.7], ['12-20', 0.9]],
+  snow:          [['01-01', 0.8], ['01-15', 1], ['02-05', 1], ['02-20', 0.65], ['03-03', 0.2], ['03-12', 0],
+                  ['11-25', 0], ['12-03', 0.12], ['12-15', 0.6]],
+  snowfall:      [['01-10', 0.55], ['02-10', 0.45], ['03-01', 0.15], ['03-10', 0], ['11-25', 0], ['12-05', 0.35]],
+  frost:         [['01-10', 1], ['02-10', 0.9], ['03-10', 0.35], ['04-01', 0], ['11-01', 0], ['11-20', 0.5], ['12-05', 0.8]],
+  ice:           [['01-10', 0.9], ['01-20', 1], ['02-05', 1], ['02-20', 0.4], ['03-01', 0], ['12-05', 0], ['12-25', 0.4]],
+  foliage:       [['03-25', 0], ['04-10', 0.3], ['04-25', 0.7], ['05-15', 1], ['10-01', 1], ['10-20', 0.75],
+                  ['11-05', 0.4], ['11-20', 0.1], ['11-28', 0]],
+  blossom:       [['03-15', 0], ['04-01', 0.4], ['04-15', 1], ['04-30', 0.8], ['05-12', 0.15], ['05-20', 0]],
+  fruit:         [['06-01', 0], ['07-01', 0.4], ['08-15', 0.9], ['09-15', 1], ['10-15', 0.7], ['11-10', 0.2], ['11-25', 0]],
+  ripe:          [['05-31', 1], ['06-01', 0], ['07-15', 0], ['08-25', 0.5], ['09-15', 1]], // 31/05 → 01/06 : invisible (fruit = windfall = 0)
+  windfall:      [['01-15', 0.4], ['02-15', 0], ['08-20', 0], ['09-15', 0.4], ['10-15', 1], ['12-01', 0.8]],
+  fallen:        [['01-31', 0.4], ['03-15', 0.1], ['04-15', 0], ['09-20', 0], ['10-15', 0.4], ['11-10', 1], ['12-01', 0.8]],
+  leafDrop:      [['09-15', 0], ['10-01', 0.4], ['10-25', 1], ['11-15', 0.7], ['11-30', 0]],
+  bulbs:         [['01-20', 0], ['02-10', 0.4], ['03-01', 1], ['03-15', 1], ['04-05', 0.3], ['04-20', 0]],
+  springFlowers: [['03-20', 0], ['04-10', 0.6], ['04-25', 1], ['05-20', 1], ['06-15', 0.4], ['07-10', 0.1], ['08-01', 0]],
+  summerFlowers: [['05-10', 0], ['06-01', 0.7], ['06-15', 1], ['07-20', 1], ['08-20', 0.5], ['09-20', 0]],
+  lilies:        [['05-01', 0], ['06-01', 0.8], ['07-01', 1], ['08-31', 1], ['10-15', 0.4], ['11-10', 0]],
+  mushrooms:     [['01-15', 0], ['04-01', 0], ['06-01', 0.3], ['08-31', 0.3], ['10-10', 1], ['11-10', 0.8], ['12-15', 0.2]],
+  berries:       [['02-15', 0.8], ['03-15', 0], ['09-15', 0], ['10-15', 0.6], ['11-15', 1]],
+  fireflies:     [['05-25', 0], ['06-15', 1], ['07-20', 1], ['08-20', 0.3], ['09-01', 0]],
+};
+
+// [MM-JJ, étape] : entre deux jalons d'étapes différentes, fondu de l'une vers l'autre (t de 0 à 1) ;
+// deux jalons de même étape = palier.
+export const SEASON_STAGES = {
+  sky:   [['02-20', 'winter'], ['04-05', 'spring'], ['05-25', 'spring'], ['06-20', 'summer'], ['08-31', 'summer'],
+          ['09-30', 'autumn'], ['11-10', 'autumn'], ['12-01', 'winter']],
+  grass: [['03-05', 'winter'], ['04-10', 'tender'], ['05-20', 'tender'], ['06-25', 'summer'], ['07-25', 'summer'],
+          ['08-25', 'golden'], ['10-01', 'golden'], ['11-20', 'winter']],
+  leaf:  [['03-24', 'brown'], ['03-25', 'tender'], ['05-05', 'tender'], ['06-10', 'summer'], ['09-20', 'summer'],
+          ['10-08', 'golden'], ['10-25', 'russet'], ['11-15', 'brown']], // 24 → 25/03 : invisible (foliage = 0)
+  mist:  [['02-28', 'winter'], ['04-15', 'tender'], ['05-20', 'tender'], ['06-20', 'summer'], ['09-20', 'summer'],
+          ['10-10', 'golden'], ['10-30', 'russet'], ['12-01', 'winter']],
+  water: [['02-25', 'cold'], ['03-31', 'clear'], ['11-20', 'clear'], ['12-20', 'cold']],
+};
+```
+
+Valeurs au **11 décembre** (test d'acceptation du PO) : saison `winter` ; `cold` 0,80 ; `snow` 0,44 ; `snowfall` 0,38 ; `frost` 0,83 ; `ice` 0,12 ; `foliage` 0 ; `windfall` 0,71 ; `fallen` 0,73 (sous la neige) ; `berries` 0,94 ; étapes : ciel `winter`, herbe `winter`, eau `cold` (t 0,7).
+
+**Rampes de couleur par étape** (`SEASON_RAMPS`, même fichier). En **gras**, l'étape qui reprend l'aspect actuel des placeholders : ce sont aussi les **couleurs clés de matière** du vrai pixel art (TECH.md).
+
+| Matière (tons) | Étapes |
+|---|---|
+| `sky` (5, du haut vers l'horizon) | spring `#7cc0ea #94d0ef #b2e0f3 #d4f0f6 #eef8ee` · **summer** `#6fb6e4 #86c8ec #a2d8f0 #c7ecf7 #e2f3ec` · autumn `#7aa8d8 #98bede #b8d0e2 #dcdcd0 #f2e0c0` · winter `#9cb8d8 #b4cce2 #c8dcea #dde8f0 #eef2f4` |
+| `grass` (clair, moyen, sombre : sol) | tender `#c4e870 #82c454 #4a8c48` · **summer** `#b5dc63 #6cb04a #3a7d44` · golden `#e2d67c #bcb054 #7e8040` · winter `#a8b88a #7a9466 #4e6a4c` |
+| `meadow` (3 : prés du plan moyen) | tender `#d4f080 #aedc66 #88c656` · **summer** `#c8e66e #9fd05a #7cbc4e` · golden `#ecdc8a #d0c060 #a8a048` · winter `#b8c49a #94a878 #728a62` |
+| `far` (3 : collines et lointains) | tender `#d8f0c8 #b4dcaa #96c894` · **summer** `#cfe8c4 #a9d4a4 #8cc08e` · golden `#e8e0c0 #d0c8a0 #b4b088` · winter `#d4dcd4 #bcc8c0 #a2b2aa` |
+| `leaf` (clair, moyen, sombre, contour) | tender `#c8ec7a #8ccc56 #5a9a48 #3a6a3a` · **summer** `#9ad25e #5fa24c #357a42 #22503a` · golden `#f6d66a #dca83e #a6772a #6a4a20` · russet `#f2a452 #d06a30 #96402a #5e2a1c` · brown `#c8a070 #9a7048 #6a4a30 #46301e` |
+| `mist` (4 : fond brumeux du Sous-bois) | tender `#c0e0a8 #a4d090 #88bc78 #72a866` · **summer** `#a8d098 #88bc78 #6ea862 #5a9452` · golden `#e6d8a0 #d2bc80 #b8a066 #9c8a56` · russet `#e8c49a #d4a87c #b88c64 #9a7454` · winter `#e2e8ec #ccd6dc #b6c4cc #a2b2bc` |
+| `water` (reflet, eau, profond) | **clear** `#a6e0f0 #4a95d1 #2c5f99` · cold `#c4dcea #6c98be #3c5c84` |
+
+Dérivées : cimes lointaines = `leaf` mêlé à 35 % du dernier ton du ciel du jour ; voûte et buissons du Sous-bois = `leaf` mêlé à 15 % de `#1e3a2a`. (Le vert sombre du feuillage d'été passe de `#3a7d44` à `#357a42` pour ne plus être confondu avec l'herbe.)
+
+**Couleurs fixes de saison** (placeholders ; le vrai pixel art les ajoute à la palette partagée)
+
+| Usage | Couleurs |
+|---|---|
+| Neige : lumière, neige, ombre, éclat | `#fff6e6` (W), `#e8eef6`, `#c8d2ea` (w), `#ffffff` |
+| Givre | `#e8f4fb`, `#cfe6f2` ; traits `#ffffff` |
+| Glace | `#f2fbff`, `#d2ecf6`, `#a8d0e6` ; fissures `#7fb2d0` |
+| Branches nues | écorce `T` `d` contour `K` ; brindilles `#7a5a44` ; arbres nus lointains `#9a8a84` ; silhouettes de la Mare `#8a7a72` `#6a5a58` ; branches du Sous-bois `#5a4a44` |
+| Persistants | sapin `#3e7a52 #2a5a40 #1c3e2e` ; houx `#2f6a3a #1e4a2e`, baies `#e0383a #a01e24` ; lierre `#4a7a3a #2e5a2e` ; laurier `#4a8a4a #2e6a3a #1e4a2e` |
+| Paille (roseaux secs) ; épis secs | `#e0c890 #b8985a #806838` ; `#c8a860 #a08040` |
+| Fleurs d'arbre | `#ffffff`, `#ffe0ea`, cœur `#f7a1bf` |
+| Pommes vertes / rouges | `#c8e070 #94bc48 #5a8a30` / `#ff9a7a #e2574c #a83636` (actuelles) |
+| Perce-neige ; crocus ; anémone | `#ffffff` + `#e8eef6`, tige `#6cb04a` ; `#a184d8 #7a5ab8` ou `#ffd84f #e0a020` ; blanc, cœur `#ffd84f` |
+| Pâquerette ; pissenlit et ficaire ; jacinthe ; salicaire | blanc, cœur `#ffd84f` ; `#ffd84f #e0a020` ; `#9a8ae0 #6a5ab8` ; `#c060b0 #8a3a80` |
+| Baies d'aubépine | `#d8302a #a01e1e` |
+| Feuilles mortes | tons moyen et sombre de `leaf` golden, russet ou brown (tirés par feuille) |
+
+**Règles de dessin communes** (placeholders et vrai pixel art)
+
+1. **Seuils stables.** Chaque élément dénombrable (fleur, pomme, bouquet, feuille morte, champignon, baie, touffe) reçoit à la peinture un tirage `u` ∈ [0, 1) du générateur seedé du décor ; il est dessiné si `u < paramètre`. Le peintre fait **toujours les mêmes tirages dans le même ordre**, quelle que soit la date : la saison décide seulement **si** un élément est dessiné et **de quelle couleur**. Les fleurs apparaissent donc une à une et ne changent jamais de place.
+2. **Fondu des couleurs.** `sky` : mélange continu ton par ton (`mixHex(from[i], to[i], t)`). Autres matières : trame ordonnée par blocs de 2×2 px, le pixel prend la rampe d'arrivée si `bayer(x >> 1, y >> 1) < t`. Feuillage : par cellules de 4×4 px, la cellule vire si `hash(cellule) < t` (les arbres virent par touffes).
+3. **Feuillage et branches nues.** Chaque arbre caduc a un **squelette** (branches maîtresses de 3 à 1 px, brindilles de 1 px) toujours peint **sous** son houppier. Le houppier est découpé en cellules de 4×4 px ; une cellule est gardée si `hash(cellule) < foliage`. Contour et taches de lumière sont calculés sur le masque effectif (forme ∩ cellules gardées). Cime lointaine sans feuilles : trame de brindilles `#9a8a84` (`bayer < 0,4`) dans la forme de la cime.
+4. **Neige au sol.** Sur les surfaces horizontales (sol, berges, collines, pelouse, ponton), un pixel est blanc si `bruit(x / 12, y / 5) < 1,1 × snow` (bruit de valeur lissé, seedé par décor) : la neige vient en plaques, puis couvre tout. Bord haut d'une plaque `#fff6e6`, intérieur `#e8eef6`, bord bas et pied des objets `#c8d2ea`, 1 pixel sur 40 `#ffffff` (éclat). Les touffes d'herbe dont `u ≥ snow` dépassent encore.
+5. **Chapeaux de neige.** Sur une forme connue (houppier, branche, lisse, poteau, souche, toit, massette, étage de sapin) : chaque pixel de **bord haut** (dans la forme, pixel du dessus hors de la forme) devient neige sur 1 px (2 px si `snow ≥ 0,6`, le second en `#e8eef6`), colonne par colonne si `hash(x) < min(1, 1,6 × snow)`. Pas de chapeau sur un bord presque vertical (il faut un bord haut sur au moins 2 des 3 colonnes voisines, à ±1 ligne).
+6. **Givre.** Pointe claire d'une touffe d'herbe → `#e8f4fb` si `u < frost` ; sol sans neige : moucheture `#e8f4fb` si `bayer(x, y) < 0,25 × frost`.
+7. **Bords répétés sur téléphone.** Les lignes y = 0 et y = 319 sont prolongées en haut et en bas de l'écran (TECH.md, Rendu) : elles ne contiennent que des aplats répétables (ciel, brume, herbe, neige), jamais une branche ni un élément isolé. Dès `snow ≥ 0,5`, la ligne 319 est uniformément blanche.
+8. **Ordre de peinture.** Ciel → lointains → végétation (squelettes, houppiers, fleurs d'arbres, pommes) → sol (herbe, fleurs, feuilles mortes, champignons) → neige au sol → ce qui est **sur** la neige (bulbes, pommes tombées, houx et ses baies) → chapeaux de neige → givre.
+
+**Rendu par décor**
+
+*Le Verger* (`bg.orchard`)
+- Ciel `sky` ; collines `far`, prés du plan moyen `meadow`, sol `grass` ; les 8 arbres de l'horizon : cimes lointaines, nues en brindilles selon `foliage`, poudrées de neige.
+- **Pommier** : squelette de 7 branches maîtresses partant de la fourche et des deux bras du tronc vers les centres des touffes, puis brindilles ; houppier en cellules (`foliage`), teinte `leaf` ; neige sur les branches et ce qui reste du houppier. La pousse feuillue de la branche basse suit `foliage` ; la branche basse elle-même (et le perchoir qu'elle porte) ne change pas.
+- **Fleurs du pommier** (`blossom`) : 40 bouquets de 3 à 5 px sur le houppier et la pousse de la branche basse (en avril, encore sur des branches à moitié nues : c'est voulu).
+- **Pommes** (`fruit`) : les 16 actuelles, vertes puis rouges selon `ripe` (seuil propre à chaque pomme) ; **pommes au sol** (`windfall`) : 6, les 2 actuelles + (44,296) (58,306) (84,298) (110,304), dessinées sur la neige.
+- Sol : feuilles de trèfle toute l'année (teinte `grass`) ; fleurs de trèfle blanches à cœur rose `summerFlowers` ; 18 marguerites du plan moyen : `max(springFlowers, summerFlowers)` ; 14 pâquerettes et 8 pissenlits au sol : `springFlowers` ; 14 perce-neige (`u < min(1, 1,6 × bulbs)`) et 10 crocus (`u < (bulbs − 0,3) / 0,7`) au pied du pommier et le long de la clôture (x 30-130, y 238-312), sur la neige.
+- Feuilles mortes (`fallen`) : 50 taches de 2 px sous le pommier (x 0-120, y 232-318), cachées par la neige.
+- Clôture : chapeaux de neige sur les 2 lisses et les 5 poteaux. Hautes herbes du bas (y 314-319) : `grass`, blanches dès `snow ≥ 0,5`.
+
+*La Mare* (`bg.pond`)
+- Rideau d'arbres de l'autre rive : les 16 houppiers ronds (`foliage`, `leaf`) devant 3 silhouettes d'arbres nus toujours peintes (troncs de 2 px, éventails de branches) ; **deux sapins toujours verts**, à x 140-162 (ils portent le nid (150,128) en hiver) et x 18-34, coiffés de neige étage par étage.
+- Eau `water` ; nénuphars (`lilies`) : les 5 feuilles, leurs 2 fleurs à partir de 0,85.
+- **Glace** (`ice`) : sur les pixels d'eau, `dRive + 6 × bruit(x / 10, y / 4) < 22 × ice` (dRive = distance verticale à la rive la plus proche), sauf dans l'ellipse d'eau libre centrée en (88,234), 30×10 px, toujours ouverte (poule d'eau, grèbe). À `ice = 1`, ≈ 70 % de la mare est prise. Glace `#d2ecf6`, `#f2fbff` à moins de 3 px d'une rive ou de l'eau libre, 2 reflets diagonaux blancs, 3 fissures `#a8d0e6` ; plaques de neige sur la glace si `snow > 0,5`.
+- Roseaux : tiges `grass` qui virent à la paille quand l'étape `grass` est `golden` ou `winter` (même fondu) ; massettes brunes toute l'année, coiffées de neige.
+- Berges : `grass`, neige au sol, galets enneigés dès `snow ≥ 0,4` ; ponton : neige sur le plancher (2 lignes, planche par planche) ; 8 ficaires jaunes sur la berge avant (`springFlowers`) ; 6 salicaires près des roseaux (`summerFlowers`) ; vieux poteau du perchoir coiffé de neige.
+
+*Le Sous-bois* (`bg.woods`)
+- Fond brumeux `mist` ; troncs lointains : tons 2 et 3 de `mist`. L'hiver, la brume pâle et les branches nues font un sous-bois clair et silencieux.
+- Voûte de feuilles du haut : cellules (`foliage`), teinte `leaf` foncée ; dessous, toujours peintes : 8 branches nues du chêne et des bouleaux vers le haut (2 → 1 px, `#5a4a44`), sans toucher la ligne 0.
+- **Lierre** toujours vert sur le chêne : 3 plaques (x 4-22, y 120-260).
+- Buissons : les 12 actuels ; le 2e et le 9e sont des **houx** toujours verts avec 6 baies chacun (`berries`), dessinés sur la neige ; les autres perdent leurs feuilles (`foliage`) et deviennent des brindilles.
+- Fougères : teinte `leaf` (tendres en avril, rousses en octobre, brunes l'hiver), taille × (0,55 + 0,45 × `foliage`), neige dessus.
+- Sol : les 30 feuilles mortes actuelles + 60 (`fallen`) ; la mousse reste verte ; 18 anémones blanches (`bulbs`) ; 24 jacinthes des bois (`springFlowers`) ; champignons : les 3 actuels + 4 en (60,278) (132,290) (160,300) (88,312), `mushrooms`, cachés si `snow ≥ 0,5`.
+- Souche : mousse verte toute l'année, chapeau de neige. Rais de lumière : force `0,18 − 0,06 × cold`, teinte de `#fff6c8` vers `#ffffff` selon `cold`.
+
+*La Prairie* (`bg.meadow`)
+- Le plus grand ciel : `sky` ; soleil en (152, 26 + round(20 × `cold`)), plus pâle l'hiver (couleurs mêlées vers `#fff8e8` / `#f6e6b0` selon `cold`).
+- Colline lointaine `far`, colline du plan moyen `meadow` ; la neige blanchit d'abord les collines (seuil de neige × 1,3 au-dessus de y = 200).
+- Fleurs : les 60 points du plan moyen (rouges et bleus : `summerFlowers` ; blancs et jaunes : `springFlowers`) ; les 70 fleurs du bas (coquelicots 45 % et bleuets 30 % : `summerFlowers` ; pâquerettes 25 % : `max(springFlowers, summerFlowers)`) ; les 12 grosses têtes de coquelicot : `summerFlowers` ; 12 crocus sur le flanc de colline : `bulbs`.
+- **Herbe dorée** : 30 épis secs quand l'étape `grass` passe par `golden` (élément dessiné si `u <` part de `golden` dans le fondu du jour).
+- Poteau : chapeau de neige ; fils givrés (`#e8f4fb`) dès `frost ≥ 0,5`.
+
+*Le Rebord de fenêtre* (`bg.window`) : l'intérieur ne change pas, le jardin suit la saison
+- Derrière la vitre : ciel `sky` (4 derniers tons), pelouse `grass`, lointains `far` ; arbre de gauche et branche de la mangeoire : squelette, cellules `foliage`, teinte `leaf` ; haie : 60 % d'aubépine caduque (`foliage`, fleurs `blossom`, 10 baies rouges `berries`), 40 % de laurier toujours vert ; clôture : chapeaux de neige sur les lisses (y 170 et 184) et les pointes des poteaux ; neige sur la pelouse.
+- **Givre aux coins des carreaux** (`frost`) : aux 4 coins de chacun des 4 carreaux, rayon `round(2 + 14 × frost)` px ; depuis chaque coin, 4 traits de givre `#ffffff` de la longueur du rayon (à 15°, 35°, 55° et 75°), avec une ramille de 2 px tous les 3 px, sur un voile tramé `#e8f4fb` (`bayer < 0,35`) jusqu'à 60 % du rayon. Il reste à 19 px au moins de la mangeoire et des 4 points visiteurs.
+- **Lumière chaude** dès `cold ≥ 0,4` : la flaque de lumière du rebord s'élargit (seuil de trame + 0,2 × `cold`) et un voile `#ffd8a0` d'alpha `0,06 × cold` couvre le mur, les rideaux et le rebord (jamais la vitre). La plante suspendue (d'intérieur) reste verte ; la tasse fume toute l'année.
+- Particules de saison derrière la vitre (`particlesMaxY`, inchangé).
+
+*Premiers plans* (`fg.*`) : herbes `grass` (Sous-bois : `grass` mêlé à 15 % de `#1e3a2a`) ; roseaux de la Mare : règle de la paille ; fleurs selon leur paramètre (Verger : marguerites `max(springFlowers, summerFlowers)` ; Prairie : coquelicots et bleuets `summerFlowers`) ; neige : hauteur des herbes × (1 − 0,6 × `snow`), pointes blanches dès 0,3, bande blanche de `round(8 × snow)` px en bas. `fg.window` ne change pas.
+
+**Props**
+
+| Prop | En saison |
+|---|---|
+| Nid, mangeoire, jardinière (plante comprise), nichoir, perchoir, courge, pots du Cache-cache | **Chapeau de neige généré** sur le sprite (réel ou placeholder) : un pixel opaque dont le pixel du dessus est transparent devient neige, même règle que le point 5. Niveau selon `snow` : 0 si < 0,15 ; 1 (< 0,45) : 1 px sur une colonne sur deux ; 2 (< 0,75) : 1 px partout + un 2e px une colonne sur deux ; 3 : 2 px partout. Au Rebord, rien n'est enneigé sauf la mangeoire (dehors). |
+| Jardinière | La plante pousse et fleurit en toute saison (jamais punitif, §4.12) : un tournesol sous un petit chapeau de neige en janvier, c'est voulu. |
+| Vasque | Inchangée ; si `cold ≥ 0,5`, de la vapeur monte (« l'eau du bain est tiède ») : particule `steam`, 1 px `#ffffff` α 0,5, monte de 8 à 12 px/s en ondulant de 2 px, vit 1,2 s, une toutes les 350 ms tant que la vasque est là. |
+| Trésors exposés, guirlande des Fêtes d'hiver | Inchangés. |
+
+**Particules** (recalées sur le calendrier ; une seule sorte à la fois, par ordre de priorité)
+
+| Particule | Quand | Densité |
+|---|---|---|
+| Flocons | **Jour de flocons** : `hash(graine:snow:jour) % 1000 < 1000 × snowfall` (≈ 26 nov. → 10 mars) ; **tous les jours** pendant les Fêtes d'hiver (`snowAlways`) | inchangée : 1 / 260 ms, 70 au plus |
+| Pluie de pétales | Premier jour du printemps (20-22/03, `petalShower`) | 1 / 0,5 s |
+| Pétales | `blossom ≥ 0,15` (≈ 21 mars → 12 mai) | 1 / (2,6 − 1,8 × `blossom`) s : 0,8 s au pic |
+| Feuilles | `leafDrop ≥ 0,1` (≈ 19 sept. → 28 nov.) | 1 / (3 − 1,6 × `leafDrop`) s : 1,4 s au pic ; feuille dorée tant que l'étape `leaf` est avant `russet`, rousse ensuite (`fx.leaf`, 2 frames) |
+| Lucioles | `fireflies > 0` (≈ 26 mai → 31 août), de 19 h à 23 h | au plus round(7 × `fireflies`) |
+
+Entre deux (début mars, deuxième quinzaine de mai le jour, début septembre) : pas de particule de saison, le décor suffit.
+
+**L'oiseau** (petites touches, aucun nouveau système, aucun nouveau sprite)
+
+- **Buée** : dans les décors d'extérieur, si `cold ≥ 0,5` entre 7 h et 11 h, ou `cold ≥ 0,85` entre 7 h et 22 h (≈ 20 nov. → 7 mars le matin, 15 déc. → 15 févr. toute la journée). Une petite bouffée (particule `breath` : 3 px `#ffffff` α 0,7) devant le bec à chaque cri (piou, pépiement, trille, chant) et toutes les 4 à 7 s au repos ; elle avance de 6 px, monte de 4 px, s'étale et s'efface en 0,9 s. Jamais quand il dort.
+- **En boule** : dehors, si `cold ≥ 0,6`, nouvelle action de vie autonome `puff` (poids 12, ajoutée à `bird.idleWeights`) : il joue deux fois le tag `pet` (plumes gonflées, yeux mi-clos), sans cœurs ni son, puis un `blink`. C'est un oiseau qui se met en boule, pas un oiseau qui a froid.
+- Au Rebord (dedans) : ni buée ni boule, c'est le coin chaud.
+- *Optionnel (P3)* : en hiver, l'envie `wear` tire en priorité un accessoire chaud possédé (bonnet de laine, écharpe tricotée, cache-oreilles), avec la bulle « Il fait tout blanc dehors ! Tu me mets {accessoire} ? ».
+
+**Mini-jeux**
+
+- Fond = **décor de saison du jour** assombri de 25 % (pots du Cache-cache enneigés comme les props). Pas de particules de saison pendant une partie (lisibilité).
+- Pluie de baies : en hiver (décembre-février), la **feuille** devient un **flocon** (`mg.snowflake`, même rôle : rien, il virevolte). Le reste des quatre jeux est inchangé (mêmes règles, mêmes sprites).
+
+**Autres écrans** : l'écran titre et l'onboarding montrent le Verger du jour (prologue d'hiver : « Un œuf est tombé dans la neige. Il est encore tiède. » si `snow ≥ 0,3`) ; les vignettes de la Balade et de la Boutique sont des recadrages du décor **du jour** ; le mode photo et le Grand Concert montrent la scène telle qu'elle est.
+
+**Cohérence avec les événements et le carnet**
+
+- **Fêtes d'hiver** (15/12-02/01) : neige au sol de 0,6 à 0,83, flocons tous les jours, guirlande : Noël est blanc. **Chandeleur** et **Fête des cœurs** tombent en plein hiver, au début de la fonte.
+- **Premier jour du printemps** (20-22/03) garde ses dates (l'équinoxe, la date que tout le monde connaît) : sa pluie de pétales accompagne les premières fleurs d'arbres et les crocus.
+- **Retour des hirondelles** (01-15/04) : pommier qui fleurit. **Étoiles filantes** (10-14/08) : herbe dorée, dernières lucioles. **Fête des courges** (25/10-02/11) : feuillage roux, feuilles qui tombent au maximum.
+- **Carnet** : `months` inchangés. Les visiteurs d'hiver arrivent avec la neige (la Grive litorne trouve des pommes au sol jusqu'à mi-février, le Bouvreuil et le Tarin sur les branches nues), l'Hirondelle avec le pommier en fleurs, la Fauvette et le Rougequeue avec les feuilles tendres.
+
+**Debug** (dev, QA, PO ; jamais visible pour la joueuse, aucune option dans le jeu) : `?cheats=1&season=2027-01-15` (ou `01-15`, ou `winter`, `spring`, `summer`, `autumn` = 15/01, 15/04, 15/07, 15/10) force la date **du rendu de saison seulement** (décors, props, particules, oiseau, son de saison), sans toucher à l'horloge, à la sauvegarde, aux visiteurs ni aux événements ; un badge « Saison forcée : 15/01 » le rappelle. En console : `wazo.cheats.season('01-15')`, `season(null)`, `seasonTour(6)` (fait défiler l'année à 6 jours par seconde). Galerie `?debug=sprites` : curseur « jour de l'année » pour les décors. Détail : ARCHITECTURE.md § Saisons.
 
 #### Événements datés (données dans `src/data/events.js`, cadeau réclamable une fois par an)
 
@@ -876,7 +1101,7 @@ Canvas 180×320 + couche HTML alignée sur le canvas (dimensions en px logiques 
 | **E5 Plateau Soins** | Bande au-dessus de la barre basse : aliments (glisser), jauges en icônes | Bain, Siffler, fermer |
 | **E6 Jouer** | Panneau : Plume, Tours (liste de 6), **4** mini-jeux (records Normal / Défi, médailles, verrou « Niveau N ») | Normal, Défi |
 | **E7 Mini-jeu** | Canvas plein ; HUD : score à gauche, temps/manche à droite | Pause (Reprendre / Quitter) ; résultat : Rejouer / Retour |
-| **E8 Balade** | Cartes de décors : vignette = recadrage 60×60 du décor (pas de mise à l'échelle), espèces déjà vues ici, prix/verrou | Y aller, Acheter |
+| **E8 Balade** | Cartes de décors : vignette = recadrage 60×60 du décor **tel qu'il est aujourd'hui** (saison, §4.9 ; pas de mise à l'échelle), espèces déjà vues ici, prix/verrou | Y aller, Acheter |
 | **E9 Style** | Panneau bas (45 % de l'écran), oiseau visible au-dessus ; onglets Couleurs (zone puis teinte, grille défilante de 42) / Accessoires (tête, cou, aucun) / Perchoir | Onglets, Retirer, **Photo** (niv. 14), Fermer |
 | **E10 Boutique** | Onglets **Provisions** / Teintes / Accessoires / **Décors & objets**, solde ; étiquette « −50 % » pendant la Semaine gourmande | Acheter → Confirmer |
 | **E11 Carnet** | Onglets Oiseaux (grille 4 colonnes, 28 pages, silhouettes « Revient en {mois} » hors saison) / Trésors (2 étagères, bouton « Exposer près du nid ») / **Herbier** (niv. 9) / Souvenirs (jours ensemble, calendrier, plat préféré, records, **médailles**, **défis**, certificat, lettres, **Revoir le Grand Concert**) | Page espèce : Écouter, ◀ ▶ |
@@ -990,6 +1215,38 @@ Règle de sobriété : les récompenses « gratuites » en art (21 teintes, 3 to
 
 **ids des visiteurs v1.1** : `visitor.greattit`, `visitor.wren`, `visitor.longtailedtit`, `visitor.bullfinch`, `visitor.starling`, `visitor.brambling`, `visitor.fieldfare`, `visitor.siskin`, `visitor.grebe`, `visitor.greenwoodpecker`, `visitor.blackcap`, `visitor.redstart`.
 
+### Variantes et calques saisonniers (v1.2)
+
+**Aucun sprite n'est nécessaire pour avoir les saisons** : les peintres de placeholders des décors (`bg.*`) et des premiers plans (`fg.*`) reçoivent l'état de saison du jour et dessinent tout en code (§4.9). Les props, perchoirs et pots n'ont pas de variante : leur chapeau de neige est généré, pour les vrais sprites comme pour les placeholders.
+
+Pour le **vrai pixel art**, un décor = une **image de base** + des **calques** facultatifs (format, ordre et replis : TECH.md § Variantes saisonnières des décors).
+
+- **Base** `bg.<décor>` : l'été, feuillage plein, **sans aucun élément saisonnier** (ni fleurs, ni fruits, ni feuilles mortes, ni neige), peinte avec les **couleurs clés de matière** (ciel, herbe, prés, lointains, feuillage, brume, eau = rampes en gras du §4.9). Le jeu remappe ces couleurs vers les rampes du jour : le ciel pâlit, l'herbe dore, le feuillage roussit, sans aucun dessin en plus.
+- **Calques** `bg.<décor>.<calque>` : 180×320 (premiers plans 180×64), transparents, alignés sur la base, **un tag par état** ; chaque tag est révélé progressivement selon un paramètre de nature.
+- **Calque absent** : la neige, le givre et la glace sont générés ; les branches nues manquent (l'arbre garde des feuilles brunes, comme un chêne l'hiver) ; fleurs, fruits et feuilles mortes ne sont pas dessinés. Le décor est plus sobre, jamais faux.
+
+Priorités : **P1** = nécessaire pour une partie qui commence en hiver au Verger ; **P2** = hiver des autres décors et printemps du Verger ; **P3** = le reste (sinon repli).
+
+| id | Frame | Tags | Paramètre | Prio | Note |
+|---|---|---|---|---|---|
+| `bg.orchard.snow` | 180×320 | `light`, `deep` | `snow` | **P1** | Neige au sol, sur les collines, la clôture, le pommier |
+| `bg.orchard.bare` | 180×320 | `thin`, `bare` | 1 − `foliage` | **P1** | Ciel et branches nues à la place du houppier (opaque là où étaient les feuilles) |
+| `bg.window.snow`, `bg.window.bare` | 180×320 | idem | idem | **P2** | Jardin derrière la vitre seulement (le reste transparent) |
+| `bg.pond.snow`, `bg.pond.bare`, `bg.woods.snow`, `bg.woods.bare`, `bg.meadow.snow` | 180×320 | idem | idem | **P2** | La Prairie n'a pas d'arbre caduc |
+| `bg.pond.ice` | 180×320 | `rim`, `sheet` | `ice` | **P2** | Bords gelés, puis glace ; la poche d'eau libre reste toujours |
+| `bg.orchard.flowers` | 180×320 | `bulbs`, `spring`, `summer` | `bulbs`, `springFlowers`, `summerFlowers` | **P2** | Perce-neige et crocus ; pâquerettes, pissenlits ; trèfle, marguerites |
+| `bg.orchard.fruit` | 180×320 | `blossom`, `green`, `red`, `windfall` | `blossom`, `fruit`, `fruit × ripe`, `windfall` | **P2** | Fleurs du pommier, pommes vertes, rouges (par-dessus), au sol |
+| `bg.window.frost` | 180×320 | `frost` | `frost` | P3 | Givre aux coins des carreaux (sinon généré) |
+| `bg.pond.flowers`, `bg.woods.flowers`, `bg.meadow.flowers`, `bg.window.flowers` | 180×320 | `bulbs`, `spring`, `summer` (ceux qui existent) | idem | P3 | Prairie : coquelicots et bleuets ; Sous-bois : anémones, jacinthes |
+| `bg.window.fruit` | 180×320 | `blossom` | `blossom` | P3 | Aubépine en fleurs |
+| `bg.orchard.autumn`, `bg.pond.autumn`, `bg.woods.autumn`, `bg.window.autumn` | 180×320 | `fallen`, `mushrooms`, `berries` (ceux qui existent) | idem | P3 | Feuilles mortes, champignons, baies de houx et d'aubépine |
+| `bg.orchard.frost`, `bg.pond.frost`, `bg.woods.frost`, `bg.meadow.frost` | 180×320 | `frost` | `frost` | P3 | Sinon généré |
+| `fg.orchard.snow`, `fg.pond.snow`, `fg.woods.snow`, `fg.meadow.snow` | 180×64 | `light`, `deep` | `snow` | P3 | Premiers plans (eux-mêmes P3) |
+| `mg.snowflake` | 12×12 | 1 | — | **P2** | Pluie de baies en hiver ; placeholder peint en code |
+| `fx.leaf` (v1.2) | 8×8 | `golden` 1, `russet` 1 | — | P3 | 2 frames au lieu d'une (feuilles qui tombent) ; placeholder mis à jour |
+
+**Comptes** : 32 ids (dont `fx.leaf` modifié) ; **P1 : 2**, **P2 : 11**, P3 : 19. Les calques n'ont pas de peintre de placeholder (exception à la règle de TECH.md) : ils ne servent qu'avec une base réelle et ne sont jamais dessinés seuls ; ils sont déclarés dans `src/data/sprites.js` (taille et tags) pour que le build et la galerie les vérifient. `mg.snowflake` et `fx.leaf` ont un placeholder, comme tout sprite affiché seul.
+
 ---
 
 ## 7. Périmètre
@@ -1023,17 +1280,29 @@ Ordre de livraison conseillé, chaque lot étant jouable seul :
 
 **Premiers candidats à la coupe** si le planning glisse (dans l'ordre) : boîte à musique, mode photo, tour Salut (nouvelle anim), nichoir. Le reste porte directement la durée de 90 jours.
 
+### v1.2 — saisons réelles (à coder ; règles §4.9, contrat ARCHITECTURE.md § Saisons)
+
+Ordre de livraison **dans l'ordre du calendrier**, chaque lot jouable seul :
+
+1. **L'hiver, tout de suite** : `seasonState` avec **toutes** les données de l'année et ses tests ; `getSeason` météorologique ; décors de saison (cache, rafraîchissement au changement de jour) ; dans les 5 décors et les 4 premiers plans : rampes de couleur, squelettes et branches nues, neige au sol et chapeaux de neige, givre, glace de la Mare, sapins, houx, lierre, vitres givrées et lumière chaude du Rebord ; les éléments **existants** branchés sur leurs paramètres (fleurs, pommes, champignons, nénuphars, feuilles mortes : sinon des pâquerettes fleuriraient dans la neige) ; props enneigés ; particules recalées ; buée, oiseau en boule, vasque qui fume ; flocon de la Pluie de baies ; cheats `season` et curseur de la galerie. *C'est ce lot qui met le jeu en hiver le 11 décembre.*
+2. **Le printemps, avant le 1er mars** : bulbes, fleurs de printemps, fleurs d'arbres (pommier, aubépine), jacinthes, ficaires.
+3. **L'été, avant le 1er juin** : fleurs d'été, salicaires, fleurs de nénuphar, pommes vertes, lucioles.
+4. **L'automne, avant le 1er septembre** : pommes rouges et pommes au sol, nouvelles feuilles mortes, champignons, baies, épis dorés, `fx.leaf` doré et roux.
+
+**Effort** (hors pixel art) ≈ **11 jours-dev** : logique, données et tests 2 ; moteur (cache, composition du vrai pixel art, remappage, chapeaux de neige, replis) 2 ; peintres des 5 décors et 4 premiers plans 5 (dont ≈ 3 au lot 1) ; scènes, oiseau, particules, mini-jeux, cheats et galerie 2. Pixel art : 2 calques P1 (§6).
+
 ### Plus tard (roadmap)
 
 1. ~~Mode photo~~ → v1.1.
 2. **Météo du jour** seedée (soleil, nuages, pluie/neige) influençant visiteurs et envies.
-3. Décors supplémentaires : ~~Rebord de fenêtre~~ (v1.1), Bord de mer, Jardin d'hiver ; **variantes saisonnières des décors** (Verger sous la neige en priorité).
+3. Décors supplémentaires : ~~Rebord de fenêtre~~ (v1.1), Bord de mer, Jardin d'hiver ; ~~variantes saisonnières des décors~~ → **fait en v1.2** (« saisons réelles », §4.9 : tous les décors suivent le calendrier de la nature, pas seulement le Verger sous la neige).
 4. ~~Jardinage~~ → jardinière v1.1 ; plus tard : plusieurs jardinières, plantes saisonnières.
 5. ~~Nouvelles espèces~~ → 12 en v1.1 ; plus tard : Grive musicienne, Tourterelle turque, Bergeronnette des ruisseaux, Foulque, Rossignol (2e visiteur de nuit), Huppe ; vrai bouton « Écouter » avec chants plus fidèles.
 6. Il imite ton sifflement (micro + détection de hauteur), mini-jeu « Vol plané ».
 7. ~~Musique générative douce~~ → boîte à musique v1.1.
 8. Un compagnon pour {Nom} (deuxième oiseau), décoration du nid (au-delà du trésor exposé).
 9. Second cycle de Défis de la semaine avec de nouveaux thèmes saisonniers (Semaine des flocons, des hirondelles…).
+10. Saisons, suite (v1.2+) : lumière qui suit la longueur des jours (aube et crépuscule plus tôt l'hiver) ; bandeau d'accueil aux grands jalons (« Les premières neiges ! », « Le pommier est en fleurs ! »).
 
 ---
 
@@ -1045,6 +1314,16 @@ Ordre de livraison conseillé, chaque lot étant jouable seul :
 | `time.periods` | aube 7, jour 9, crépuscule 19, nuit 22 | h de début |
 | `time.tint.dawn` / `.dusk` / `.night` | `#ffc8a0` α0,15 / `#ff9060` α0,18 / `#102040` α0,45 | voile sur la scène |
 | `time.sleepIdleSec` | 60 | s sans interaction la nuit |
+| `time.seasons` | **mois de début : printemps 3, été 6, automne 9, hiver 12** | v1.2, calendrier météorologique sur le jour de jeu (v1.0 : 20/03, 21/06, 22/09, 21/12) |
+| `SEASON_KEYS` / `SEASON_STAGES` / `SEASON_RAMPS` | jalons des 19 paramètres, étapes de couleur et rampes du §4.9 | `src/data/seasons.js`, v1.2 |
+| `season.particles` | pétales : `blossom ≥ 0,15`, 1 / (2,6 − 1,8 × blossom) s ; feuilles : `leafDrop ≥ 0,1`, 1 / (3 − 1,6 × leafDrop) s ; lucioles : ≤ round(7 × fireflies), 19-23 h ; flocons : 1 / 260 ms, 70 max ; pluie de pétales : 0,5 s | v1.2, remplace `time.particleEverySec` (`time.fireflyHours` gardé) |
+| `season.snowDay` | `hash(graine:snow:jour) % 1000 < 1000 × snowfall` ; toujours pendant les Fêtes d'hiver | v1.2 (v1.0 : un jour sur deux en hiver) |
+| `season.breath` | dehors ; `cold ≥ 0,5` de 7 à 11 h, `≥ 0,85` de 7 à 22 h ; à chaque cri + toutes les 4-7 s au repos ; 3 px, 0,9 s | v1.2 |
+| `season.puff` | dehors, `cold ≥ 0,6` : `puff` 12 ajouté à `bird.idleWeights` (tag `pet` ×2, sans cœurs ni son) | v1.2 |
+| `season.steam` | vasque, `cold ≥ 0,5` : 1 volute / 350 ms, vie 1,2 s | v1.2 |
+| `season.snowCap` | niveaux 0 (`snow` < 0,15), 1 (< 0,45), 2 (< 0,75), 3 | v1.2, props et pots |
+| `season.windowWarm` | `cold ≥ 0,4` : voile `#ffd8a0` d'alpha 0,06 × cold sur l'intérieur du Rebord | v1.2 |
+| `season.windowFrost` | rayon `round(2 + 14 × frost)` px aux coins des carreaux | v1.2 |
 | `needs.start` | satiété 50, propreté 80, entrain 70 | |
 | `needs.decayPerHour` | satiété 3, propreté 2, entrain 3,5 | jour |
 | `needs.nightFactor` | 0,25 | |
@@ -1156,6 +1435,14 @@ Tables de contenu : `colors.js` (teintes §4.6, robes), `items.js` (aliments §4
 3. **Oreilles de chat pour son anniversaire**, en clin d'œil à « chatChoux » : ça vous va ? *Recommandation* : oui ; alternative plus classique : une Couronne de roses (même coût).
 4. **Mode photo avec partage** (Web Share ou téléchargement d'un PNG, rien n'est envoyé ailleurs) : d'accord ? *Recommandation* : oui, c'est le moyen le plus simple pour qu'elle vous montre son oiseau.
 5. **Une troisième date secrète** (votre rencontre, par exemple) ? Le format est prêt (une entrée de plus dans `secrets.js`, un accessoire existant ou nouveau). *Recommandation* : seulement si vous avez une date qui compte pour vous deux ; sinon deux dates suffisent.
+
+### Questions v1.2 : saisons réelles (avec ma recommandation)
+
+1. **Une neige « de calendrier »**, la même chaque année : en plaques dès le 3 décembre, toute blanche de mi-janvier à début février, même s'il ne neige pas chez vous. *Recommandation* : oui, c'est l'image d'hiver attendue ; une vraie météo locale demanderait un service en ligne (exclu : 100 % front, rien n'est envoyé).
+2. **La Mare gelée** aux deux tiers au cœur de l'hiver, avec toujours une poche d'eau libre (pour la poule d'eau et le grèbe). *Recommandation* : garder la poche ; une mare entièrement prise rendrait ces visiteurs incohérents.
+3. **Heures du jour inchangées** toute l'année (aube 7 h, crépuscule 19 h, nuit 22 h) : le 11 décembre à 18 h, la scène est encore « de jour ». *Recommandation* : garder (la Chouette, le sommeil et la musique en dépendent) ; une lumière qui suit la longueur des jours est notée pour plus tard (§7).
+4. **« Premier jour du printemps » le 20 mars** alors que le printemps du jeu commence le 1er mars. *Recommandation* : garder l'événement à l'équinoxe (la date que tout le monde connaît) ; sa pluie de pétales tombe avec les premières fleurs d'arbres.
+5. **La plante de la jardinière fleurit aussi l'hiver**, sous un petit chapeau de neige (jamais punitif). *Recommandation* : oui.
 
 ---
 

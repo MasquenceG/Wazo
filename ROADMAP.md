@@ -36,7 +36,8 @@ Tout le jeu jouable avec des sprites provisoires générés en code (voir [docs/
 
 Dessin des sprites avec Aseprite (Docker local), par priorité du GDD §6 :
 
-- [ ] P1 : oiseau (33 frames indispensables), œuf, Verger, branche, nid, vasque, icônes UI, cœur, note, rouge-gorge
+- [x] P1 : oiseau (les 72 frames) et œuf
+- [ ] P1 : Verger, branche, nid, vasque, icônes UI, cœur, note, rouge-gorge
 - [ ] P2 : autres décors et perchoirs, visiteurs, aliments, accessoires, trésors, fx
 - [ ] P3 : tours (danse, révérence, pirouette), premiers plans, pots, étoile filante
 - [ ] Police pixel art pour les panneaux HTML

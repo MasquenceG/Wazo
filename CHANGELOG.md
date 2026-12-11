@@ -7,6 +7,7 @@
 - **Perchoir de départ (Branche de pommier)** : redessiné en vraie branche (écorce, s'affine vers une pointe feuillue, petite pomme) au lieu d'une planche, et rattaché au décor : au Verger, la branche basse du pommier part du tronc et la prolonge ; à la Mare et à la Prairie, elle est attachée à un vieux poteau ; au Rebord, à un pied de perchoir posé sur l'appui ; au Sous-bois, elle sort déjà du chêne. Le rouge-gorge du Verger se pose sur la branche. Cache `wazo-v4`.
 
 ### Ajouté
+- **Vrai pixel art (Aseprite) de l'oiseau et de l'œuf** : les 72 frames de l'oiseau sont redessinées (plus rond, grand œil avec reflet, joues, aile festonnée, queue en éventail, contours dans le ton de la robe, donc recoloriés avec elle) ; l'œuf a une vraie fissure et une éclosion où la calotte se soulève et un oisillon brun sort la tête. Sources dans `art/bird/` et `art/egg/` (générateurs `.lua`), sprites dans `assets/sprites/`.
 - **v1.1, scènes et UI** :
   - popup « Du nouveau ! » à l'ouverture d'une sauvegarde v1 ;
   - lignes « Nouveautés en boutique » et lettres des niveaux 11 à 20 dans le popup de niveau ;

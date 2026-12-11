@@ -95,6 +95,11 @@ a #a6e0f0    # eau : reflet, écume
 A #4a95d1    # eau
 N #2c5f99    # eau profonde
 
+# --- coquille d'œuf (blanc bleuté, ombre froide) ---
+e #eef6fa    # coquille claire
+g #cbdfe8    # coquille
+h #8fb0c2    # coquille ombre, intérieur
+
 # --- fleurs ---
 p #f7a1bf    # fleur rose
 Y #ffd84f    # fleur jaune, soleil

@@ -1,0 +1,24 @@
+{
+  "frameW": 24,
+  "frameH": 24,
+  "frames": [
+    { "name": "idle1", "ms": 1000 },
+    { "name": "wobble1", "ms": 90 },
+    { "name": "wobble2", "ms": 90 },
+    { "name": "wobble3", "ms": 90 },
+    { "name": "wobble4", "ms": 90 },
+    { "name": "crack1", "ms": 250 },
+    { "name": "crack2", "ms": 250 },
+    { "name": "hatch1", "ms": 110 },
+    { "name": "hatch2", "ms": 110 },
+    { "name": "hatch3", "ms": 110 },
+    { "name": "hatch4", "ms": 110 },
+    { "name": "hatch5", "ms": 110 }
+  ],
+  "tags": [
+    { "name": "idle", "from": 0, "to": 0, "dir": "forward" },
+    { "name": "wobble", "from": 1, "to": 4, "dir": "forward" },
+    { "name": "crack", "from": 5, "to": 6, "dir": "forward" },
+    { "name": "hatch", "from": 7, "to": 11, "dir": "forward" }
+  ]
+}

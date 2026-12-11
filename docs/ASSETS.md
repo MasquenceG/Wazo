@@ -92,7 +92,12 @@ Chaque frame de `bird` porte au plus **un** pixel `^` (`#00ff00`, point « tête
 - **Pas d'ombre portée dans le sprite** : l'oiseau se pose aussi sur un perchoir ; c'est le jeu qui dessine l'ombre au sol.
 - Rien ne touche les bords gauche, droit et haut (1 px de marge, contour compris).
 - Calques conseillés : `corps`, `yeux`, `ancres`. Les yeux à part : clignement, caresse et sommeil ne redessinent qu'un calque.
-- `art/bird/bird.pxs` est pour l'instant un **gabarit** : silhouette minimale, les 19 tags et les 72 frames du GDD (dont `wave`, v1.1), toutes en pose de repos. À redessiner en gardant ses règles (rappelées en tête du fichier).
+- `art/bird/bird.pxs` est **généré** par `art/bird/bird.lua` (`& $ase lua art\bird\bird.lua --out art\bird`) : corps et tête en champs de distance ombrés en 3 tons de clé, contour `K`, trait entre pièces dans le ton sombre de la pièce de devant, une pose par frame (table `POSES`), vues de face et de dos pour `spin` et `sulk`. **Retoucher le script, pas le `.pxs`** (le relancer l'écrase). Essai rapide : `tags=idle,hop` écrit `_bird_test.pxs` (préfixe `_` : ignoré par le build).
+
+### L'œuf `egg`
+
+- Cadre 24×24, posé sur (12, 22) ; pas recoloré (couleurs fixes : coquille `e` `g` `h`, taches `T` `d`).
+- `art/egg/egg.pxs` est **généré** par `art/egg/egg.lua` (même principe). Éclosion : la calotte se soulève, un oisillon brun (comme la robe de départ, rouge-gorge) sort la tête.
 
 ### Format `.pxs` : pièges
 
@@ -180,6 +185,7 @@ Source de vérité : `src/data/sprites.js` (contenu cible : GDD §6). Le GD et l
 
 | id | Source | Frame | Tags | État |
 | --- | --- | --- | --- | --- |
-| `bird` | `art/bird/bird.pxs` | 48×48 | 19 tags du GDD §6 (72 frames, dont `wave`) | gabarit, pas encore construit |
+| `bird` | `art/bird/bird.pxs` (généré par `bird.lua`) | 48×48 | 19 tags du GDD §6 (72 frames, dont `wave`) | fait, dans `assets/` |
+| `egg` | `art/egg/egg.pxs` (généré par `egg.lua`) | 24×24 | idle 1, wobble 4, crack 2, hatch 5 | fait, dans `assets/` |
 
-Les 148 autres sprites (dont les 53 de la v1.1) n'existent qu'en placeholders peints en code (`src/core/placeholders/`) ; leur taille, leurs tags et leur priorité (P1/P2/P3) sont dans `src/data/sprites.js` et la galerie `?debug=sprites`.
+Les 146 autres sprites (dont les 53 de la v1.1) n'existent qu'en placeholders peints en code (`src/core/placeholders/`) ; leur taille, leurs tags et leur priorité (P1/P2/P3) sont dans `src/data/sprites.js` et la galerie `?debug=sprites`.

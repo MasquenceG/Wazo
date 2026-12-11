@@ -102,10 +102,14 @@ export default {
 // host.rand()                         aléatoire (non seedé, la partie n'a pas à être reproductible)
 // host.setHud({ left, right, message })  texte du HUD HTML (score, temps/manche) ; message = ligne courte centrée, '' la masque
 // host.bird.name, host.bird.pronoun   pour les gabarits {name} des messages
-// host.end({ completed, score, rounds, found })   fin de partie → la scène appelle act(state, {type:'minigameEnd', game:id, result}) puis affiche l'écran de résultat
+// host.mode                           'normal' | 'challenge' (v1.1 : mode Défi, GDD §4.4)
+// host.collection                     { species: [ids observés], treasures: [ids possédés], foods: [ids] } (faces du Jeu des paires)
+// host.signature(speciesId)           signature sonore d'une espèce (pour audio.visitorCall), ou null
+// host.end({ completed, score, rounds, found, moves })   fin de partie (moves : Jeu des paires, nombre de coups) → la scène appelle act(state, {type:'minigameEnd', game:id, result}) puis affiche l'écran de résultat
 ```
 
 Les gains (graines, plafonds journaliers, amitié, besoins) sont calculés **uniquement** par `src/game/` à partir de `result`.
 
-- Registre : `src/minigames/index.js` exporte `MINIGAMES = { berries, echo, hide }`.
+- Registre : `src/minigames/index.js` exporte `MINIGAMES = { berries, echo, hide, pairs }`.
+- La scène envoie `act(state, { type: 'minigameEnd', game, mode, result })` ; gains, médailles et records par mode sont calculés dans `src/game/`.
 - Banc d'essai : `index.html?debug=minigame&game=berries` → `src/main.js` fait `import('./debug/minigame-harness.js')` puis appelle son export par défaut `run({ canvas, ui })` ; le banc crée lui-même écran, boucle, gestes et un host factice.

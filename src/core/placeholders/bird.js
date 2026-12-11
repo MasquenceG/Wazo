@@ -24,7 +24,7 @@ const TOE = '#f29e3b';
 export const BIRD_FRAME = 48;
 export const BIRD_FEET = Object.freeze({ x: 24, y: 46 });
 
-/** [tag, frames, ms, dir] — docs/GDD.md §6 (68 frames). */
+/** [tag, frames, ms, dir] — docs/GDD.md §6 (72 frames, `wave` added in v1.1). */
 export const BIRD_ANIMS = [
   ['idle', 4, 220, 'pingpong'],
   ['blink', 2, 90],
@@ -44,6 +44,7 @@ export const BIRD_ANIMS = [
   ['dance', 6, 110],
   ['bow', 4, 160],
   ['spin', 6, 70],
+  ['wave', 4, 140],
 ];
 
 // ---------------------------------------------------------------------------
@@ -141,6 +142,13 @@ const POSES = {
     { h: [1, 3, 0], tail: -2, wing: 'out', eye: 'happy' },
   ],
   spin: [{ oy: -1 }, { view: 'front', oy: -2 }, { mirror: true, oy: -3 }, { view: 'back', oy: -2 }, { oy: -1 }, {}],
+  // v1.1 "le Salut": near wing raised behind the head, swinging like a waving hand (pendulum over 4 frames).
+  wave: [
+    { wing: 'wave', wave: -0.6, eye: 'happy', cheek: 2 },
+    { wing: 'wave', wave: -0.28, eye: 'happy', beak: 'open', h: [0, -1, 0], cheek: 2 },
+    { wing: 'wave', wave: 0.02, eye: 'happy', beak: 'open', h: [0, -1, 0], b: [0, -0.5, 0.3, 0.3], cheek: 2 },
+    { wing: 'wave', wave: -0.28, eye: 'happy', cheek: 2 },
+  ],
 };
 
 function pose(o = {}) {
@@ -161,6 +169,7 @@ function pose(o = {}) {
     eye: o.eye || 'open',
     beak: o.beak || 'closed',
     wing: o.wing || 'fold',
+    wave: o.wave || 0,
     far: !!o.far,
     tail: o.tail || 0,
     legs: o.legs || (oy < 0 ? 'dangle' : 'stand'),
@@ -188,8 +197,29 @@ function lineIn(L, test, x0, y0, x1, y1, c) {
   }
 }
 
-function wingShape(kind, bx, by) {
+/** Raised waving wing: root on the back, `a` = angle from vertical (radians, + = forward). */
+function waveGeom(bx, by, a) {
+  const rx = bx - 2;
+  const ry = by - 4;
+  const dir = (k, d) => [rx + Math.sin(k) * d, ry - Math.cos(k) * d];
+  return { rx, ry, dir, perp: [Math.cos(a), Math.sin(a)] };
+}
+
+function waveShape(bx, by, a) {
+  const { dir } = waveGeom(bx, by, a);
+  const [cx, cy] = dir(a, 6.5);
+  const parts = [ellipse(cx, cy, 3.7, 7.4, a)];
+  for (const k of [-0.42, 0, 0.42]) {
+    const [fx, fy] = dir(a + k, 12.2);
+    parts.push(ellipse(fx, fy, 1.45, 3.3, a + k * 1.2));
+  }
+  return or(...parts);
+}
+
+function wingShape(kind, bx, by, a = 0) {
   switch (kind) {
+    case 'wave':
+      return waveShape(bx, by, a);
     case 'fold':
       return or(ellipse(bx - 3, by - 1.5, 7.2, 3.9, 0.3), polygon([[bx - 8, by - 2.5], [bx - 14.5, by + 2.5], [bx - 6.5, by + 2]]));
     case 'lift':
@@ -216,12 +246,22 @@ const FEATHERS = {
   out: (bx, by) => [[bx - 2, by + 1, bx - 12, by + 5], [bx - 4, by + 3, bx - 10, by + 6]],
 };
 
-function drawWing(L, kind, bx, by, far) {
-  const shape = wingShape(kind, bx, by);
+function drawWing(L, kind, bx, by, far, a = 0) {
+  const shape = wingShape(kind, bx, by, a);
   if (!shape) return;
   const ramp = far ? [KW[1], KW[2], KW[2]] : KW;
   L.fillTone(shape, ramp, bevelTone(shape));
   if (far) return;
+  if (kind === 'wave') {
+    // primaries: one line per "finger", from the middle of the wing to the tip
+    const { dir } = waveGeom(bx, by, a);
+    for (const k of [-0.42, 0, 0.42]) {
+      const [x0, y0] = dir(a + k * 0.4, 5);
+      const [x1, y1] = dir(a + k, 12);
+      lineIn(L, shape, x0, y0, x1, y1, KW[2]);
+    }
+    return;
+  }
   for (const [x0, y0, x1, y1] of (FEATHERS[kind] ? FEATHERS[kind](bx, by) : [])) lineIn(L, shape, x0, y0, x1, y1, KW[2]);
 }
 
@@ -369,7 +409,7 @@ function drawSide(L, p) {
   const thr = ellipse(tx, ty, trx, try_);
   L.fillTone(and(or(head, body), thr), KY, ellipseTone(tx, ty, trx, try_, 0, { shadow: 0.15 }), thr.box);
   if (p.crest) drawCrest(L, hx, hy, hr, dir);
-  drawWing(L, p.wing, bx, by, false);
+  drawWing(L, p.wing, bx, by, false, p.wave);
   drawBeak(L, p.beak, hx, hy, hr, dir);
   if (p.ruffle) ruffle(L, p);
   L.outline(K);

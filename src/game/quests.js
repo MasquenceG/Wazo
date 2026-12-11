@@ -4,8 +4,10 @@
 
 import { TUNING } from '../data/tuning.js';
 import { QUEST_TYPES, MINIGAMES, TRICKS } from '../data/quests.js';
+import { VISITORS } from '../data/visitors.js';
 import { TREATS, ACC_BY_ID, MINIGAME_BY_ID, itemName } from './catalog.js';
 import { seededRandom, shuffle, pick } from './rng.js';
+import { parseDayKey } from './time.js';
 import { levelFor, isUnlocked, gainFriendship } from './friendship.js';
 import { grant } from './rewards.js';
 import { t } from './text.js';
@@ -14,7 +16,7 @@ const Q = TUNING.quests;
 
 const lowerFirst = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
-function targetFor(def, level) {
+export function targetFor(def, level) {
   const tg = def.target;
   if (typeof tg === 'number') return tg;
   if (tg.perLevel != null) return Math.min(tg.max, tg.base + tg.perLevel * level);
@@ -23,12 +25,31 @@ function targetFor(def, level) {
   return 1;
 }
 
-function candidates(def, state) {
+/** Moves allowed by the wish mg_pairs: max(10, 16 - floor(level / 4)). */
+export function pairsWishMoves(level) {
+  return Math.max(10, 16 - Math.floor(level / 4));
+}
+
+/** Species of the wish observe_species: seen, by day, in season this month, coming in an owned decor. */
+function speciesCandidates(state, key) {
+  const { month } = parseDayKey(key);
+  return VISITORS.filter(
+    (v) => !v.night && state.carnet[v.id] && v.months.includes(month) && state.owned.decors.some((d) => v.decors[d] || v.decors['*']),
+  ).map((v) => v.id);
+}
+
+function candidates(def, state, key) {
   // Parameter candidates for a wish type; [] = not eligible, [null] = no parameter.
   const r = def.requires || {};
   if (r.feeder && !state.owned.feeder) return [];
+  if (r.planted && !(state.planter && state.planter.plant && state.planter.wateredOn !== key)) return [];
+  if (r.treasures && state.treasures.length < r.treasures) return [];
   if (def.game && !isUnlocked(state, `minigame.${def.game}`)) return [];
   switch (def.param) {
+    case 'species':
+      return speciesCandidates(state, key);
+    case 'moves':
+      return [pairsWishMoves(levelFor(state.friendship))];
     case 'treat':
       return TREATS.slice();
     case 'game':
@@ -51,7 +72,7 @@ function candidates(def, state) {
   }
 }
 
-const PARAM_KEY = { treat: 'food', game: 'game', decor: 'decor', acc: 'acc', trick: 'trick' };
+const PARAM_KEY = { treat: 'food', game: 'game', decor: 'decor', acc: 'acc', trick: 'trick', species: 'species', moves: 'moves' };
 
 /**
  * Draw the wishes of a game day (deterministic for a given state + day key).
@@ -63,7 +84,7 @@ export function generateQuests(state, key) {
   const eligible = [];
   for (const def of QUEST_TYPES) {
     if (level < def.minLevel) continue;
-    const cands = candidates(def, state);
+    const cands = candidates(def, state, key);
     if (cands.length) eligible.push({ def, cands });
   }
   const chosen = [];
@@ -102,6 +123,15 @@ function matches(q, kind, data) {
       return kind === 'minigame' && data.completed && data.game === 'echo' ? Math.max(q.progress, data.rounds) : null;
     case 'mg_hide':
       return kind === 'minigame' && data.completed && data.game === 'hide' ? Math.max(q.progress, data.found) : null;
+    case 'mg_pairs':
+      return kind === 'minigame' && data.completed && data.game === 'pairs' && data.moves > 0 && data.moves <= q.params.moves ? q.target : null;
+    case 'observe_species':
+      return kind === 'observe' && data.species === q.params.species ? q.target : null;
+    case 'water':
+    case 'cuddle':
+    case 'display':
+    case 'photo':
+      return kind === q.id ? q.progress + 1 : null;
     case 'walk':
       return kind === 'decor' && data.decor === q.params.decor ? q.target : null;
     case 'wear':
@@ -115,9 +145,10 @@ function matches(q, kind, data) {
 
 /**
  * Advance the wishes after a player action.
- * kind: 'feed' {food} | 'bath' | 'pet' | 'whistle' | 'feather' | 'observe' | 'feeder'
- *       | 'minigame' {game, completed, score, rounds, found} | 'decor' {decor}
- *       | 'equip' {id} | 'trick' {trick}
+ * kind: 'feed' {food} | 'bath' | 'pet' | 'whistle' | 'feather' | 'observe' {species} | 'feeder'
+ *       | 'minigame' {game, mode, completed, score, rounds, found, moves} | 'decor' {decor}
+ *       | 'equip' {id} | 'trick' {trick} | 'water' | 'cuddle' | 'display' | 'photo'
+ * Mini-game wishes accept both modes (data.game is the base game id).
  */
 export function progressQuests(ctx, kind, data = {}) {
   const { state, events } = ctx;
@@ -158,7 +189,8 @@ export function claimQuestBonus(ctx, { auto = false } = {}) {
 
 /** Wish with its resolved bubble text. */
 export function describeQuest(q, state) {
-  const vars = { n: q.target };
+  const vars = { n: q.params.moves ?? q.target };
+  if (q.params.species) vars.species = itemName(q.params.species);
   if (q.params.food) vars.food = lowerFirst(itemName(q.params.food));
   if (q.params.game) {
     vars.game = itemName(q.params.game);

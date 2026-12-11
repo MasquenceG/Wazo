@@ -1,7 +1,9 @@
 /**
- * Placeholder painters of the 16 wild visitors (24x24, facing right, feet on
- * row 22). Real plumage colours (never key colours), one shared small-bird
- * geometry + per-species details. Tags: idle 2@400 pingpong, hop 2@100, fly 2@90.
+ * Placeholder painters of the 28 wild visitors (24x24, facing right, feet on
+ * row 22): 16 of v1.0 + 12 of v1.1 (GDD §4.7 / §10.2). Real plumage colours
+ * (never key colours), one shared small-bird geometry + per-species details;
+ * the owl (front view) and the grebe (floating, bottom cut by the water) have
+ * their own painters. Tags: idle 2@400 pingpong, hop 2@100, fly 2@90.
  */
 import { Raster, ellipse, polygon, and, or, ellipseTone, bevelTone } from '../raster.js';
 
@@ -85,6 +87,7 @@ function drawSmall(L, sp, p) {
     ? polygon([[root, by - 1.5], [tip, by - 0.5 - tu], [tip + 3, by + 0.8 - tu], [tip, by + 2.5 - tu], [root, by + 2.5]])
     : polygon([[root, by - 1.5], [tip, by + 0.5 - tu], [tip, by + 2 - tu], [root, by + 2.5]]);
   L.fillTone(tail, sp.tail || wingRamp, bevelTone(tail));
+  g.tail = tail;
   // body, belly, breast
   L.fillTone(body, sp.back, ellipseTone(bx, by, brx, bry));
   if (sp.belly) {
@@ -132,6 +135,8 @@ function drawSmall(L, sp, p) {
   const eyeC = sp.eye || E;
   if (sp.eyeRing) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) if (head(g.ex + dx, g.ey + dy)) L.set(g.ex + dx, g.ey + dy, sp.eyeRing);
   L.set(g.ex, g.ey, eyeC);
+  // catch-light so that a dark eye still reads on a black head
+  if (sp.eyeShine) L.set(g.ex, g.ey - 1, sp.eyeShine === true ? '#ffffff' : sp.eyeShine);
 }
 
 // ---------------------------------------------------------------------------
@@ -410,6 +415,317 @@ const SPECIES = {
     beakLen: 1,
     legs: '#b09a70',
   },
+
+  // ---- v1.1 -------------------------------------------------------------
+  greattit: {
+    // black head, white cheeks, yellow belly with a black band, olive back
+    size: 1.05,
+    back: ['#a8c060', '#7a9a3c', '#4e6a24'],
+    head: ['#4a4652', '#2a2630', '#18161c'],
+    belly: ['#fff07a', '#f2d03c', '#b8961c'],
+    breast: ['#fff07a', '#f2d03c', '#b8961c'],
+    wing: ['#a8b8cc', '#6c7e96', '#465468'],
+    tail: ['#8a98ac', '#5a6a80', '#3a4658'],
+    pre(L, g) {
+      within(L, ellipse(g.hx + 1.2, g.hy + 3.7, 2.8, 1.9), '#24202a');
+      for (const k of [0, 1]) stripe(L, g.hx + k, g.hy + 4, g.bx + 2 + k, g.by + g.bry, '#24202a');
+      within(L, and(g.head, ellipse(g.hx + 0.9, g.hy + 1.5, 2.5, 1.6)), '#ffffff');
+      within(L, and(g.head, (x, y) => y + 0.5 < g.hy - 2.6 && x + 0.5 < g.hx), '#4e4a58');
+      L.set(Math.floor(g.hx - g.hr + 1.5), Math.floor(g.hy + 0.5), '#f0ecc8'); // pale nape spot
+    },
+    wingDetail(L, g) { stripe(L, g.bx - 4, g.by - 1, g.bx + 1, g.by - 2, '#ffffff'); },
+    eyeShine: true,
+    beak: ['#3a3440', '#24202a'],
+    legs: '#7a86a0',
+  },
+  wren: {
+    // tiny, all russet brown, barred, tail cocked up
+    size: 0.8,
+    tall: 1.05,
+    dx: 1,
+    tailLen: 0.7,
+    tailUp: 7,
+    back: ['#c8986a', '#9a6a3c', '#664424'],
+    belly: ['#ecd2ac', '#cfa678', '#9a7450'],
+    wing: ['#b8875a', '#8a5c34', '#5c3c22'],
+    tail: ['#b8875a', '#8a5c34', '#5c3c22'],
+    pre(L, g) {
+      within(L, and(g.tail, (x, y) => (x + y) % 2 === 0), '#4e321c');
+      within(L, and(g.body, (x, y) => y > g.by + 0.5 && x < g.bx + 1 && (x + y * 2) % 3 === 0), '#7a5434');
+      stripe(L, g.hx + 2.5, g.hy - 1.5, g.hx - 2.5, g.hy - 1, '#f4e2c4');
+    },
+    wingDetail(L, g, wing) { within(L, and(wing, (x) => x % 2 === 0), '#5c3c22'); },
+    beak: ['#7a5a46', '#4a3428'],
+    legs: '#b08a6a',
+  },
+  longtailedtit: {
+    // round white-and-pink ball, black back, very long tail
+    size: 0.85,
+    long: 0.95,
+    dx: 2.5,
+    tailLen: 1.85,
+    back: ['#5a5460', '#3a3440', '#221e28'],
+    head: ['#ffffff', '#f6f0f2', '#d4ccd4'],
+    belly: ['#ffffff', '#f0c8d0', '#c8909c'],
+    breast: ['#ffffff', '#f6eaee', '#d8c4cc'],
+    wing: ['#6a5e6a', '#40363f', '#262026'],
+    tail: ['#5a5460', '#3a3440', '#221e28'],
+    pre(L, g) {
+      within(L, and(g.body, ellipse(g.bx + 0.5, g.by + 1.8, 4.6, 2.2)), '#f0b4c0');
+      stripe(L, g.hx + 2, g.hy - 2, g.hx - 3.5, g.hy - 1.5, '#2a2630');
+      stripe(L, g.hx + 1, g.hy - 1.5, g.hx - 3, g.hy - 0.5, '#2a2630');
+      within(L, and(g.tail, (x, y) => !g.tail(x, y + 1)), '#ffffff');
+    },
+    wingDetail(L, g) { stripe(L, g.bx - 3, g.by - 1, g.bx + 1, g.by - 1.5, '#f0b4c0'); },
+    eyeRing: '#e8848a',
+    beak: ['#3a3440', '#24202a'],
+    beakLen: 1,
+    legs: '#4a4450',
+  },
+  bullfinch: {
+    // rose-red breast and cheeks, black cap, grey back, black wings with a white bar
+    size: 1.06,
+    tall: 1.06,
+    headScale: 1.05,
+    tailLen: 0.95,
+    back: ['#b8b8c4', '#8a8a96', '#5e5e6a'],
+    head: ['#f49aa0', '#e0606a', '#a83a46'],
+    belly: ['#f49aa0', '#e0606a', '#a83a46'],
+    breast: ['#f49aa0', '#e0606a', '#a83a46'],
+    wing: ['#5a5462', '#3a3440', '#221e28'],
+    tail: ['#4a4652', '#2e2a34', '#1c1a22'],
+    pre(L, g) {
+      within(L, and(g.head, (x, y) => y + 0.5 < g.hy - 0.6 || (x + 0.5 > g.hx + g.hr - 1.8 && y + 0.5 < g.hy + 1.4)), '#24202a');
+      within(L, and(g.head, (x, y) => y + 0.5 < g.hy - 2.7 && x + 0.5 < g.hx), '#4e4a58');
+      within(L, ellipse(g.bx - 3, g.by + 3.2, 2.2, 1.4), '#f4f0f2');
+    },
+    wingDetail(L, g) { stripe(L, g.bx - 4, g.by - 0.5, g.bx + 1, g.by - 1.5, '#ece8f0'); },
+    post(L, g) { L.plot([[Math.floor(g.bx - g.brx + 1), Math.floor(g.by - 1), '#ffffff'], [Math.floor(g.bx - g.brx + 2), Math.floor(g.by - 1), '#ffffff']]); },
+    eyeShine: true,
+    beak: ['#3a3440', '#1c1a22'],
+    thickBeak: true,
+    legs: '#8a6a60',
+  },
+  starling: {
+    // glossy black with purple/green sheen, white speckles, yellow bill
+    size: 1.05,
+    long: 1.05,
+    tailLen: 0.7,
+    beakLen: 3,
+    back: ['#4c4a60', '#2a2a3a', '#16161e'],
+    head: ['#4c4a60', '#2a2a3a', '#16161e'],
+    wing: ['#4a4656', '#2c2a36', '#18161e'],
+    tail: ['#3a3846', '#24222c', '#16161e'],
+    pre(L, g) {
+      const all = or(g.body, g.head);
+      within(L, and(all, (x, y) => (x * 5 + y * 3) % 7 === 0), '#7a4e9a');
+      within(L, and(all, (x, y) => (x * 3 + y * 5) % 11 === 0), '#3e7a6a');
+      within(L, and(all, (x, y) => (x * 7 + y * 2) % 5 === 0 && y > g.by - 2), '#f0ecdc');
+    },
+    wingDetail(L, g, wing) { within(L, and(wing, (x, y) => !wing(x, y + 1) && x % 2 === 0), '#c8a070'); },
+    eyeShine: true,
+    beak: ['#ffd84a', '#e0a82c'],
+    legs: '#c87a6a',
+  },
+  brambling: {
+    // orange breast and shoulder, grey-black head, white belly, mottled back
+    back: ['#a07a5a', '#6a4c38', '#3e2c20'],
+    head: ['#7a7884', '#4a4852', '#2a2830'],
+    breast: ['#ffc070', '#f0a040', '#b8701c'],
+    belly: WHITE,
+    wing: ['#5a5260', '#3a3440', '#24202a'],
+    tail: ['#5a5260', '#3a3440', '#24202a'],
+    pre(L, g) {
+      within(L, and(g.body, (x, y) => y < g.by - 1 && (x + y) % 3 === 0), '#2a2420');
+      within(L, and(g.head, (x, y) => y + 0.5 < g.hy - 2.5 && x + 0.5 < g.hx), '#8a8894');
+    },
+    wingDetail(L, g) {
+      stripe(L, g.bx - 1, g.by - 2, g.bx + 2, g.by - 3, '#f0a040');
+      stripe(L, g.bx - 4, g.by - 0.5, g.bx, g.by - 1.5, '#fff0d8');
+    },
+    post(L, g) { L.set(Math.floor(g.bx - g.brx + 1), Math.floor(g.by - 1), '#ffffff'); },
+    eyeShine: true,
+    beak: ['#f0d080', '#9a8048'],
+    thickBeak: true,
+    legs: '#c09a80',
+  },
+  fieldfare: {
+    // big thrush: grey head and rump, chestnut back, ochre spotted breast, black tail
+    size: 1.12,
+    long: 1.05,
+    dx: 1,
+    tailLen: 1,
+    back: ['#b8805a', '#8a5a3a', '#5a3a24'],
+    head: ['#b8c0cc', '#8a92a0', '#5e6674'],
+    breast: ['#ffe0a0', '#f0c070', '#c08c40'],
+    belly: ['#fffaf0', '#f0e6d4', '#c8b8a0'],
+    wing: ['#8a6448', '#5e4030', '#3e2a1e'],
+    tail: BLACK,
+    pre(L, g) {
+      within(L, and(ellipse(g.hx - 0.5, g.hy + 5, 4.5, 4), (x, y) => (x * 2 + y) % 3 === 0), '#3a2a24');
+      within(L, and(g.body, (x, y) => y > g.by && x < g.bx + 3 && (x + y * 2) % 4 === 0), '#5a3a2a');
+      stripe(L, g.hx + 2, g.hy, g.hx + 3, g.hy, '#2a2630');
+      within(L, ellipse(g.bx - g.brx + 2, g.by - 1, 2, 1.5), '#9aa2b0');
+    },
+    beak: ['#f0c850', '#6a5030'],
+    legs: '#5a4438',
+  },
+  siskin: {
+    // small yellow-green finch, black cap and chin, yellow wing bars
+    size: 0.86,
+    fork: true,
+    tailLen: 0.95,
+    back: ['#d8e070', '#a8b040', '#727a26'],
+    head: ['#e8ec80', '#c8d040', '#8a9426'],
+    breast: ['#fff27a', '#e8dc3c', '#b0a420'],
+    belly: ['#fffbe0', '#f0eeb0', '#c8c480'],
+    wing: ['#5a6040', '#3a3e2a', '#24261a'],
+    tail: ['#5a6040', '#3a3e2a', '#24261a'],
+    pre(L, g) {
+      within(L, and(g.head, (x, y) => y + 0.5 < g.hy - 1.4), '#24221e');
+      within(L, ellipse(g.hx + 2.2, g.hy + 3, 1.4, 1), '#24221e');
+      within(L, and(g.body, (x, y) => y < g.by - 0.5 && (x + y) % 3 === 0), '#6a7228');
+      within(L, and(g.body, (x, y) => y > g.by + 1 && x < g.bx && (x * 2 + y) % 4 === 0), '#5a6a2a');
+    },
+    wingDetail(L, g) {
+      stripe(L, g.bx - 4, g.by - 1, g.bx + 1, g.by - 2, '#f0e040');
+      stripe(L, g.bx - 5, g.by + 1, g.bx - 1, g.by, '#d8d040');
+    },
+    beak: ['#e8d8c8', '#b0a090'],
+    legs: '#9a8070',
+  },
+  greenwoodpecker: {
+    // big green woodpecker: red crown, black mask with a pale eye, yellow rump
+    size: 1.15,
+    long: 1.1,
+    headScale: 0.95,
+    dx: -1,
+    tailLen: 0.5,
+    tailUp: -1.5,
+    beakLen: 3,
+    back: ['#a8cc6a', '#6a9a3a', '#466a24'],
+    head: ['#a8cc6a', '#6a9a3a', '#466a24'],
+    belly: ['#eaf0c0', '#ccd89c', '#9aac6a'],
+    breast: ['#eaf0c0', '#ccd89c', '#9aac6a'],
+    wing: ['#94b858', '#628c34', '#3e6020'],
+    tail: ['#6a8a3a', '#4a6a2a', '#30461a'],
+    pre(L, g) {
+      within(L, and(g.head, (x, y) => y + 0.5 < g.hy - 1.2 && x + 0.5 > g.hx - g.hr + 0.8), '#d03030');
+      within(L, and(g.head, (x, y) => y + 0.5 < g.hy - 2.8 && x + 0.5 < g.hx + 1), '#f06a5a');
+      stripe(L, g.hx - 1, g.hy, g.hx + g.hr, g.hy, '#22201e');
+      stripe(L, g.hx + 3, g.hy + 1.5, g.hx, g.hy + 2.5, '#22201e');
+      L.set(Math.floor(g.hx + 1.5), Math.floor(g.hy + 2), '#d03030');
+      within(L, ellipse(g.bx - g.brx + 2.5, g.by - 1.5, 2, 1.4), '#e8e040');
+    },
+    wingDetail(L, g, wing) { within(L, and(wing, (x, y) => !wing(x, y + 1) && x % 2 === 1), '#d8e4a0'); },
+    eye: '#f4f4ea',
+    beak: ['#8a8a92', '#5a5a62'],
+    legs: '#7a7a6a',
+  },
+  blackcap: {
+    // slim grey warbler, black cap above the eye
+    long: 1.05,
+    tall: 0.95,
+    tailLen: 1.1,
+    back: ['#b8b8ae', '#8a8a82', '#5e5e58'],
+    head: ['#c8c8c4', '#9a9a96', '#6a6a66'],
+    belly: ['#f4f4f0', '#d8d8d4', '#acaca8'],
+    breast: ['#e4e4e0', '#c4c4c0', '#9a9a96'],
+    wing: ['#a4a49a', '#76766e', '#50504a'],
+    tail: ['#8a8a82', '#5e5e58', '#3e3e3a'],
+    pre(L, g) {
+      within(L, and(g.head, (x, y) => y + 0.5 < g.hy - 1.3 && x + 0.5 < g.hx + g.hr - 1.2), '#24202a');
+      within(L, and(g.head, (x, y) => y + 0.5 < g.hy - 3 && x + 0.5 < g.hx), '#4e4a58');
+    },
+    beak: ['#4a4450', '#2e2a32'],
+    legs: '#6a6070',
+  },
+  redstart: {
+    // sooty grey-black, white wing panel, orange-red tail and rump
+    tailLen: 1.15,
+    back: ['#8a8a92', '#5e5e66', '#3e3e44'],
+    head: ['#6a6a72', '#3e3e46', '#26262c'],
+    breast: ['#4a4650', '#2e2a34', '#1a181e'],
+    belly: ['#8a8890', '#62606a', '#46444c'],
+    wing: ['#5a5660', '#3a3640', '#24222a'],
+    tail: ['#f08a5a', '#d0603a', '#943a1e'],
+    pre(L, g) {
+      within(L, and(g.head, (x) => x + 0.5 > g.hx - 1), '#2a2830');
+      within(L, ellipse(g.bx - g.brx + 2, g.by - 0.5, 2.2, 2), '#e07040');
+    },
+    wingDetail(L, g) { stripe(L, g.bx - 4, g.by - 0.5, g.bx, g.by - 1.5, '#e8e8ec'); },
+    eyeShine: true,
+    beak: ['#2e2a32', '#1c1a20'],
+    legs: '#2e2a30',
+  },
+};
+
+// Little grebe (v1.1): round dark-brown diver with chestnut cheeks and a yellow
+// gape spot; on the water its bottom is cut by a ripple line (feet hidden).
+const GREBE = ['#7a5844', '#5a3a2a', '#3a2418'];
+const GREBE_NECK = ['#d8864e', '#a0502a', '#70341a'];
+const GREBE_REAR = ['#c4a484', '#94765a', '#64503a'];
+const RIPPLE = ['#e2f6fc', '#9ad6f0'];
+
+function drawGrebe(L, p) {
+  const oy = p.oy || 0;
+  const air = !!p.air;
+  const cut = air ? 99 : 20; // pixels at y >= cut are under water
+  const above = (x, y) => y < cut;
+  const bx = 10.5;
+  const by = 16.5 + oy;
+  const brx = 7.4;
+  const bry = 5;
+  const hx = bx + 6.4;
+  const hy = by - 6.6;
+  const hr = 3.5;
+  const body = ellipse(bx, by, brx, bry);
+  const neck = ellipse(bx + 5, by - 3.4, 2.7, 3.2);
+  const head = ellipse(hx, hy, hr, hr);
+  if (p.wing) {
+    const far = ellipse(bx, by - (p.wing === 'up' ? 6 : -1), 2.4, 4.6, p.wing === 'up' ? -0.6 : 0.6);
+    L.fillTone(far, [GREBE[1], GREBE[2], GREBE[2]], bevelTone(far));
+  }
+  const bodyAbove = and(body, above);
+  L.fillTone(bodyAbove, GREBE, ellipseTone(bx, by, brx, bry), body.box);
+  const rear = ellipse(bx - 5.2, by - 1.2, 3, 2.8);
+  L.fillTone(and(body, rear, above), GREBE_REAR, ellipseTone(bx - 5.2, by - 1.2, 3, 2.8), rear.box);
+  L.fillTone(and(neck, above), GREBE_NECK, ellipseTone(bx + 5, by - 3.4, 2.7, 3.2), neck.box);
+  L.fillTone(head, GREBE, ellipseTone(hx, hy, hr, hr));
+  const cheek = ellipse(hx + 0.6, hy + 1.6, 2.8, 2);
+  L.fillTone(and(head, cheek), GREBE_NECK, ellipseTone(hx + 0.6, hy + 1.6, 2.8, 2), cheek.box);
+  const wing = p.wing
+    ? ellipse(bx - 1, by + (p.wing === 'up' ? -6.5 : 3), 2.8, 5, p.wing === 'up' ? -0.5 : 0.5)
+    : ellipse(bx - 1, by - 1.2, 4.6, 2.4, 0.2);
+  L.fillTone(and(wing, above), ['#6a4a38', '#4a2e20', '#2e1c14'], bevelTone(wing), wing.box);
+  L.outline(K);
+  // bill with the yellow gape spot
+  const x0 = Math.floor(hx + hr - 0.5) + 1;
+  const y0 = Math.floor(hy);
+  L.plot([[x0, y0, '#3a3036'], [x0 + 1, y0, '#3a3036'], [x0 + 2, y0, '#24202a'], [x0, y0 + 1, '#e8e060'], [x0 + 1, y0 + 1, '#24202a']]);
+  const ex = Math.floor(hx) + 1;
+  const ey = Math.floor(hy) - 1;
+  L.set(ex, ey, '#3a1414');
+  L.set(ex, ey - 1, '#f0e8c0');
+  if (air) {
+    // lobed feet trailing / dangling
+    const fy = Math.floor(by + bry - 0.5) + 1;
+    L.plot([[Math.floor(bx) - 2, fy, '#5a6a4a'], [Math.floor(bx) - 3, fy + 1, '#7a8a5a'], [Math.floor(bx) + 1, fy, '#5a6a4a'], [Math.floor(bx), fy + 1, '#7a8a5a']]);
+  } else {
+    // water line: light ripples over the cut, a shorter one below
+    for (let x = 1; x <= 21; x++) {
+      if (L.has(x, cut) || L.has(x, cut - 1)) L.set(x, cut, x % 4 === 3 ? RIPPLE[1] : RIPPLE[0]);
+    }
+    L.set(0, cut, RIPPLE[1]);
+    L.set(22, cut, RIPPLE[1]);
+    for (let x = 4; x <= 17; x += 1) if (x % 3 !== 0) L.set(x, cut + 1, RIPPLE[1]);
+  }
+}
+
+const GREBE_POSES = {
+  idle: [{}, { oy: 0.5 }],
+  hop: [{ oy: 1 }, { oy: -4, air: true }],
+  fly: [{ oy: -5, wing: 'up', air: true }, { oy: -4, wing: 'down', air: true }],
 };
 
 // Owl: round front-facing bird, its own painter.
@@ -471,9 +787,19 @@ const OWL_POSES = {
   fly: [{ oy: -3, wing: 'up' }, { oy: -2, wing: 'down' }],
 };
 
+/** v1.1 species (GDD §6 "Nouveaux sprites v1.1"); the first 8 are P2, the last 4 P3. */
+export const VISITOR_IDS_V11 = [
+  'greattit', 'wren', 'longtailedtit', 'bullfinch', 'starling', 'brambling', 'fieldfare', 'siskin',
+  'grebe', 'greenwoodpecker', 'blackcap', 'redstart',
+];
+export const VISITOR_P3 = ['grebe', 'greenwoodpecker', 'blackcap', 'redstart'];
+
+/** Carnet order: the 15 v1.0 day species, the 12 v1.1 species, the owl last. */
 export const VISITOR_IDS = [
   'robin', 'bluetit', 'sparrow', 'blackbird', 'nuthatch', 'chaffinch', 'wagtail', 'moorhen',
-  'goldfinch', 'skylark', 'swallow', 'jay', 'woodpecker', 'kingfisher', 'goldcrest', 'owl',
+  'goldfinch', 'skylark', 'swallow', 'jay', 'woodpecker', 'kingfisher', 'goldcrest',
+  ...VISITOR_IDS_V11,
+  'owl',
 ];
 
 /** Returns the painter of `visitor.<species>`. */
@@ -482,6 +808,8 @@ export function visitorPainter(species) {
     const L = new Raster(VISITOR_FRAME, VISITOR_FRAME);
     if (species === 'owl') {
       drawOwl(L, (OWL_POSES[tag] || OWL_POSES.idle)[i] || {});
+    } else if (species === 'grebe') {
+      drawGrebe(L, (GREBE_POSES[tag] || GREBE_POSES.idle)[i] || {});
     } else {
       const sp = SPECIES[species];
       const p = (POSES[tag] || POSES.idle)[i] || {};

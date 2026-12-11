@@ -9,35 +9,52 @@ import { fakeHost, runUntil, stubCtx } from './minigames-helpers.js';
 const METHODS = ['update', 'render', 'pointer', 'pause', 'resume', 'destroy'];
 const snapshot = (game) => JSON.stringify(game.debug());
 
-test('registry: MINIGAMES = { berries, echo, hide }, each with its id and create(host)', () => {
-  assert.deepEqual(Object.keys(MINIGAMES), ['berries', 'echo', 'hide']);
+test('registry: MINIGAMES = { berries, echo, hide, pairs }, each with its id and create(host)', () => {
+  assert.deepEqual(Object.keys(MINIGAMES), ['berries', 'echo', 'hide', 'pairs']);
   for (const [id, mg] of Object.entries(MINIGAMES)) {
     assert.equal(mg.id, id);
     assert.equal(typeof mg.create, 'function');
-    const { host } = fakeHost();
-    const game = mg.create(host);
-    for (const m of METHODS) assert.equal(typeof game[m], 'function', `${id}.${m}`);
-    game.destroy();
+    for (const mode of ['normal', 'challenge']) {
+      const { host } = fakeHost({ mode });
+      const game = mg.create(host);
+      for (const m of METHODS) assert.equal(typeof game[m], 'function', `${id}.${m}`);
+      assert.equal(game.debug().mode, mode === 'challenge' ? 'hard' : 'normal');
+      game.destroy();
+    }
   }
 });
 
-for (const [id, mg] of Object.entries(MINIGAMES)) {
-  test(`${id}: dt is clamped (a 10 s frame does not skip the 3-2-1 countdown), bad dt is ignored`, () => {
-    const { host } = fakeHost();
+test('host.mode: "challenge" and its synonym "hard" → Défi (debug mode "hard", as minigame-rules) ; missing or unknown → normal', () => {
+  for (const [id, mg] of Object.entries(MINIGAMES)) {
+    for (const [mode, want] of [[undefined, 'normal'], ['weird', 'normal'], ['challenge', 'hard'], ['hard', 'hard']]) {
+      const { host } = fakeHost();
+      host.mode = mode;
+      const game = mg.create(host);
+      assert.equal(game.debug().mode, want, `${id} ${mode}`);
+      game.destroy();
+    }
+  }
+});
+
+for (const [id, mg] of Object.entries(MINIGAMES)) for (const mode of ['normal', 'challenge']) {
+  test(`${id} (${mode}): dt is clamped (a 10 s frame does not skip the intro), bad dt is ignored`, () => {
+    const { host } = fakeHost({ mode });
     const game = mg.create(host);
+    const intro = game.debug().phase; // 3-2-1 countdown (pairs: the deal)
+    assert.ok(intro === 'countdown' || (id === 'pairs' && intro === 'deal'), intro);
     game.update(10000);
     game.update(NaN);
     game.update(-50);
     game.update(undefined);
-    assert.equal(game.debug().phase, 'countdown');
-    runUntil(game, () => game.debug().phase !== 'countdown', { dt: 100, maxMs: 4000 });
-    assert.notEqual(game.debug().phase, 'countdown');
+    assert.equal(game.debug().phase, intro);
+    runUntil(game, () => game.debug().phase !== intro, { dt: 100, maxMs: 4000 });
+    assert.notEqual(game.debug().phase, intro);
   });
 
-  test(`${id}: pause freezes everything, resume goes on`, () => {
-    const { host, log } = fakeHost({ seed: 12 });
+  test(`${id} (${mode}): pause freezes everything, resume goes on`, () => {
+    const { host, log } = fakeHost({ seed: 12, mode });
     const game = mg.create(host);
-    runUntil(game, () => false, { maxMs: 3500 }); // berries: playing, echo: listening, hide: jumping
+    runUntil(game, () => false, { maxMs: 3500 }); // berries: playing, echo: listening, hide: jumping, pairs: waiting for a tap
     game.pause();
     const snap = snapshot(game);
     const calls = log.audio.length + log.hud.length;
@@ -51,8 +68,8 @@ for (const [id, mg] of Object.entries(MINIGAMES)) {
     assert.notEqual(snapshot(game), snap);
   });
 
-  test(`${id}: destroy stops everything and never calls end()`, () => {
-    const { host, log } = fakeHost();
+  test(`${id} (${mode}): destroy stops everything and never calls end()`, () => {
+    const { host, log } = fakeHost({ mode });
     const game = mg.create(host);
     runUntil(game, () => false, { maxMs: 3000 });
     game.destroy();
@@ -65,8 +82,8 @@ for (const [id, mg] of Object.entries(MINIGAMES)) {
     game.destroy(); // idempotent
   });
 
-  test(`${id}: renders through the host (background, bird) with registry sprites only, no text in the canvas`, () => {
-    const { host, log } = fakeHost();
+  test(`${id} (${mode}): renders through the host (background, bird) with registry sprites only, no text in the canvas`, () => {
+    const { host, log } = fakeHost({ mode });
     const game = mg.create(host);
     const used = new Set();
     const ctx = new Proxy({ canvas: { width: 180, height: 320 }, globalAlpha: 1 }, {
@@ -147,6 +164,18 @@ test('common: texts from src/data/texts.js first, local fallbacks otherwise, bir
   assert.equal(txt('nope.nope'), '');
   assert.equal(makeText({ bird: {} })('hide.choose'), 'Où est Wazo ?');
 });
+
+test('registry has the v1.1 minigame sprites: mg.card (back / flip / front) and mg.cherry', () => {
+  const card = SPRITES['mg.card'];
+  assert.ok(card, 'mg.card registered');
+  for (const tag of ['back', 'flip', 'front']) assert.ok(hasTagName(card, tag), `mg.card has tag ${tag}`);
+  assert.ok(SPRITES['mg.cherry'], 'mg.cherry registered');
+});
+
+function hasTagName(sp, name) {
+  const tags = sp.tags;
+  return Array.isArray(tags) ? tags.some((t) => t.name === name) : Boolean(tags && tags[name]);
+}
 
 test('common: dt clamp and tag frames', () => {
   assert.equal(clampDt(16), 16);

@@ -31,7 +31,7 @@ export const BG_H = 320;
 // ---------------------------------------------------------------------------
 
 /** Vertical gradient of colour bands with short ordered-dither transitions. */
-function vgrad(r, y0, y1, colors, x0 = 0, x1 = r.width) {
+export function vgrad(r, y0, y1, colors, x0 = 0, x1 = r.width) {
   const n = colors.length - 1;
   for (let y = y0; y < y1; y++) {
     const t = ((y - y0) / Math.max(1, y1 - y0 - 1)) * n;
@@ -41,7 +41,7 @@ function vgrad(r, y0, y1, colors, x0 = 0, x1 = r.width) {
   }
 }
 
-function cloud(r, cx, cy, size, R) {
+export function cloud(r, cx, cy, size, R) {
   const n = 3 + Math.floor(size / 6);
   const puffs = [];
   for (let i = 0; i < n; i++) {
@@ -59,7 +59,7 @@ function cloud(r, cx, cy, size, R) {
   }, shape.box);
 }
 
-function hill(r, fn, colors, y1, x0 = 0, x1 = r.width) {
+export function hill(r, fn, colors, y1, x0 = 0, x1 = r.width) {
   for (let x = x0; x < x1; x++) {
     const top = Math.round(fn(x));
     for (let y = Math.max(0, top); y < y1; y++) {
@@ -70,7 +70,7 @@ function hill(r, fn, colors, y1, x0 = 0, x1 = r.width) {
 }
 
 /** Rounded leafy crown made of shaded blobs, outlined in dark green. */
-function crown(r, blobs, ramp, outlineC, R, { leaves = true } = {}) {
+export function crown(r, blobs, ramp, outlineC, R, { leaves = true } = {}) {
   const shapes = blobs.map(([x, y, rx, ry]) => ellipse(x, y, rx, ry || rx));
   const tones = blobs.map(([x, y, rx, ry]) => ellipseTone(x, y, rx, ry || rx, 0, { light: 0.5, shadow: 0.18 }));
   const all = or(...shapes);
@@ -103,7 +103,7 @@ function crown(r, blobs, ramp, outlineC, R, { leaves = true } = {}) {
   return all;
 }
 
-function tuft(r, x, y, light, dark) {
+export function tuft(r, x, y, light, dark) {
   r.set(x, y, dark);
   r.set(x, y - 1, light);
   r.set(x - 1, y, dark);
@@ -111,7 +111,7 @@ function tuft(r, x, y, light, dark) {
   r.set(x + 2, y, dark);
 }
 
-function grassField(r, y0, y1, ramp, R, density = 0.02) {
+export function grassField(r, y0, y1, ramp, R, density = 0.02) {
   vgrad(r, y0, y1, [ramp[0], ramp[1], ramp[1], ramp[2]]);
   const n = Math.floor((y1 - y0) * r.width * density);
   for (let i = 0; i < n; i++) {
@@ -122,7 +122,7 @@ function grassField(r, y0, y1, ramp, R, density = 0.02) {
   }
 }
 
-function flower(r, x, y, ramp, center = P.Y) {
+export function flower(r, x, y, ramp, center = P.Y) {
   r.set(x, y - 1, ramp[0]);
   r.set(x - 1, y, ramp[1]);
   r.set(x + 1, y, ramp[1]);
@@ -130,7 +130,7 @@ function flower(r, x, y, ramp, center = P.Y) {
   r.set(x, y, center);
 }
 
-function stem(r, x, y, h, c = P.F) {
+export function stem(r, x, y, h, c = P.F) {
   for (let i = 0; i < h; i++) r.set(x, y + i, c);
 }
 
@@ -167,7 +167,7 @@ function pebble(r, x, y, R) {
 }
 
 /** Lightens pixels inside a test towards `to` by `t` (for light rays, reflections). */
-function tint(r, test, to, t, box = [0, 0, r.width, r.height]) {
+export function tint(r, test, to, t, box = [0, 0, r.width, r.height]) {
   const cache = new Map();
   for (let y = box[1]; y < box[3]; y++) {
     for (let x = box[0]; x < box[2]; x++) {

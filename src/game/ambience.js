@@ -18,16 +18,21 @@ export function isSnowDay(state, now, events = getActiveEvents(state, now)) {
  * @returns {{ decor: string, ambience: string, period: string, night: boolean, season: string,
  *   tint: {color: string, alpha: number} | null,
  *   particles: 'petals'|'fireflies'|'leaves'|'snow'|null, particleEverySec: number | null,
- *   fx: string[], events: string[] }}
- *   fx: event effects ('garland', 'hearts', 'shootingStars', 'pumpkin', 'cake').
+ *   fx: string[], events: string[], particlesMaxY: number|null }}
+ *   fx: event effects ('garland', 'hearts', 'shootingStars', 'pumpkin', 'cake', 'petalShower').
+ *   particlesMaxY: season particles drawn only above this y (Rebord de fenêtre: behind the glass).
  */
 export function getAmbience(state, now) {
   const period = getPeriod(now);
   const season = getSeason(now);
   const events = getActiveEvents(state, now);
+  const shower = events.some((e) => e.fx.includes('petalShower'));
   let particles = null;
   let every = null;
-  if (season === 'spring') {
+  if (shower) {
+    particles = 'petals';
+    every = TUNING.time.particleEverySec.petalShower;
+  } else if (season === 'spring') {
     particles = 'petals';
     every = TUNING.time.particleEverySec.petals;
   } else if (season === 'summer') {
@@ -51,5 +56,6 @@ export function getAmbience(state, now) {
     particleEverySec: particles === 'petals' || particles === 'leaves' ? every : null,
     fx,
     events: events.map((e) => e.id),
+    particlesMaxY: decor && decor.particlesMaxY != null ? decor.particlesMaxY : null,
   };
 }

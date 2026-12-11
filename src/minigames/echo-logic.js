@@ -1,8 +1,7 @@
 /**
- * Chant en écho — pure rules (GDD §4.4 B), no DOM. Note durations come from
- * src/game/minigame-rules.js; flowers, notes and rounds from TUNING.echo.
+ * Chant en écho — pure rules (GDD §4.4 B, Normal and Défi « Chœur »), no DOM.
+ * `E` = echoParams(mode) of src/game/minigame-rules.js (flowers, notes, rounds, noteMsAt, seqLength).
  */
-import { echoNoteMs, echoSequenceLength } from '../game/minigame-rules.js';
 
 /** Flower → accent swatch of src/data/colors.js (red, yellow, blue, violet). */
 export const FLOWER_SWATCHES = { red: 'poppy', yellow: 'buttercup', blue: 'forgetmenot', violet: 'plum' };
@@ -22,17 +21,20 @@ export function extendSequence(seq, rand, n = 4) {
   return [...seq, k];
 }
 
-/** Grows `seq` until it holds the r + 1 notes of round r. */
-export function sequenceForRound(seq, round, rand, n = 4) {
-  let out = seq.slice(0, echoSequenceLength(round));
-  while (out.length < echoSequenceLength(round)) out = extendSequence(out, rand, n);
+/**
+ * Grows `seq` until it holds the `length` notes of a round (E.seqLength(r):
+ * r + 1 in Normal, r + 2 in « Chœur »), keeping the notes already sung.
+ */
+export function sequenceForRound(seq, length, rand, n = 4) {
+  let out = seq.slice(0, length);
+  while (out.length < length) out = extendSequence(out, rand, n);
   return out;
 }
 
-/** Timing of round r: note duration and lit time (70 % of the note). */
-export function roundTiming(round, litRatio) {
-  const noteMs = echoNoteMs(round);
-  return { noteMs, litMs: Math.round(noteMs * litRatio) };
+/** Timing of round r: note duration E.noteMsAt(r) and lit time (70 % of the note). */
+export function roundTiming(round, E) {
+  const noteMs = E.noteMsAt(round);
+  return { noteMs, litMs: Math.round(noteMs * E.litRatio) };
 }
 
 /** Index of the flower whose square tap zone (hit × hit, centred) contains (x, y), else -1. */

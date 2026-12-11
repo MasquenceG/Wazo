@@ -45,7 +45,8 @@ test('placeholders go through the same path: anchors extracted, markers erased',
   assert.deepEqual(res, { real: [], failed: [] });
   const bird = getSprite('bird');
   assert.equal(bird.source, 'placeholder');
-  assert.equal(bird.anchors.length, 68);
+  assert.equal(bird.anchors.length, 72); // 68 frames in v1.0 + `wave` (4) in v1.1
+  assert.ok(getAnchor(bird, bird.tags.wave.from, 'head') && getAnchor(bird, bird.tags.wave.to, 'neck'));
   const idle0 = getAnchor(bird, 0, 'head');
   assert.ok(idle0 && Number.isInteger(idle0.x));
   assert.equal(getAnchor(bird, bird.tags.sleep.from, 'neck'), null);

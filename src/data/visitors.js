@@ -21,7 +21,7 @@ export const VISITORS = [
     id: 'visitor.robin',
     name: 'Rouge-gorge familier',
     latin: 'Erithacus rubecula',
-    decors: { 'bg.orchard': 'C', 'bg.woods': 'C' },
+    decors: { 'bg.orchard': 'C', 'bg.woods': 'C', 'bg.window': 'C' },
     rarity: 'C',
     night: false,
     months: ALL_YEAR,
@@ -39,7 +39,7 @@ export const VISITORS = [
     id: 'visitor.bluetit',
     name: 'Mésange bleue',
     latin: 'Cyanistes caeruleus',
-    decors: { 'bg.orchard': 'C', 'bg.woods': 'C' },
+    decors: { 'bg.orchard': 'C', 'bg.woods': 'C', 'bg.window': 'C' },
     rarity: 'C',
     night: false,
     months: ALL_YEAR,
@@ -57,7 +57,7 @@ export const VISITORS = [
     id: 'visitor.sparrow',
     name: 'Moineau domestique',
     latin: 'Passer domesticus',
-    decors: { 'bg.orchard': 'C', 'bg.meadow': 'C' },
+    decors: { 'bg.orchard': 'C', 'bg.meadow': 'C', 'bg.window': 'C' },
     rarity: 'C',
     night: false,
     months: ALL_YEAR,
@@ -111,7 +111,7 @@ export const VISITORS = [
     id: 'visitor.chaffinch',
     name: 'Pinson des arbres',
     latin: 'Fringilla coelebs',
-    decors: { 'bg.meadow': 'C', 'bg.orchard': 'C' },
+    decors: { 'bg.meadow': 'C', 'bg.orchard': 'C', 'bg.window': 'PC' },
     rarity: 'C',
     night: false,
     months: ALL_YEAR,
@@ -292,6 +292,174 @@ export const VISITORS = [
       repeat: 2,
       vibratoHz: 0,
     },
+  },
+  // --- v1.1: 12 species (inserted before the owl, which stays the last page) ---
+  {
+    id: 'visitor.greattit',
+    name: 'Mésange charbonnière',
+    latin: 'Parus major',
+    decors: { 'bg.orchard': 'C', 'bg.woods': 'C', 'bg.window': 'C' },
+    rarity: 'C',
+    night: false,
+    months: ALL_YEAR,
+    season: "Toute l'année",
+    anecdote:
+      'La bande noire de sa poitrine trahit le sexe : chez le mâle, elle est large et descend jusqu\'entre les pattes ; chez la femelle, elle est plus fine. Son chant « ti-tu, ti-tu » rappelle une pompe à vélo.',
+    signature: { wave: 'sine', notes: [[5200, 5100, 90, 40], [3800, 3700, 110, 80]], repeat: 4, vibratoHz: 0 }, // « ti-tu »
+  },
+  {
+    id: 'visitor.wren',
+    name: 'Troglodyte mignon',
+    latin: 'Troglodytes troglodytes',
+    decors: { 'bg.woods': 'C', 'bg.orchard': 'PC' },
+    rarity: 'C',
+    night: false,
+    months: ALL_YEAR,
+    season: "Toute l'année",
+    anecdote:
+      "Il pèse à peine une dizaine de grammes, mais son chant est l'un des plus puissants pour sa taille. Au printemps, le mâle construit plusieurs nids, et c'est la femelle qui choisit celui qu'elle préfère.",
+    signature: { wave: 'sine', notes: [[5200, 6800, 35, 10], [6800, 4600, 35, 10]], repeat: 20, vibratoHz: 0 }, // powerful trill ~1.8 s
+  },
+  {
+    id: 'visitor.longtailedtit',
+    name: 'Mésange à longue queue',
+    latin: 'Aegithalos caudatus',
+    decors: { 'bg.woods': 'PC', 'bg.orchard': 'PC', 'bg.window': 'PC' },
+    rarity: 'PC',
+    night: false,
+    months: ALL_YEAR,
+    boost: { months: [11, 12, 1, 2], mult: 1.5 },
+    season: "Toute l'année (plus fréquente de novembre à février)",
+    anecdote:
+      "Sa queue est plus longue que son corps. Les nuits d'hiver, toute la petite bande dort serrée sur une même branche, en rang d'oignons, pour se tenir chaud.",
+    signature: { wave: 'sine', notes: [[7600, 7400, 40, 50]], repeat: 4, vibratoHz: 0 }, // very high « si-si-si »
+  },
+  {
+    id: 'visitor.bullfinch',
+    name: 'Bouvreuil pivoine',
+    latin: 'Pyrrhula pyrrhula',
+    decors: { 'bg.orchard': 'PC', 'bg.woods': 'PC', 'bg.window': 'PC' },
+    rarity: 'PC',
+    night: false,
+    months: ALL_YEAR,
+    boost: { months: [11, 12, 1, 2, 3], mult: 2 },
+    season: "Toute l'année (plus fréquent de novembre à mars)",
+    anecdote:
+      'Le mâle a la poitrine rose-rouge et une calotte noire ; la femelle porte les mêmes motifs en beige rosé. Au printemps, il raffole des bourgeons des arbres fruitiers, au grand dam des jardiniers.',
+    signature: { wave: 'sine', notes: [[1900, 1600, 220, 500]], repeat: 2, vibratoHz: 0 }, // soft, sad whistle
+  },
+  {
+    id: 'visitor.starling',
+    name: 'Étourneau sansonnet',
+    latin: 'Sturnus vulgaris',
+    decors: { 'bg.meadow': 'C', 'bg.orchard': 'PC', 'bg.window': 'PC' },
+    rarity: 'C',
+    night: false,
+    months: ALL_YEAR,
+    season: "Toute l'année",
+    anecdote:
+      "Imitateur hors pair, il glisse dans son chant les cris d'autres oiseaux, et parfois même des sonneries de téléphone. Les soirs d'hiver, des milliers d'étourneaux volent ensemble en nuées qui ondulent dans le ciel.",
+    signature: { wave: 'sine', notes: [[3000, 4500, 120, 60], [6000, 2000, 150, 80], [2500, 2600, 60, 40], [2500, 2600, 60, 200]], repeat: 1, vibratoHz: 0 },
+  },
+  {
+    id: 'visitor.brambling',
+    name: 'Pinson du Nord',
+    latin: 'Fringilla montifringilla',
+    decors: { 'bg.meadow': 'PC', 'bg.orchard': 'PC', 'bg.window': 'R' },
+    rarity: 'PC',
+    night: false,
+    months: [10, 11, 12, 1, 2, 3],
+    season: 'Octobre à mars',
+    anecdote:
+      "Il niche en Scandinavie et en Russie et vient passer l'hiver chez nous. Les années où les faînes (les fruits du hêtre) abondent, des millions de pinsons du Nord peuvent se rassembler pour dormir dans une même forêt.",
+    signature: { wave: 'triangle', notes: [[2600, 2300, 300, 500]], repeat: 2, vibratoHz: 0 }, // nasal « dzwèèè »
+  },
+  {
+    id: 'visitor.fieldfare',
+    name: 'Grive litorne',
+    latin: 'Turdus pilaris',
+    decors: { 'bg.orchard': 'PC', 'bg.meadow': 'PC' },
+    rarity: 'PC',
+    night: false,
+    months: [11, 12, 1, 2, 3],
+    season: 'Novembre à mars',
+    anecdote:
+      "Elle arrive du nord de l'Europe en bandes bruyantes à la fin de l'automne. L'hiver, elle se régale des pommes tombées au pied des arbres des vergers.",
+    signature: { wave: 'noise', notes: [[3000, 3000, 60, 60]], repeat: 4, vibratoHz: 0 }, // « tchac-tchac »
+  },
+  {
+    id: 'visitor.siskin',
+    name: 'Tarin des aulnes',
+    latin: 'Spinus spinus',
+    decors: { 'bg.pond': 'PC', 'bg.woods': 'PC', 'bg.window': 'R' },
+    rarity: 'PC',
+    night: false,
+    months: [10, 11, 12, 1, 2, 3, 4],
+    season: 'Octobre à avril',
+    anecdote:
+      "Il se suspend la tête en bas, comme une mésange, pour picorer les minuscules graines des cônes d'aulnes et de bouleaux. Chez nous, on le voit surtout l'hiver : il niche plutôt dans les forêts de conifères du nord et des montagnes.",
+    signature: { wave: 'sine', notes: [[5000, 3800, 180, 200]], repeat: 3, vibratoHz: 0 }, // falling « tsuu »
+  },
+  {
+    id: 'visitor.grebe',
+    name: 'Grèbe castagneux',
+    latin: 'Tachybaptus ruficollis',
+    decors: { 'bg.pond': 'PC' },
+    rarity: 'PC',
+    night: false,
+    months: ALL_YEAR,
+    season: "Toute l'année",
+    anecdote:
+      "C'est le plus petit grèbe d'Europe. Au moindre danger, il plonge et disparaît en un clin d'œil. Ses poussins se font souvent porter sur le dos de leurs parents.",
+    signature: { wave: 'sine', notes: [[3200, 3000, 40, 10]], repeat: 12, vibratoHz: 20 }, // trilled whinny
+  },
+  {
+    id: 'visitor.greenwoodpecker',
+    name: 'Pic vert',
+    latin: 'Picus viridis',
+    decors: { 'bg.meadow': 'PC', 'bg.orchard': 'R' },
+    rarity: 'PC',
+    night: false,
+    months: ALL_YEAR,
+    season: "Toute l'année",
+    anecdote:
+      "Contrairement aux autres pics, il cherche surtout sa nourriture au sol. Il adore les fourmis, qu'il attrape avec une langue collante si longue qu'elle s'enroule à l'intérieur de son crâne. Son cri ressemble à un éclat de rire.",
+    signature: {
+      // « laugh »
+      wave: 'triangle',
+      notes: [
+        [2100, 1900, 90, 60], [2050, 1850, 90, 60], [2000, 1800, 90, 60], [1950, 1750, 90, 60], [1900, 1700, 90, 60],
+        [1850, 1650, 90, 60], [1800, 1600, 90, 60], [1750, 1550, 90, 60], [1700, 1500, 90, 60], [1650, 1450, 90, 0],
+      ],
+      repeat: 1,
+      vibratoHz: 0,
+    },
+  },
+  {
+    id: 'visitor.blackcap',
+    name: 'Fauvette à tête noire',
+    latin: 'Sylvia atricapilla',
+    decors: { 'bg.woods': 'C', 'bg.orchard': 'PC' },
+    rarity: 'C',
+    night: false,
+    months: [3, 4, 5, 6, 7, 8, 9, 10],
+    season: 'Mars à octobre',
+    anecdote:
+      "Seul le mâle porte une calotte noire ; celle de la femelle est brun-roux. À la fin de l'été, elle se gave de baies, de sureau notamment, pour faire des réserves avant sa migration.",
+    signature: { wave: 'sine', notes: [[3000, 3400, 80, 30], [3600, 3200, 80, 30], [2800, 4200, 200, 40], [4200, 3000, 220, 0]], repeat: 1, vibratoHz: 0 }, // fluty
+  },
+  {
+    id: 'visitor.redstart',
+    name: 'Rougequeue noir',
+    latin: 'Phoenicurus ochruros',
+    decors: { 'bg.orchard': 'C', 'bg.meadow': 'PC', 'bg.window': 'PC' },
+    rarity: 'C',
+    night: false,
+    months: [3, 4, 5, 6, 7, 8, 9, 10, 11],
+    season: 'Mars à novembre',
+    anecdote:
+      'À l\'origine oiseau des falaises de montagne, il a adopté nos villages, où les toits et les murs remplacent les rochers. Son chant se termine par un petit grésillement, comme du papier froissé.',
+    signature: { wave: 'sine', notes: [[3800, 3600, 260, 90], [5200, 6000, 25, 10], [6000, 5200, 25, 10], [5400, 6200, 25, 10], [6000, 5000, 25, 0]], repeat: 1, vibratoHz: 0 }, // + crackle
   },
   {
     id: 'visitor.owl',

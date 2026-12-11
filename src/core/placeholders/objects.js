@@ -4,65 +4,12 @@
  * top-left), then a 1-px warm outline, then details.
  * Accessories (16x16): the middle of the bottom edge (8,15) sits on the anchor.
  */
-import { Raster, ellipse, polygon, rectTest, and, or, ellipseTone, bevelTone } from '../raster.js';
+import { ellipse, polygon, rectTest, and, or, ellipseTone, bevelTone } from '../raster.js';
 import { KEY_RAMPS } from '../pixels.js';
-
-const K = '#2e1d26';
-const k = '#6b4344';
-const W = '#fff6e6';
-const WHITE = ['#ffffff', '#fff6e6', '#c8d2ea'];
-const WOOD = ['#d9a066', '#a0663d', '#66402c'];
-const STRAW = ['#f6e2b0', '#ecd29b', '#c4a060'];
-const STONE = ['#e2dad6', '#c3b8b5', '#8c8088'];
-const WATER = ['#a6e0f0', '#4a95d1', '#2c5f99'];
-const LEAF = ['#b5dc63', '#6cb04a', '#3a7d44'];
-const GOLD = ['#fff2a8', '#e8c040', '#a8801c'];
-const RED = ['#ff8a8a', '#e04848', '#a02a32'];
-const PINK = ['#ffd0dc', '#f29ab2', '#c0607e'];
-const BLUE = ['#b8d4ff', '#6f9be8', '#3f62ad'];
-const ORANGE = ['#ffb060', '#f08a2c', '#b85a1a'];
-const BROWN = ['#e0a060', '#b8743a', '#7a4a22'];
-const SILVER = ['#f4f6fa', '#b8bcc8', '#7a7e8a'];
-const G = '#00000040';
-
-/** Wraps a drawing function into a frame painter: fill → outline → details. */
-function sprite(fn, { outline = true } = {}) {
-  return (r, info) => {
-    const L = new Raster(r.width, r.height);
-    const post = fn(L, info);
-    if (outline) L.outline(K);
-    if (typeof post === 'function') post(L);
-    r.blit(L);
-  };
-}
-
-function shade(L, test, ramp, tone) {
-  L.fillTone(test, ramp, tone || bevelTone(test));
-}
-
-function ball(L, cx, cy, rx, ry, ramp, angle = 0) {
-  const e = ellipse(cx, cy, rx, ry, angle);
-  L.fillTone(e, ramp, ellipseTone(cx, cy, rx, ry, angle));
-  return e;
-}
-
-function heartTest(cx, cy, s) {
-  return or(
-    ellipse(cx - s * 0.5, cy - s * 0.25, s * 0.55, s * 0.55),
-    ellipse(cx + s * 0.5, cy - s * 0.25, s * 0.55, s * 0.55),
-    polygon([[cx - s * 1.05, cy - s * 0.1], [cx + s * 1.05, cy - s * 0.1], [cx, cy + s * 1.05]]),
-  );
-}
-
-function star(cx, cy, ro, ri, n = 5, rot = -Math.PI / 2) {
-  const pts = [];
-  for (let i = 0; i < n * 2; i++) {
-    const a = rot + (i * Math.PI) / n;
-    const rr = i % 2 ? ri : ro;
-    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
-  }
-  return polygon(pts);
-}
+import {
+  k, W, WHITE, WOOD, STRAW, STONE, WATER, LEAF, GOLD, RED, PINK, BLUE, ORANGE, BROWN, SILVER, SHADOW as G,
+  sprite, shade, ball, heartTest, star,
+} from './common.js';
 
 // ---------------------------------------------------------------------------
 // Egg (24x24): idle 1, wobble 4@90, crack 2@250, hatch 5@110

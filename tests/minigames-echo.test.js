@@ -1,30 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNING } from '../src/data/tuning.js';
 import { COLORS } from '../src/data/colors.js';
-import { echoNoteMs } from '../src/game/minigame-rules.js';
+import { echoParams } from '../src/game/minigame-rules.js';
 import { mulberry32 } from '../src/game/rng.js';
-import { sequence } from './game-helpers.js';
-import { fakeHost, lastHud, runUntil, stubCtx } from './minigames-helpers.js';
+import { fakeHost, lastHud, runUntil, stubCtx, sequence } from './minigames-helpers.js';
 import echo from '../src/minigames/echo.js';
 import {
   FLOWER_SWATCHES, extendSequence, sequenceForRound, roundTiming, flowerAt, createEchoRun, echoTap,
 } from '../src/minigames/echo-logic.js';
 
-const E = TUNING.echo;
+const E = echoParams('normal');
+const EH = echoParams('challenge');
 
 test('sequences grow by one note per round and keep the previous notes', () => {
   const rand = mulberry32(3);
   let seq = [];
   for (let r = 1; r <= 12; r++) {
-    const next = sequenceForRound(seq, r, rand);
+    const next = sequenceForRound(seq, E.seqLength(r), rand);
     assert.equal(next.length, r + 1);
     assert.deepEqual(next.slice(0, seq.length), seq);
     assert.ok(next.every((k) => Number.isInteger(k) && k >= 0 && k < 4));
     seq = next;
   }
   // the same round asked twice (joker replay) does not change the sequence
-  assert.deepEqual(sequenceForRound(seq, 11, rand), seq.slice(0, 12));
+  assert.deepEqual(sequenceForRound(seq, E.seqLength(11), rand), seq.slice(0, 12));
 });
 
 test('never three times the same note in a row', () => {
@@ -39,10 +38,10 @@ test('never three times the same note in a row', () => {
 });
 
 test('tempo: max(300, 600 - 25 (r - 1)) ms, flowers lit 70 % of the note', () => {
-  assert.deepEqual(roundTiming(1, E.litRatio), { noteMs: 600, litMs: 420 });
-  assert.deepEqual(roundTiming(5, E.litRatio), { noteMs: 500, litMs: 350 });
-  assert.deepEqual(roundTiming(12, E.litRatio), { noteMs: 325, litMs: Math.round(325 * 0.7) });
-  assert.equal(roundTiming(20, E.litRatio).noteMs, 300);
+  assert.deepEqual(roundTiming(1, E), { noteMs: 600, litMs: 420 });
+  assert.deepEqual(roundTiming(5, E), { noteMs: 500, litMs: 350 });
+  assert.deepEqual(roundTiming(12, E), { noteMs: 325, litMs: Math.round(325 * 0.7) });
+  assert.equal(roundTiming(20, E).noteMs, 300);
 });
 
 test('flowers: 40×40 tap zones around (50,190) (130,190) (50,260) (130,260); 4 GDD colours', () => {
@@ -117,7 +116,7 @@ test('a perfect game: 12 rounds, victory, end() once with rounds 12', () => {
   const ctx = stubCtx();
   play(game, { each: (d, t) => { if (t % 96 === 0) game.render(ctx); } });
   assert.equal(log.ends.length, 1);
-  assert.deepEqual(log.ends[0], { completed: true, score: 90, rounds: 12, found: 0 });
+  assert.deepEqual(log.ends[0], { completed: true, score: 90, rounds: 12, found: 0, moves: 0 });
   assert.equal(lastHud(log, 'message'), 'Douze manches ! Quel duo !');
   assert.equal(lastHud(log, 'right'), '12 / 12');
   for (let i = 0; i < 200; i++) game.update(100);
@@ -132,7 +131,7 @@ test('the bird sings the melody at the flower frequencies, lit 70 % of each note
   const notes = log.audio.filter((a) => a[0] === 'note' && E.notesHz.includes(a[1]) && a[2] === 420);
   assert.deepEqual(notes.map((a) => a[1]), d.seq.map((k) => E.notesHz[k]));
   assert.equal(d.seq.length, 2);
-  assert.equal(d.timing.noteMs, echoNoteMs(1));
+  assert.equal(d.timing.noteMs, E.noteMsAt(1));
 });
 
 test('first mistake: « Oups ! » and the same melody again; second mistake ends gently with the rounds succeeded', () => {
@@ -192,4 +191,49 @@ test('taps are ignored while the bird sings and outside the flowers', () => {
   game.pointer({ type: 'press', x: 90, y: 225 });
   game.pointer({ type: 'tap', x: 50, y: 190 }); // flowers answer on press only
   assert.equal(game.debug().run.errors + game.debug().run.notes, 0);
+});
+
+test('« Chœur »: sequences of r + 2 notes (3 at round 1), still growing by one note and keeping the previous ones', () => {
+  const rand = mulberry32(8);
+  let seq = [];
+  for (let r = 1; r <= 14; r++) {
+    const next = sequenceForRound(seq, EH.seqLength(r), rand);
+    assert.equal(next.length, r + 2);
+    assert.deepEqual(next.slice(0, seq.length), seq);
+    seq = next;
+  }
+  assert.equal(seq.length, 16);
+});
+
+test('« Chœur » tempo: max(260, 480 − 20 (r − 1)) ms, lit 70 %', () => {
+  assert.deepEqual(roundTiming(1, EH), { noteMs: 480, litMs: 336 });
+  assert.deepEqual(roundTiming(6, EH), { noteMs: 380, litMs: 266 });
+  assert.equal(roundTiming(12, EH).noteMs, 260);
+  assert.equal(roundTiming(14, EH).noteMs, 260);
+});
+
+test('a perfect « Chœur » game: 3 notes to start, 14 rounds, victory, end() once', () => {
+  const { host, log } = fakeHost({ seed: 13, mode: 'challenge' });
+  const game = echo.create(host);
+  runUntil(game, () => game.debug().phase === 'input');
+  assert.equal(game.debug().seq.length, 3);
+  const first = log.audio.filter((a) => a[0] === 'note' && EH.notesHz.includes(a[1]) && a[2] === 336);
+  assert.equal(first.length, 3);
+  assert.equal(lastHud(log, 'right'), '1 / 14');
+  play(game);
+  assert.equal(log.ends.length, 1);
+  // notes sung: 3 + 4 + … + 16
+  assert.deepEqual(log.ends[0], { completed: true, score: 133, rounds: 14, found: 0, moves: 0 });
+  assert.equal(lastHud(log, 'message'), 'Quatorze manches ! Un vrai chœur !');
+  assert.equal(lastHud(log, 'right'), '14 / 14');
+});
+
+test('« Chœur » keeps one joker: the second mistake ends gently with the rounds succeeded', () => {
+  const { host, log } = fakeHost({ seed: 14, mode: 'challenge' });
+  const game = echo.create(host);
+  play(game, { wrongAt: (r) => r === 2 || r === 4 });
+  assert.ok(log.hud.some((h) => h.message === 'Oups ! On la refait ensemble ?'));
+  assert.equal(log.ends.length, 1);
+  assert.equal(log.ends[0].rounds, 3);
+  assert.equal(log.ends[0].score, 3 + 4 + 5 + 1 + 1);
 });

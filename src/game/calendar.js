@@ -45,11 +45,20 @@ export function activeOccurrences(state, now) {
         const id = `secret:${s.month}-${s.day}`;
         const gift = [{ kind: 'letter', id: 'secret', key: id }];
         if (s.giftAccessory) gift.push({ kind: 'acc', id: s.giftAccessory });
+        if (Array.isArray(s.gifts)) gift.push(...s.gifts);
         out.push({ id, eventId: def.id, def, occurrence: String(year), vars: {}, gift, secret: s });
       }
     }
   }
-  return out;
+  // The secret letter is the "last gift" of the day: always after the other events.
+  return out.filter((o) => !o.secret).concat(out.filter((o) => o.secret));
+}
+
+/** Greeting of the active secret date (replaces "Bonjour !"), or null. */
+export function getHello(state, now) {
+  if (state.phase !== 'play') return null;
+  const occ = activeOccurrences(state, now).find((o) => o.secret && o.secret.hello);
+  return occ ? format(occ.secret.hello, {}, state) : null;
 }
 
 function describe(occ, state) {
@@ -66,7 +75,8 @@ function describe(occ, state) {
     text,
     occurrence: occ.occurrence,
     vars: { ...occ.vars },
-    fx: (occ.def.fx || []).slice(),
+    fx: ((occ.secret && occ.secret.fx) || occ.def.fx || []).slice(),
+    signature: occ.secret && occ.secret.signed ? t('letters.signature', {}, state) : '',
     shop: occ.def.shop ? { colors: [...(occ.def.shop.colors || [])], foods: [...(occ.def.shop.foods || [])] } : null,
     guarantee: occ.def.guarantee || null,
     gift: occ.gift.slice(),

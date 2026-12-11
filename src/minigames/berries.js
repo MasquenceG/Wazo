@@ -1,28 +1,30 @@
 /**
- * Pluie de baies (GDD §4.4 A) — 60 s, slide the finger anywhere: the bird
- * (feet at y = 290) follows its x and catches with its beak what falls from
- * the apple tree. Contract 3 (docs/ARCHITECTURE.md). Gains are NOT computed here.
+ * Pluie de baies (GDD §4.4 A) — slide the finger anywhere: the bird (feet at
+ * y = 290) follows its x and catches with its beak what falls from the apple
+ * tree. host.mode 'normal': 60 s ; 'challenge' (« Averse »): 75 s, faster,
+ * cherries (+3). Numbers and formulas: berriesParams(mode, effect) of src/game/minigame-rules.js,
+ * effect = optional host.weeklyEffect (weeklyEffect(state, now): « Semaine des baies »
+ * doubles the golden seeds). Contract 3 (docs/ARCHITECTURE.md). Gains are NOT computed here.
  */
-import { TUNING } from '../data/tuning.js';
-import { berriesSpawnInterval } from '../game/minigame-rules.js';
 import { pentatonicHz } from '../core/audio.js';
 import { drawSprite } from '../core/renderer.js';
 import {
   FRUITS, BIRD_MIN_X, BIRD_MAX_X, GROUND_Y, followStep, spawnItem, collides, catchBox, hits,
   createScore, applyCatch, applyMiss, secondsLeft,
 } from './berries-logic.js';
+import { berriesParams } from '../game/minigame-rules.js';
 import { clampDt, clamp, makeText, createHud, createTimeline, createParticles, createBird, createCountdown } from './common.js';
 
 const ID = 'berries';
 const STEP_MS = 20; // physics sub-step
 const POINTER_TYPES = new Set(['press', 'dragstart', 'drag', 'tap', 'longpress']);
 const END_DELAY_MS = 2000;
-const CRUMB = { raspberry: '#ff8a9a', blueberry: '#9ab4f0', goldseed: '#fff2a8' };
+const CRUMB = { raspberry: '#ff8a9a', blueberry: '#9ab4f0', cherry: '#ff8a8a', goldseed: '#fff2a8' };
 
 export default {
   id: ID,
   create(host) {
-    const B = (host.tuning || TUNING).berries;
+    const B = berriesParams(host.mode, host.weeklyEffect || {});
     const P = B.points;
     const audio = host.audio;
     const f0 = host.bird.voiceF0 || 2600;
@@ -32,7 +34,9 @@ export default {
     const fx = createParticles(host);
     const bird = createBird(host, { x: host.width / 2, y: B.birdFeetY });
     const spr = {};
-    for (const k of ['raspberry', 'blueberry', 'goldseed', 'leaf', 'pinecone']) spr[k] = host.sprites.getSprite(`mg.${k}`);
+    for (const k of Object.keys(B.weights)) {
+      spr[k] = host.sprites.getSprite(`mg.${k}`);
+    }
 
     const s = {
       phase: 'countdown', // countdown → play → end → done
@@ -100,6 +104,11 @@ export default {
       } else {
         audio.sfx('pop');
         audio.note(pentatonicHz(784, (s.score.streak - 1) % 10), 70, { wave: 'sine', gain: 0.1 });
+        if (it.kind === 'cherry') {
+          // +3: a brighter double note and a few sparkles
+          fx.sparkles(it.x, it.y, 3, 6);
+          tl.after(70, () => audio.note(pentatonicHz(1047, 4), 90, { wave: 'sine', gain: 0.1 }));
+        }
         if (canAnim && bird.tag !== 'happy') bird.play('eat');
       }
       if (r.bonus) {
@@ -129,7 +138,7 @@ export default {
       audio.sfx('bell');
       hud.say(text('berries.end', { score: s.score.score }));
       tl.after(1500, () => bird.loop('idle'));
-      tl.after(END_DELAY_MS, () => finish({ completed: true, score: s.score.score, rounds: 0, found: 0 }));
+      tl.after(END_DELAY_MS, () => finish({ completed: true, score: s.score.score, rounds: 0, found: 0, moves: 0 }));
     }
 
     function physics(dt) {
@@ -157,7 +166,7 @@ export default {
         s.spawnIn -= dt;
         while (s.spawnIn <= 0) {
           s.items.push(spawnItem(s.t, host.rand, B));
-          s.spawnIn += berriesSpawnInterval(s.t);
+          s.spawnIn += B.spawnIntervalAt(s.t);
         }
       }
       const box = catchBox(bird.x, bird.y, bird.flip, B);
@@ -250,7 +259,7 @@ export default {
       /** Debug / tests only (not part of Contract 3). */
       debug() {
         return {
-          phase: s.phase, t: s.t, score: { ...s.score }, birdX: bird.x, birdY: bird.y, target: s.target, stun: s.stun, ended: s.ended, result: s.result, fruits: FRUITS,
+          mode: B.mode, durationSec: B.durationSec, weights: { ...B.weights }, phase: s.phase, t: s.t, score: { ...s.score }, birdX: bird.x, birdY: bird.y, target: s.target, stun: s.stun, ended: s.ended, result: s.result, fruits: FRUITS,
           items: s.items.map((it) => ({ kind: it.kind, x: it.x, y: it.y, vy: it.vy })),
         };
       },

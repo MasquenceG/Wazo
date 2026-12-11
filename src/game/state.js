@@ -5,7 +5,7 @@ import { ROBE_BY_ID, START_COLORS } from './catalog.js';
 import { hashString } from './rng.js';
 import { dayKey } from './time.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /**
  * Daily block, reset at each new game day.
@@ -45,32 +45,46 @@ export function createState({ now, seed }) {
     needs: { ...TUNING.needs.start },
     lastTick: now,
     friendship: 0,
-    lettersSent: 0, // friendship letters (after level 10)
+    lettersSent: 0, // friendship letters (after the last level, 20)
+    lettersBase: 0, // friendship letters received before v1.1 (they do not delay the next ones)
     seeds: 0,
     foods: {},
+    supplies: {}, // id -> qty (item.bubbles, item.feast, seed.*)
     owned: {
       colors: START_COLORS.slice(),
       acc: TUNING.start.accessories.slice(),
       decors: [TUNING.start.decor],
       perches: [TUNING.start.perch],
       feeder: false,
+      specials: [], // special.musicbox, special.birdhouse1..3
     },
     decor: TUNING.start.decor,
     perch: TUNING.start.perch,
     carnet: {}, // visitor id -> { count, firstSeen, lastSeen }
     treasures: [],
+    display: [null, null], // treasures shown by the nest (slot 2 from level 17)
     days: { count: 0, lastDayKey: null, played: [] },
     daily: newDaily(dayKey(now)),
-    records: { berries: 0, echo: 0, hide: 0 },
+    // pairs: fewest moves (0 = no record yet) ; the others: highest value
+    records: { berries: 0, echo: 0, hide: 0, berriesHard: 0, echoHard: 0, hideHard: 0, pairs: 0, pairsHard: 0 },
+    medals: {}, // game -> 'bronze' | 'silver' | 'gold' (the best)
     feederUntil: 0,
+    feederKind: 'seed', // 'seed' | 'feast' (for the current feederUntil)
+    planter: { plant: null, stage: 0, wateredOn: null }, // stage 0 seeded .. 3 in bloom ; wateredOn = dayKey
+    herbier: [], // plant ids that already bloomed once
+    // start = dayKey of level 6 ; period = current period number ; wins: theme -> successes ;
+    // history: themes of the past periods
+    weekly: { start: null, period: -1, theme: null, progress: 0, done: false, wins: {}, history: [] },
     events: {}, // event key -> occurrence claimed
     eventsSeen: {}, // event key -> occurrence whose popup was shown
     milestones: [], // carnet milestone ids reached
-    letters: [], // { kind: 'friendship'|'days365'|'secret', index?, key?, at }
+    letters: [], // { kind: 'friendship'|'level'|'days90'|'days365'|'secret', index?, level?, key?, at }
     titles: [],
     certificateAt: null,
     feather: { catches: 0 },
-    flags: { notFavoriteHint: false, reconciled: false, swallowGuarantee: null },
+    // v11Intro: true = nothing to show (new game) ; false = popup "Du nouveau !" pending (migrated save)
+    // secretHello: game day key whose welcome already used the secret date greeting
+    flags: { notFavoriteHint: false, reconciled: false, swallowGuarantee: null, concertSeen: false, v11Intro: true, secretHello: null },
     settings: { ...TUNING.settings },
   };
 }

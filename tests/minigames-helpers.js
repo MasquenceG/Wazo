@@ -4,6 +4,12 @@ import { SPRITES } from '../src/data/sprites.js';
 import { TUNING } from '../src/data/tuning.js';
 import { mulberry32 } from '../src/game/rng.js';
 
+/** Deterministic rand() returning the given values in a loop. */
+export function sequence(...values) {
+  let i = 0;
+  return () => values[i++ % values.length];
+}
+
 /** 2D context stub: every method is a no-op, properties are writable. */
 export function stubCtx() {
   const target = { canvas: { width: 180, height: 320 }, globalAlpha: 1, fillStyle: '#000', imageSmoothingEnabled: false };
@@ -26,10 +32,20 @@ export function fakeSprite(id) {
   return { id, frameW: def.frameW, frameH: def.frameH, frames: def.frames, tags: def.tags, origin: def.origin || null, anchors: null, image: null };
 }
 
+/** A small collection (v1.1 host.collection): 5 species, 3 treasures, 4 foods. */
+export const COLLECTION = Object.freeze({
+  species: ['visitor.robin', 'visitor.bluetit', 'visitor.blackbird', 'visitor.goldfinch', 'visitor.kingfisher'],
+  treasures: ['treasure.pebble', 'treasure.marble', 'treasure.key'],
+  foods: ['item.apple', 'item.raspberry', 'item.sunflower', 'item.cookie'],
+});
+
+/** Fake host.signature(speciesId): a recognisable object per species, null for anything else. */
+export const fakeSignature = (id) => (String(id).startsWith('visitor.') ? { wave: 'sine', notes: [[4000, 3800, 100, 0]], id } : null);
+
 /**
  * @returns {{host, log:{hud:object[], ends:object[], audio:Array, birdDraws:number, bg:number, sprites:Set<string>}}}
  */
-export function fakeHost({ seed = 1, rand = null } = {}) {
+export function fakeHost({ seed = 1, rand = null, mode = 'normal', collection = COLLECTION, signature = fakeSignature } = {}) {
   const log = { hud: [], ends: [], audio: [], birdDraws: 0, bg: 0, sprites: new Set() };
   const cache = new Map();
   const get = (id) => {
@@ -57,6 +73,9 @@ export function fakeHost({ seed = 1, rand = null } = {}) {
     audio,
     tuning: TUNING,
     rand: rand || mulberry32(seed),
+    mode,
+    collection,
+    signature,
     setHud(h) {
       log.hud.push({ ...h });
     },

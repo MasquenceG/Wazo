@@ -11,8 +11,15 @@ const BIRD = [
   ['sleep', 2, 700, 'pingpong'], ['sulk', 2, 450, 'pingpong'], ['bathe', 4, 90, 'forward'], ['shake', 4, 60, 'forward'],
   ['preen', 4, 140, 'forward'], ['yawn', 3, 180, 'forward'], ['dizzy', 4, 100, 'forward'], ['dance', 6, 110, 'forward'],
   ['bow', 4, 160, 'forward'], ['spin', 6, 70, 'forward'],
+  ['wave', 4, 140, 'forward'], // v1.1
 ];
-const VISITORS = ['robin', 'bluetit', 'sparrow', 'blackbird', 'nuthatch', 'chaffinch', 'wagtail', 'moorhen', 'goldfinch', 'skylark', 'swallow', 'jay', 'woodpecker', 'kingfisher', 'goldcrest', 'owl'];
+const VISITORS_V10 = ['robin', 'bluetit', 'sparrow', 'blackbird', 'nuthatch', 'chaffinch', 'wagtail', 'moorhen', 'goldfinch', 'skylark', 'swallow', 'jay', 'woodpecker', 'kingfisher', 'goldcrest', 'owl'];
+const VISITORS_V11_P2 = ['greattit', 'wren', 'longtailedtit', 'bullfinch', 'starling', 'brambling', 'fieldfare', 'siskin'];
+const VISITORS_V11_P3 = ['grebe', 'greenwoodpecker', 'blackcap', 'redstart'];
+const VISITORS = [...VISITORS_V10, ...VISITORS_V11_P2, ...VISITORS_V11_P3];
+const ACC_HEAD_V11 = ['earmuffs', 'tophat', 'tiara', 'note', 'lilypad', 'mushroom', 'poppy', 'catears', 'xmasstar', 'crown'];
+const ACC_NECK_V11 = ['pearls', 'cape', 'clover', 'locket'];
+const TREASURES_V11 = ['hazelnut', 'leaf', 'bead', 'bottlecap', 'eggshell', 'ammonite', 'amber', 'compass', 'owlfeather', 'snowglobe'];
 
 // docs/GDD.md §6, other sprites: id → [w, h, {tag: [frames, ms?, dir?]} | frameCount]
 const OTHERS = {
@@ -32,17 +39,38 @@ const OTHERS = {
   'ui.bubble': [16, 16, 1],
   'ui.mood': [12, 12, { radiant: [1], content: [1], grumpy: [1], sulky: [1] }],
   'ui.icons': [16, 16, { care: [1], play: [1], walk: [1], style: [1], shop: [1], book: [1] }],
+  // v1.1 (GDD §6 "Nouveaux sprites v1.1")
+  'prop.planter': [24, 32, { empty: [1], seeded: [1], sprout: [1], bud: [1], sunflower: [1], teasel: [1], holly: [1], elder: [1] }],
+  'prop.birdhouse': [24, 32, { planks: [1], roof: [1], done: [1] }],
+  'mg.cherry': [12, 12, 1],
+  'mg.card': [36, 44, { back: [1], flip: [2, 60], front: [1] }],
+  'fx.bubble': [6, 6, 1],
 };
 for (const v of VISITORS) OTHERS[`visitor.${v}`] = [24, 24, { idle: [2, 400, 'pingpong'], hop: [2, 100], fly: [2, 90] }];
-for (const d of ['orchard', 'pond', 'woods', 'meadow']) {
+for (const d of ['orchard', 'pond', 'woods', 'meadow', 'window']) {
   OTHERS[`bg.${d}`] = [180, 320, 1];
   OTHERS[`fg.${d}`] = [180, 64, 1];
 }
-for (const p of ['branch', 'log', 'ring', 'swing']) OTHERS[`perch.${p}`] = [64, 32, 1];
-for (const i of ['seedmix', 'apple', 'sunflower', 'raspberry', 'suet', 'cookie', 'cake']) OTHERS[`item.${i}`] = [16, 16, 1];
+for (const p of ['branch', 'log', 'ring', 'swing', 'teacup', 'cherry', 'moon']) OTHERS[`perch.${p}`] = [64, 32, 1];
+for (const i of ['seedmix', 'apple', 'sunflower', 'raspberry', 'suet', 'cookie', 'cake', 'feast', 'bubbles', 'crepe']) OTHERS[`item.${i}`] = [16, 16, 1];
+for (const i of ['sunflower', 'teasel', 'holly', 'elder']) OTHERS[`seed.${i}`] = [16, 16, 1];
 for (const m of ['raspberry', 'blueberry', 'goldseed', 'leaf', 'pinecone']) OTHERS[`mg.${m}`] = [12, 12, 1];
 for (const f of ['heart', 'note', 'zzz', 'leaf', 'petal']) OTHERS[`fx.${f}`] = [8, 8, 1];
 for (const f of ['drop', 'snow', 'firefly']) OTHERS[`fx.${f}`] = [4, 4, 1];
+
+// GDD §6 v1.1 priorities (release before 25/12: the two secret-date accessories are P1)
+const PRIO_V11 = {
+  'bg.window': 'P2', 'fg.window': 'P3', 'perch.moon': 'P2', 'perch.teacup': 'P3', 'perch.cherry': 'P3',
+  'prop.planter': 'P2', 'prop.birdhouse': 'P3', 'acc.head.catears': 'P1', 'acc.head.xmasstar': 'P1',
+  'acc.head.crown': 'P2', 'acc.neck.locket': 'P2', 'acc.head.earmuffs': 'P2', 'acc.head.tophat': 'P2', 'acc.head.tiara': 'P2',
+  'acc.neck.pearls': 'P2', 'acc.neck.cape': 'P2', 'acc.head.note': 'P3', 'acc.head.lilypad': 'P3', 'acc.head.mushroom': 'P3',
+  'acc.head.poppy': 'P3', 'acc.neck.clover': 'P3', 'item.feast': 'P3', 'item.bubbles': 'P3', 'item.crepe': 'P3',
+  'mg.cherry': 'P2', 'mg.card': 'P2', 'fx.bubble': 'P3',
+};
+for (const v of VISITORS_V11_P2) PRIO_V11[`visitor.${v}`] = 'P2';
+for (const v of VISITORS_V11_P3) PRIO_V11[`visitor.${v}`] = 'P3';
+for (const t of TREASURES_V11) PRIO_V11[`treasure.${t}`] = 'P3';
+for (const s of ['sunflower', 'teasel', 'holly', 'elder']) PRIO_V11[`seed.${s}`] = 'P3';
 
 const keyColors = new Set(Object.values(KEY_RAMPS).flat().map((c) => c.toLowerCase()));
 const markerColors = new Set(Object.values(MARKERS).map((c) => c.toLowerCase()));
@@ -71,11 +99,11 @@ test('ids are lowercase and every entry is well formed', () => {
   }
 });
 
-test('bird matches the GDD table: 48x48, 18 tags, 68 frames, durations, directions', () => {
+test('bird matches the GDD table: 48x48, 19 tags (wave in v1.1), 72 frames, durations, directions', () => {
   const b = SPRITES.bird;
   assert.equal(b.frameW, 48);
   assert.equal(b.frameH, 48);
-  assert.equal(b.frames.length, 68);
+  assert.equal(b.frames.length, 72);
   assert.deepEqual(Object.keys(b.tags), BIRD.map((t) => t[0]));
   for (const [name, n, ms, dir] of BIRD) {
     const t = b.tags[name];
@@ -90,10 +118,13 @@ test('bird matches the GDD table: 48x48, 18 tags, 68 frames, durations, directio
 test('other sprites match the GDD table (sizes, tags, frames, ms)', () => {
   const ids = Object.keys(SPRITES).filter((id) => id !== 'bird');
   const accs = ids.filter((id) => id.startsWith('acc.'));
-  assert.equal(accs.filter((id) => id.startsWith('acc.head.')).length, 10);
-  assert.equal(accs.filter((id) => id.startsWith('acc.neck.')).length, 8);
+  assert.equal(accs.filter((id) => id.startsWith('acc.head.')).length, 20);
+  assert.equal(accs.filter((id) => id.startsWith('acc.neck.')).length, 12);
+  for (const a of ACC_HEAD_V11) assert.equal(SPRITES[`acc.head.${a}`]?.slot, 'head', a);
+  for (const a of ACC_NECK_V11) assert.equal(SPRITES[`acc.neck.${a}`]?.slot, 'neck', a);
   const treasures = ids.filter((id) => id.startsWith('treasure.'));
-  assert.equal(treasures.length, 12);
+  assert.equal(treasures.length, 22);
+  for (const t of TREASURES_V11) assert.ok(SPRITES[`treasure.${t}`], t);
   for (const id of [...accs, ...treasures]) {
     assert.deepEqual([SPRITES[id].frameW, SPRITES[id].frameH, SPRITES[id].frames.length], [16, 16, 1], id);
   }
@@ -115,6 +146,77 @@ test('other sprites match the GDD table (sizes, tags, frames, ms)', () => {
     }
   }
   assert.equal(ids.length, Object.keys(OTHERS).length + accs.length + treasures.length);
+});
+
+test('v1.1: the 53 new ids are registered with the GDD priorities (2 P1, 20 P2, 31 P3)', () => {
+  const ids = Object.keys(PRIO_V11);
+  assert.equal(ids.length, 53);
+  const count = { P1: 0, P2: 0, P3: 0 };
+  for (const id of ids) {
+    assert.ok(SPRITES[id], `${id} missing`);
+    assert.equal(SPRITES[id].prio, PRIO_V11[id], `${id} prio`);
+    count[PRIO_V11[id]]++;
+  }
+  assert.deepEqual(count, { P1: 2, P2: 20, P3: 31 });
+  assert.equal(SPRITES['bg.window'].group, 'decors');
+  assert.equal(SPRITES['mg.card'].group, 'minigames');
+  for (const s of ['sunflower', 'teasel', 'holly', 'elder']) assert.equal(SPRITES[`seed.${s}`].group, 'items');
+});
+
+test('v1.1 origins: planter and birdhouse (12,31), perches feet point at x <= 32 inside the sprite', () => {
+  assert.deepEqual(SPRITES['prop.planter'].origin, { x: 12, y: 31 });
+  assert.deepEqual(SPRITES['prop.birdhouse'].origin, { x: 12, y: 31 });
+  for (const id of Object.keys(SPRITES).filter((k) => k.startsWith('perch.'))) {
+    const { origin: o } = SPRITES[id];
+    assert.ok(o && o.x <= 32 && o.x >= 0 && o.y >= 0 && o.y < 32, `${id} origin`);
+    // the feet point sits on (or right above) an opaque pixel of the perch
+    const { data, width } = paint(id);
+    const solid = [o.y, o.y + 1, o.y - 1].some((y) => y >= 0 && y < 32 && data[(y * width + o.x) * 4 + 3] === 255);
+    assert.ok(solid, `${id} feet point on the perch`);
+  }
+  // the 3 build stages of the birdhouse and the 8 planter stages all differ
+  for (const id of ['prop.planter', 'prop.birdhouse']) {
+    const s = SPRITES[id];
+    const { data, width } = paint(id);
+    const frames = s.frames.map((_, f) => {
+      const rows = [];
+      for (let y = 0; y < s.frameH; y++) rows.push(Array.from(data.subarray((y * width + f * s.frameW) * 4, (y * width + (f + 1) * s.frameW) * 4)).join(','));
+      return rows.join('|');
+    });
+    assert.equal(new Set(frames).size, frames.length, `${id} stages differ`);
+  }
+});
+
+test('bird wave: 4 different frames, one head and one neck marker each, head above neck', () => {
+  const b = SPRITES.bird;
+  const t = b.tags.wave;
+  assert.deepEqual([t.to - t.from + 1, t.dir, b.frames[t.from].ms], [4, 'forward', 140]);
+  const { data, width, height } = paint('bird');
+  const markers = findMarkers(data, width, height, 48, 48, b.frames.length);
+  const seen = new Set();
+  for (let f = t.from; f <= t.to; f++) {
+    const m = markers[f];
+    assert.ok(m.head && m.neck, `wave frame ${f - t.from} markers`);
+    assert.equal(m.extras.length, 0);
+    assert.ok(m.head.y < m.neck.y, `wave frame ${f - t.from} head above neck`);
+    let sig = '';
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) sig += data[(y * width + f * 48 + x) * 4 + 3] ? '1' : '0';
+    seen.add(sig);
+  }
+  assert.equal(seen.size, 4, 'wave frames differ');
+});
+
+test('mg.card: the front leaves a blank centre (24x32: a visitor frame fits); flip frames are narrower', () => {
+  const s = SPRITES['mg.card'];
+  const { data, width } = paint('mg.card');
+  const px = (f, x, y) => { const i = (y * width + f * 36 + x) * 4; return `${data[i]},${data[i + 1]},${data[i + 2]},${data[i + 3]}`; };
+  const front = s.tags.front.from;
+  const c = px(front, 18, 22);
+  assert.ok(c.endsWith(',255'), 'opaque paper');
+  for (let y = 6; y <= 37; y++) for (let x = 6; x <= 29; x++) assert.equal(px(front, x, y), c, `front centre ${x},${y}`);
+  const width0 = (f) => { let n = 0; for (let x = 0; x < 36; x++) if (data[(22 * width + f * 36 + x) * 4 + 3]) n++; return n; };
+  assert.equal(width0(s.tags.back.from), 36);
+  for (let f = s.tags.flip.from; f <= s.tags.flip.to; f++) assert.ok(width0(f) <= 18, `flip frame ${f} width`);
 });
 
 test('every placeholder paints without error, inside its frame, with no partial alpha (except shadows)', () => {

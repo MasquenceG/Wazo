@@ -10,7 +10,7 @@ const NOW = local(2026, 12, 10, 18);
 test('createGame: egg phase, starting values of the GDD', () => {
   const s = createGame({ now: NOW, seed: 99 });
   assert.equal(s.phase, 'egg');
-  assert.equal(s.version, 1);
+  assert.equal(s.version, 2);
   assert.deepEqual(s.needs, { satiety: 50, clean: 80, fun: 70 });
   assert.equal(s.seeds, 0);
   assert.equal(s.bird.equip.head, 'acc.head.fluff');
@@ -122,6 +122,9 @@ test('settings: volumes clamped, vibrate boolean, unknown key refused', () => {
   assert.equal(s.settings.ambience, 0.2);
   act(s, { type: 'setSetting', key: 'vibrate', value: 0 }, NOW);
   assert.equal(s.settings.vibrate, false);
-  assert.equal(find(act(s, { type: 'setSetting', key: 'music', value: 1 }, NOW), 'refused').reason, 'unknown');
+  assert.equal(s.settings.music, 0.25);
+  act(s, { type: 'setSetting', key: 'music', value: -1 }, NOW);
+  assert.equal(s.settings.music, 0);
+  assert.equal(find(act(s, { type: 'setSetting', key: 'volume', value: 1 }, NOW), 'refused').reason, 'unknown');
   assert.equal(find(act(s, { type: 'dance' }, NOW), 'refused').reason, 'unknownAction');
 });

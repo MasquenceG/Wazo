@@ -12,9 +12,13 @@
 //   bath       bath bowl (prop.bath 40x24), on the ground
 //   feeder     feeder (prop.feeder 24x32)
 //   pumpkin    prop.pumpkin during the 'pumpkins' event
+//   planter    planter (prop.planter 24x32, level 9), every decor (v1.1)
+//   birdhouse  birdhouse (prop.birdhouse 24x32, level 15), orchard only (v1.1); also the
+//              5th arrival point of the tits once the birdhouse is finished
 //   visitors   4 arrival points of wild visitors (feet)
 // thumb: top-left corner of the 60x60 crop used as the decor card in the Walk panel.
 // ambience: key of the generative ambience loop (src/core/audio.js).
+// particlesMaxY: season particles drawn only above this y (window: behind the glass).
 
 export const DECORS = [
   {
@@ -32,6 +36,8 @@ export const DECORS = [
       bath: { x: 132, y: 280 },
       feeder: { x: 156, y: 200 },
       pumpkin: { x: 64, y: 286 },
+      planter: { x: 88, y: 290 },
+      birdhouse: { x: 28, y: 206 },
       visitors: [
         { x: 30, y: 276 },
         { x: 70, y: 170 },
@@ -57,6 +63,7 @@ export const DECORS = [
       bath: { x: 146, y: 284 },
       feeder: { x: 150, y: 200 }, // far bank, right (clear of the perch)
       pumpkin: { x: 112, y: 284 },
+      planter: { x: 84, y: 290 },
       visitors: [
         { x: 40, y: 268 }, // front bank, by the reeds
         { x: 86, y: 150 }, // far bank, under the trees
@@ -81,6 +88,7 @@ export const DECORS = [
       bath: { x: 42, y: 282 },
       feeder: { x: 158, y: 232 }, // on the ground, in front of the big birch
       pumpkin: { x: 118, y: 284 },
+      planter: { x: 78, y: 288 },
       visitors: [
         { x: 28, y: 228 }, // foot of the oak, on the bushes
         { x: 150, y: 160 }, // against the big birch trunk
@@ -105,6 +113,7 @@ export const DECORS = [
       bath: { x: 108, y: 284 },
       feeder: { x: 16, y: 216 }, // on the hillside, left of the perch
       pumpkin: { x: 82, y: 286 },
+      planter: { x: 150, y: 290 },
       visitors: [
         { x: 110, y: 208 }, // on the upper fence wire
         { x: 30, y: 146 }, // hill crest, left of the perch
@@ -114,13 +123,44 @@ export const DECORS = [
     },
     thumb: { x: 100, y: 140 },
   },
+  {
+    id: 'bg.window',
+    name: 'Le Rebord de fenêtre',
+    description: 'Un rebord tout chaud, une tasse fumante, des rideaux à carreaux et le jardin derrière la vitre.',
+    fg: 'fg.window',
+    ambience: 'window',
+    price: 2000,
+    level: 12,
+    particlesMaxY: 200, // season particles drawn only behind the glass
+    points: {
+      perch: { x: 100, y: 196 }, // curtain hook
+      ground: { y: 262, xMin: 20, xMax: 160 }, // the sill
+      nest: { x: 36, y: 150 }, // basket on the shelf
+      bath: { x: 140, y: 266 }, // saucer
+      feeder: { x: 150, y: 112 }, // outside, behind the glass
+      pumpkin: { x: 70, y: 266 },
+      planter: { x: 34, y: 262 },
+      visitors: [
+        // behind the glass
+        { x: 138, y: 100 }, // on the branch (not the feeder's post)
+        { x: 40, y: 96 },
+        { x: 120, y: 170 },
+        { x: 76, y: 170 },
+      ],
+    },
+    thumb: { x: 16, y: 108 },
+  },
 ];
 
 // Perches (64x32 sprites; the feet pixel is the sprite's `origin` in src/data/sprites.js).
-// sway: 1 px pingpong swing (ring, swing).
+// sway: 1 px pingpong swing (ring, swing, moon).
 export const PERCHES = [
   { id: 'perch.branch', name: 'Branche de pommier', source: 'start' },
   { id: 'perch.log', name: 'Bûche moussue', source: 'shop', price: 150, level: 2 },
   { id: 'perch.ring', name: 'Anneau de corde', source: 'shop', price: 200, level: 4, sway: true },
   { id: 'perch.swing', name: 'Balançoire', source: 'days', days: 7, sway: true },
+  // v1.1
+  { id: 'perch.teacup', name: 'Tasse à thé', source: 'shop', price: 350, level: 9 },
+  { id: 'perch.cherry', name: 'Branche de cerisier en fleurs', source: 'shop', price: 450, level: 13 },
+  { id: 'perch.moon', name: 'Croissant de lune', source: 'level', level: 18, sway: true },
 ];

@@ -1,12 +1,11 @@
 /**
- * Cache-cache — pure rules (GDD §4.4 C), no DOM. Pots, swaps and swap
- * durations per round come from src/game/minigame-rules.js.
+ * Cache-cache — pure rules (GDD §4.4 C, Normal and Défi « Grand cache-cache »),
+ * no DOM. `H` = hideParams(mode) of src/game/minigame-rules.js (rounds, potsAt, swapsAt, swapMsAt).
  */
-import { hidePots, hideSwaps, hideSwapMs } from '../game/minigame-rules.js';
 
 /** Pots, swaps and swap duration (ms) of round r (1-based). */
-export function roundConfig(r) {
-  return { pots: hidePots(r), swaps: hideSwaps(r), swapMs: hideSwapMs(r) };
+export function roundConfig(r, H) {
+  return { pots: H.potsAt(r), swaps: H.swapsAt(r), swapMs: H.swapMsAt(r) };
 }
 
 /**

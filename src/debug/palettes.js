@@ -1,6 +1,7 @@
 /**
- * Debug copy of the tints and starting robes of docs/GDD.md §4.6, used only by
- * the sprite gallery. The game reads them from src/data/colors.js (Dev Systèmes).
+ * Debug copy of the 42 tints (21 v1.0 + 21 v1.1) and starting robes of
+ * docs/GDD.md §4.6, used only by the sprite gallery. The game reads them from
+ * src/data/colors.js (Dev Systèmes). v1.1 keys = the GDD ids.
  */
 export const TINTS = {
   noisette: { name: 'Noisette', ramp: ['#d9b48a', '#a87a4f', '#6f4c2e'] },
@@ -24,6 +25,28 @@ export const TINTS = {
   givre: { name: 'Givre', ramp: ['#f2fbff', '#bfe3f2', '#7aaccc'] },
   or: { name: 'Or', ramp: ['#fff2a8', '#e8c040', '#a8801c'] },
   nacre: { name: 'Nacre', ramp: ['#fffaf2', '#f0dce4', '#b8a2bc'] },
+  // v1.1
+  honey: { name: 'Miel', ramp: ['#ffe2a4', '#e4a444', '#a46c1e'] },
+  slate: { name: 'Ardoise', ramp: ['#bcc6d6', '#7c8ca6', '#4a5670'] },
+  coral: { name: 'Corail', ramp: ['#ffcab4', '#f8846a', '#b84e3c'] },
+  cocoa: { name: 'Cacao', ramp: ['#c8a490', '#7e5a48', '#4a3226'] },
+  fir: { name: 'Sapin', ramp: ['#90c4a4', '#3e7c5c', '#1e4a36'] },
+  chestnut: { name: 'Châtaigne', ramp: ['#d89c7c', '#9c5636', '#5e2e1a'] },
+  bilberry: { name: 'Myrtille', ramp: ['#aab4f4', '#5a62c8', '#30347c'] },
+  peach: { name: 'Pêche', ramp: ['#ffe4d0', '#ffb894', '#d0805c'] },
+  blackberry: { name: 'Mûre', ramp: ['#b49cce', '#6c4c8e', '#3a2452'] },
+  mint: { name: 'Menthe', ramp: ['#d4f8e6', '#8ee0b8', '#4ca07c'] },
+  sunset: { name: 'Couchant', ramp: ['#ffd0a0', '#ff8c6a', '#c04e6e'] },
+  emerald: { name: 'Émeraude', ramp: ['#a0f0c4', '#26b46e', '#0e6a3c'] },
+  amethyst: { name: 'Améthyste', ramp: ['#dcb0ff', '#9c4ce2', '#5a1e96'] },
+  moonlight: { name: 'Clair de lune', ramp: ['#f4f4ff', '#c8c8f0', '#8c8cc0'] },
+  opal: { name: 'Opale', ramp: ['#f8fffc', '#cfeee8', '#8cbcc4'] },
+  sapphire: { name: 'Saphir', ramp: ['#a4bcff', '#3c5ef0', '#1c2c9c'] },
+  cherry: { name: 'Cerise', ramp: ['#ff9aa8', '#e03c5a', '#8e1c34'] },
+  lime: { name: 'Citron vert', ramp: ['#e8ffa0', '#b4e03c', '#6e9a14'] },
+  fuchsia: { name: 'Fuchsia', ramp: ['#ffb0e8', '#e83cb4', '#9a1474'] },
+  olive: { name: 'Olive', ramp: ['#d8d49c', '#a09c4c', '#62601e'] },
+  dustyrose: { name: 'Vieux rose', ramp: ['#f0c4c8', '#c88890', '#8a5058'] },
 };
 
 /** Starting robes: tint id per zone. */

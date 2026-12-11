@@ -45,24 +45,36 @@ test('days together never reset: skipped days are not counted nor punished', () 
   assert.equal(state.days.count, 3);
 });
 
-test('days together milestones table', () => {
-  const ids = (n) => daysMilestone(n).map((r) => r.id || `${r.kind}:${r.amount ?? ''}`);
+test('days together milestones table (v1.1: one milestone every 4-8 days up to 90)', () => {
+  const ids = (n) => daysMilestone(n).map((r) => r.id || `${r.kind}:${r.amount ?? r.rarity ?? ''}`);
   assert.deepEqual(ids(2), ['seeds:30']);
   assert.deepEqual(ids(3), ['acc.head.bow']);
   assert.deepEqual(ids(5), ['lavender']);
   assert.deepEqual(ids(7), ['perch.swing']);
   assert.deepEqual(ids(10), ['seeds:80', 'treasure:']);
   assert.deepEqual(ids(14), ['acc.neck.bell']);
-  assert.deepEqual(ids(21), ['lagoon']);
+  assert.deepEqual(ids(19), ['peach']);
+  assert.deepEqual(ids(21), []);
+  assert.deepEqual(ids(24), ['lagoon']);
   assert.deepEqual(ids(30), ['acc.head.daisies', 'item.cake']);
-  assert.deepEqual(ids(40), ['seeds:50', 'treasure:']);
-  assert.deepEqual(ids(90), ['seeds:50', 'treasure:']);
+  assert.deepEqual(ids(34), ['seeds:50', 'item.bubbles']);
+  assert.deepEqual(ids(40), ['blackberry']);
+  assert.deepEqual(ids(46), ['item.feast', 'treasure:']);
+  assert.deepEqual(ids(53), ['seeds:100', 'treasure:R']);
+  assert.deepEqual(ids(60), ['acc.neck.clover', 'item.cake']);
+  assert.deepEqual(ids(67), ['seeds:100', 'treasure:R', 'item.bubbles']);
+  assert.deepEqual(ids(75), ['seeds:150', 'item.feast']);
+  assert.deepEqual(ids(83), ['treasure.snowglobe']);
+  assert.deepEqual(ids(90), ['days90', 'acc.neck.locket', 'seeds:150']);
   assert.deepEqual(ids(100), ['aurora', 'seeds:50', 'treasure:']);
+  assert.deepEqual(ids(110), ['seeds:50', 'treasure:']);
   assert.deepEqual(ids(365), ['days365', 'seeds:200']);
   assert.deepEqual(ids(35), []);
   assert.deepEqual(ids(1), []);
+  // GDD §3.2: never more than 8 days between two milestones up to day 90
+  const days = [1, ...Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => daysMilestone(n).length)];
+  for (let i = 1; i < days.length; i++) assert.ok(days[i] - days[i - 1] <= 8, `${days[i - 1]} -> ${days[i]}`);
 });
-
 test('daily find: seeded by day (reload-proof), 50/40/10, seeds 10-25', () => {
   const { state } = newGame();
   assert.deepEqual(drawNest(state, '2027-01-05'), drawNest(state, '2027-01-05'));
@@ -92,7 +104,7 @@ test('treasure rarity 60/30/10, rare 15 from level 6', async () => {
     return c.R / 20000;
   };
   assert.ok(Math.abs(share(state) - 0.1) < 0.015);
-  state.friendship = 600;
+  state.friendship = 650; // level 6
   assert.ok(Math.abs(share(state) - 15 / 105) < 0.015);
 });
 
@@ -109,13 +121,15 @@ test('duplicates: treasure -> +10 seeds, object -> +50 seeds; full collection ->
   state.treasures = TREASURES.slice(0, 11).map((x) => x.id);
   const ctx2 = ctxOf(state, now);
   grant(ctx2, [{ kind: 'treasure', id: TREASURES[11].id }], 'test');
-  assert.ok(find(ctx2.events, 'collectionComplete'));
+  assert.equal(find(ctx2.events, 'collectionComplete').shelf, 1);
   assert.ok(state.owned.colors.includes('pearl'));
-  assert.equal(getTreasures(state).complete, true);
+  assert.equal(getTreasures(state).shelves[0].complete, true);
+  assert.equal(getTreasures(state).complete, false);
 });
 
 test('nest find of a treasure already owned gives 10 seeds', () => {
   const { state } = newGame();
+  state.treasures = TREASURES.map((x) => x.id);
   let day = null;
   let find0 = null;
   for (let i = 1; i < 60 && !day; i++) {
@@ -128,7 +142,6 @@ test('nest find of a treasure already owned gives 10 seeds', () => {
   }
   const now = local(2026, 12, 10 + day, 9);
   tick(state, now);
-  state.treasures.push(find0.id);
   const ev = find(act(state, { type: 'claimNest' }, now), 'nestFind');
   assert.equal(ev.kind, 'treasure');
   assert.equal(ev.duplicate, true);

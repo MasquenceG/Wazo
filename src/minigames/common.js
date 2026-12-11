@@ -26,6 +26,11 @@ export function tagFrame(sprite, tag) {
   return def ? def.from : 0;
 }
 
+/** Does the sprite have this tag? (v1.1 tags such as bird `wave` may not be there yet.) */
+export function hasTag(sprite, tag) {
+  return !!(sprite && sprite.tags && sprite.tags[tag]);
+}
+
 // ---------------------------------------------------------------------------
 // Texts
 // ---------------------------------------------------------------------------
@@ -44,10 +49,15 @@ export const FALLBACK_TEXTS = {
   'echo.listen': 'Écoute bien…',
   'echo.yourTurn': 'À toi !',
   'echo.good': 'Bravo !',
+  'echo.hardWin': 'Quatorze manches ! Un vrai chœur !',
   'hide.watch': 'Regarde bien…',
   'hide.choose': 'Où est {name} ?',
   'hide.end': 'Bravo ! {found} / {max}',
   'hide.perfect': '{max} sur {max} ! Bravo !',
+  'pairs.hudLeft': '{found} / {total}',
+  'pairs.hudRight': '{moves} {moves:coup|coups}',
+  'pairs.start': 'À toi ! Retourne deux cartes.',
+  'pairs.end': 'Toutes les paires en {moves} coups !',
 };
 
 /**

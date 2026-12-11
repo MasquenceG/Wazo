@@ -1,9 +1,9 @@
-// Wazo — granting rewards (seeds, foods, swatches, accessories, treasures, letters...). Pure.
+// Wazo — granting rewards (seeds, foods, supplies, swatches, accessories, treasures, letters...). Pure.
 // Reward specs: see src/data/unlocks.js. grant() returns the RESOLVED rewards:
-//   { kind: 'seeds', amount }            { kind: 'food', id, qty }
-//   { kind: 'color'|'acc'|'perch'|'decor', id, duplicate, seeds? }
+//   { kind: 'seeds', amount }            { kind: 'food', id, qty }       { kind: 'supply', id, qty }
+//   { kind: 'color'|'acc'|'perch'|'decor'|'special', id, duplicate, seeds? }
 //   { kind: 'treasure', id, duplicate, seeds? }   { kind: 'feeder', id: 'prop.feeder' }
-//   { kind: 'friendship', amount }       { kind: 'letter', letterKind, index?, key?, title, text }
+//   { kind: 'friendship', amount }       { kind: 'letter', letterKind, index?, level?, key?, title, text, signature }
 //   { kind: 'title', id }
 // Low-level feedback events: 'seeds' (each gain) and 'item' (each object).
 
@@ -12,7 +12,7 @@ import { COLORS } from '../data/colors.js';
 import { TREASURES } from '../data/items.js';
 import { SECRETS } from '../data/secrets.js';
 import { OWNED_KEY, TREATS, itemName } from './catalog.js';
-import { stateRandom, pick, pickWeightedKey } from './rng.js';
+import { stateRandom, pick, pickWeighted, pickWeightedKey } from './rng.js';
 import { addFriendshipPoints, levelFor } from './friendship.js';
 import { t, format } from './text.js';
 
@@ -30,10 +30,18 @@ export function addFood(ctx, id, qty, source) {
   ctx.events.push({ type: 'item', kind: 'food', id, qty, source, duplicate: false });
 }
 
-/** Does the state own this object? kind: 'color' | 'acc' | 'decor' | 'perch' | 'treasure' | 'food'. */
+/** Add a supply (bubble bath, feast, seed packet) to state.supplies. */
+export function addSupply(ctx, id, qty, source) {
+  const supplies = ctx.state.supplies;
+  supplies[id] = (supplies[id] || 0) + qty;
+  ctx.events.push({ type: 'item', kind: 'supply', id, qty, source, duplicate: false });
+}
+
+/** Does the state own this object? kind: 'color' | 'acc' | 'decor' | 'perch' | 'special' | 'treasure' | 'food' | 'supply'. */
 export function owns(state, kind, id) {
   if (kind === 'treasure') return state.treasures.includes(id);
   if (kind === 'food') return (state.foods[id] || 0) > 0;
+  if (kind === 'supply') return ((state.supplies || {})[id] || 0) > 0;
   const list = state.owned[OWNED_KEY[kind]];
   return Array.isArray(list) && list.includes(id);
 }
@@ -44,10 +52,22 @@ export function treasureRarityWeights(state) {
   return levelFor(state.friendship) >= n.boostLevel ? n.treasureRarityBoosted : n.treasureRarity;
 }
 
-/** Draw a treasure id: rarity first, then uniform within the rarity. */
-export function drawTreasure(state, rand) {
-  const rarity = pickWeightedKey(treasureRarityWeights(state), rand);
-  return pick(TREASURES.filter((x) => x.rarity === rarity), rand).id;
+/** Treasures that the nest and { kind: 'treasure' } rewards can draw (exclusive ones excluded). */
+export const NEST_TREASURES = TREASURES.filter((x) => x.nest !== false);
+
+/**
+ * Draw a treasure id among the nest treasures: rarity first (imposed if `rarity`), then
+ * within the rarity, treasures not owned yet weigh x nest.unownedMult.
+ * @param {object} state
+ * @param {() => number} rand
+ * @param {'C'|'PC'|'R'} [rarity]
+ */
+export function drawTreasure(state, rand, rarity) {
+  const r = rarity || pickWeightedKey(treasureRarityWeights(state), rand);
+  let pool = NEST_TREASURES.filter((x) => x.rarity === r);
+  if (!pool.length) pool = NEST_TREASURES;
+  const mult = TUNING.nest.unownedMult;
+  return pickWeighted(pool, rand, (x) => (state.treasures.includes(x.id) ? 1 : mult)).id;
 }
 
 /**
@@ -79,6 +99,11 @@ function grantOne(ctx, spec, source, rand) {
       addFood(ctx, spec.id, qty, source);
       return { kind: 'food', id: spec.id, qty };
     }
+    case 'supply': {
+      const qty = spec.qty ?? 1;
+      addSupply(ctx, spec.id, qty, source);
+      return { kind: 'supply', id: spec.id, qty };
+    }
     case 'treat': {
       const id = pick(TREATS, rand);
       addFood(ctx, id, 1, source);
@@ -88,9 +113,10 @@ function grantOne(ctx, spec, source, rand) {
     case 'acc':
     case 'perch':
     case 'decor':
+    case 'special':
       return grantOwned(ctx, spec.kind, spec.id, source);
     case 'treasure':
-      return grantTreasure(ctx, spec.id ?? drawTreasure(state, rand), source);
+      return grantTreasure(ctx, spec.id ?? drawTreasure(state, rand, spec.rarity), source);
     case 'feeder': {
       const duplicate = state.owned.feeder === true;
       state.owned.feeder = true;
@@ -112,7 +138,10 @@ function grantOne(ctx, spec, source, rand) {
 }
 
 function grantOwned(ctx, kind, id, source) {
-  const list = ctx.state.owned[OWNED_KEY[kind]];
+  const owned = ctx.state.owned;
+  const key = OWNED_KEY[kind];
+  if (!Array.isArray(owned[key])) owned[key] = [];
+  const list = owned[key];
   if (list.includes(id)) {
     const seeds = TUNING.duplicateItemSeeds;
     ctx.events.push({ type: 'item', kind, id, source, duplicate: true, seeds });
@@ -124,7 +153,15 @@ function grantOwned(ctx, kind, id, source) {
   return { kind, id, duplicate: false };
 }
 
-/** Add a treasure; duplicate -> seeds; full collection -> the 'collection' swatch. */
+/** Treasures of a shelf (1 or 2). */
+export function shelfTreasures(shelf) {
+  return TREASURES.filter((x) => (x.shelf || 1) === shelf);
+}
+
+/**
+ * Add a treasure; duplicate -> seeds. Completing a shelf: shelf 1 -> the 'collection'
+ * swatch (Nacre) ; shelf 2 -> tuning.treasureShelves[2] (seeds + title magpie).
+ */
 export function grantTreasure(ctx, id, source) {
   const { state } = ctx;
   if (state.treasures.includes(id)) {
@@ -135,22 +172,30 @@ export function grantTreasure(ctx, id, source) {
   }
   state.treasures.push(id);
   ctx.events.push({ type: 'item', kind: 'treasure', id, source, duplicate: false });
-  if (TREASURES.every((x) => state.treasures.includes(x.id))) {
-    const specs = COLORS.filter((c) => c.source === 'collection').map((c) => ({ kind: 'color', id: c.id }));
-    const rewards = grant(ctx, specs, 'collection');
-    ctx.events.push({ type: 'collectionComplete', rewards });
+  const def = TREASURES.find((x) => x.id === id);
+  const shelf = (def && def.shelf) || 1;
+  if (shelfTreasures(shelf).every((x) => state.treasures.includes(x.id))) {
+    const specs =
+      shelf === 1
+        ? COLORS.filter((c) => c.source === 'collection').map((c) => ({ kind: 'color', id: c.id }))
+        : TUNING.treasureShelves[shelf] || [];
+    const ev = { type: 'collectionComplete', shelf, rewards: [] };
+    if (shelf === 2) ev.text = t('carnet.shelf2Complete', {}, state);
+    ctx.events.push(ev);
+    ev.rewards = grant(ctx, specs, `shelf${shelf}`);
   }
   return { kind: 'treasure', id, duplicate: false };
 }
 
 /**
  * Store a letter and emit a 'letter' event.
- * spec.id: 'friendship' (spec.index) | 'days365' | 'secret' (spec.key, spec.title, spec.message)
+ * spec.id: 'friendship' (spec.index) | 'level' (spec.level) | 'days90' | 'days365' | 'secret' (spec.key)
  */
 export function addLetter(ctx, spec, source, rewards = []) {
   const { state } = ctx;
   const letter = { kind: spec.id, at: ctx.now };
   if (spec.id === 'friendship') letter.index = spec.index;
+  if (spec.id === 'level') letter.level = spec.level;
   if (spec.id === 'secret') letter.key = spec.key;
   state.letters.push(letter);
   const resolved = resolveLetter(letter, state);
@@ -158,26 +203,32 @@ export function addLetter(ctx, spec, source, rewards = []) {
   return { kind: 'letter', ...resolved };
 }
 
-/** Title and text of a stored letter (for the carnet). */
+/** Title and text of a stored letter (for the carnet). Paragraphs are separated by \n\n. */
 export function resolveLetter(letter, state) {
   const base = { letterKind: letter.kind, at: letter.at };
-  if (letter.kind === 'friendship') {
-    return { ...base, index: letter.index, title: t('letters.title', {}, state), text: t('letters.list', { variant: letter.index }, state), signature: t('letters.signature', {}, state) };
+  const title = t('letters.title', {}, state);
+  const signature = t('letters.signature', {}, state);
+  switch (letter.kind) {
+    case 'friendship':
+      return { ...base, index: letter.index, title, text: t('letters.list', { variant: letter.index }, state), signature };
+    case 'level':
+      return { ...base, level: letter.level, title, text: t(`letters.levels.${letter.level}`, {}, state), signature };
+    case 'days90':
+    case 'days365':
+      return { ...base, title, text: t(`letters.${letter.kind}`, {}, state), signature };
+    case 'secret': {
+      const s = SECRETS.find((x) => `secret:${x.month}-${x.day}` === letter.key);
+      return {
+        ...base,
+        key: letter.key,
+        title: s ? format(s.title || t('events.secret.title'), {}, state) : t('events.secret.title', {}, state),
+        text: s ? format(s.message || '', {}, state) : '',
+        signature: s && s.signed ? signature : '',
+      };
+    }
+    default:
+      return { ...base, title: '', text: '', signature: '' };
   }
-  if (letter.kind === 'days365') {
-    return { ...base, title: t('letters.title', {}, state), text: t('letters.days365', {}, state), signature: t('letters.signature', {}, state) };
-  }
-  if (letter.kind === 'secret') {
-    const s = SECRETS.find((x) => `secret:${x.month}-${x.day}` === letter.key);
-    return {
-      ...base,
-      key: letter.key,
-      title: s ? format(s.title || t('events.secret.title'), {}, state) : t('events.secret.title', {}, state),
-      text: s ? format(s.message || '', {}, state) : '',
-      signature: '',
-    };
-  }
-  return { ...base, title: '', text: '', signature: '' };
 }
 
 /** Human label of a resolved reward (popups). */
@@ -189,6 +240,10 @@ export function describeReward(reward, state = null) {
       return t('rewards.seeds', { amount: reward.amount }, state);
     case 'food':
       return t('rewards.food', { item, qty: reward.qty }, state);
+    case 'supply':
+      return t('rewards.supply', { item, qty: reward.qty }, state);
+    case 'special':
+      return t('rewards.acc', { item }, state); // '{item}'
     case 'friendship':
       return t('rewards.friendship', { amount: reward.amount }, state);
     case 'letter':

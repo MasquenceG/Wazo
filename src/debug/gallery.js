@@ -1,13 +1,29 @@
 /**
  * Sprite gallery (index.html?debug=sprites): every sprite of the registry
  * (real or placeholder), every tag animated, robe / per-zone tint selection to
- * test recolouring, anchors and accessories on the bird, zoom x1/x2/x4.
+ * test recolouring (42 tints), anchors and accessories on the bird, zoom x1/x2/x4.
+ * "Scène" composes each decor with its props, perch, bird, visitors and
+ * foreground at the points of src/data/decors.js, and marks those points.
  */
 import { SPRITES, SPRITE_GROUPS } from '../data/sprites.js';
+import { DECORS } from '../data/decors.js';
 import { loadAssets, getSprite, getRecolored, getSpriteInfo, getAnchor } from '../core/assets.js';
 import { Animator } from '../core/animator.js';
 import { drawSprite, drawAnchored } from '../core/renderer.js';
 import { TINTS, ROBES, robeRamps } from './palettes.js';
+
+/** Scene props drawn by the "Scène" overlay: point key → [sprite id, tag]. */
+const SCENE_PROPS = [['nest', 'prop.nest', 'full'], ['bath', 'prop.bath', 'idle'], ['feeder', 'prop.feeder', 'full'], ['planter', 'prop.planter', 'sunflower'], ['birdhouse', 'prop.birdhouse', 'done']];
+
+/** Draws `sprite` with its origin (feet / base) on (x, y), like scenes/world.js. */
+function drawAtOrigin(ctx, sprite, frame, x, y, opts) {
+  const o = sprite.origin || { x: Math.floor(sprite.frameW / 2), y: sprite.frameH - 1 };
+  drawSprite(ctx, sprite, frame, Math.round(x) - o.x, Math.round(y) - o.y, opts);
+}
+
+function tagFrame(sprite, tag) {
+  return sprite.tags[tag] ? sprite.tags[tag].from : 0;
+}
 
 const GROUP_NAMES = {
   bird: 'Oiseau', egg: 'Œuf', visitors: 'Visiteurs', decors: 'Décors', perches: 'Perchoirs', props: 'Objets de scène',
@@ -43,6 +59,8 @@ export async function startGallery(root = document.body) {
     paused: false,
     head: 'acc.head.straw',
     neck: 'acc.neck.scarf',
+    scene: false,
+    perch: 'perch.branch',
     version: 1,
   };
   delete state.zones.name;
@@ -71,6 +89,8 @@ export async function startGallery(root = document.body) {
   const accSelect = (slot) => h('select', { onchange: (e) => { state[slot] = e.target.value; bump(); } },
     h('option', { value: '' }, 'aucun'),
     ...Object.keys(SPRITES).filter((id) => id.startsWith(`acc.${slot}.`)).map((id) => h('option', { value: id, selected: id === state[slot] }, id.split('.')[2])));
+  const perchSelect = h('select', { onchange: (e) => { state.perch = e.target.value; bump(); } },
+    ...Object.keys(SPRITES).filter((id) => id.startsWith('perch.')).map((id) => h('option', { value: id, selected: id === state.perch }, id.split('.')[1])));
   const zoomBtns = [1, 2, 4].map((z) => h('button', { class: z === state.zoom ? 'on' : '', onclick: () => setZoom(z) }, `×${z}`));
   function setZoom(z) {
     state.zoom = z;
@@ -93,7 +113,8 @@ export async function startGallery(root = document.body) {
     h('span', { class: 'muted' }, `${total} sprites · ${real} réel(s) · ${total - real} placeholder(s)${summary.failed.length ? ` · échecs : ${summary.failed.join(', ')}` : ''}`),
     h('div', { class: 'row' }, h('span', {}, 'Zoom'), ...zoomBtns, h('span', {}, 'Fond'), bgSelect, check('Ancres', 'anchors'), check('Miroir', 'flip'), check('Pause', 'paused')),
     h('div', { class: 'row' }, h('span', {}, 'Robe'), robeSelect, ...ZONES.map((z) => h('label', {}, ZONE_NAMES[z], zoneSelects[z]))),
-    h('div', { class: 'row' }, h('span', {}, 'Accessoires'), h('label', {}, 'tête', accSelect('head')), h('label', {}, 'cou', accSelect('neck')), h('a', { href: './' }, '← démo')),
+    h('div', { class: 'row' }, h('span', {}, 'Accessoires'), h('label', {}, 'tête', accSelect('head')), h('label', {}, 'cou', accSelect('neck')),
+      h('span', {}, 'Décors'), check('Scène', 'scene'), h('label', {}, 'perchoir', perchSelect), h('a', { href: './' }, '← démo')),
   );
   root.append(bar);
 
@@ -123,6 +144,28 @@ export async function startGallery(root = document.body) {
     return cell.recolor ? getRecolored(cell.id, ramps()) : getSprite(cell.id);
   }
 
+  /** "Scène" overlay on a decor cell: props, perch + bird, visitors, foreground, then the points. */
+  function drawScene(ctx, decor) {
+    const P = decor.points;
+    const at = (id, tag, p, opts) => { if (SPRITES[id] && p) { const s = getSprite(id); drawAtOrigin(ctx, s, tagFrame(s, tag), p.x, p.y, opts); } };
+    for (const [key, id, tag] of SCENE_PROPS) at(id, tag, P[key]);
+    at(state.perch, null, P.perch);
+    const bird = getRecolored('bird', ramps());
+    drawAtOrigin(ctx, bird, tagFrame(bird, 'idle'), P.perch.x, P.perch.y);
+    drawAtOrigin(ctx, bird, tagFrame(bird, 'happy'), (P.ground.xMin + P.ground.xMax) / 2, P.ground.y, { flip: true });
+    const cast = ['robin', 'greattit', 'bullfinch', 'wren'];
+    (P.visitors || []).forEach((p, i) => at(`visitor.${cast[i % cast.length]}`, 'idle', p, { flip: p.x > 90 }));
+    if (decor.fg && SPRITES[decor.fg]) drawSprite(ctx, getSprite(decor.fg), 0, 0, 320 - getSprite(decor.fg).frameH);
+    // points: 3x3 crosses (magenta = props, cyan = visitors), ground line, particles limit
+    const cross = (p, c) => { ctx.fillStyle = c; ctx.fillRect(p.x - 1, p.y, 3, 1); ctx.fillRect(p.x, p.y - 1, 1, 3); };
+    for (const key of ['perch', 'nest', 'bath', 'feeder', 'planter', 'birdhouse', 'pumpkin']) if (P[key]) cross(P[key], '#ff00c8');
+    for (const p of P.visitors || []) cross(p, '#00e0ff');
+    ctx.fillStyle = '#ff00c8';
+    for (let x = P.ground.xMin; x <= P.ground.xMax; x += 2) ctx.fillRect(x, P.ground.y + 1, 1, 1);
+    if (decor.particlesMaxY) { ctx.fillStyle = '#00e0ff'; for (let x = 0; x < 180; x += 4) ctx.fillRect(x, decor.particlesMaxY, 2, 1); }
+    if (decor.thumb) { ctx.strokeStyle = '#ffd84f'; ctx.strokeRect(decor.thumb.x + 0.5, decor.thumb.y + 0.5, 59, 59); }
+  }
+
   function draw(cell) {
     const sprite = spriteFor(cell);
     if (cell.animator && cell.animator.sprite !== sprite) cell.animator.setSprite(sprite);
@@ -132,6 +175,8 @@ export async function startGallery(root = document.body) {
     const oy = cell.bird ? BIRD_PAD : 0;
     const flip = cell.bird && state.flip;
     drawSprite(ctx, sprite, frame, 0, oy, { flip });
+    const decor = state.scene && cell.id.startsWith('bg.') && DECORS.find((d) => d.id === cell.id);
+    if (decor) drawScene(ctx, decor);
     if (cell.bird) {
       for (const slot of ['neck', 'head']) {
         if (!state[slot]) continue;

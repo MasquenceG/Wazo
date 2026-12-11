@@ -1,13 +1,15 @@
 /**
  * Chant en écho (GDD §4.4 B) — the bird sings melodies on its perch (feet at
  * y = 110) while 4 flowers light up; the player repeats them by tapping the
- * flowers. Round r = r + 1 notes, no time limit, 1 joker, victory at round 12.
+ * flowers. No time limit, 1 joker. host.mode 'normal': round r = r + 1 notes,
+ * victory at round 12 ; 'challenge' (« Chœur »): r + 2 notes, faster, victory
+ * at round 14. Numbers and formulas: echoParams(mode) of src/game/minigame-rules.js.
  * Contract 3 (docs/ARCHITECTURE.md). Gains are NOT computed here.
  */
-import { TUNING } from '../data/tuning.js';
 import { COLORS } from '../data/colors.js';
 import { drawSprite, drawShadow } from '../core/renderer.js';
 import { FLOWER_SWATCHES, sequenceForRound, roundTiming, flowerAt, createEchoRun, echoTap } from './echo-logic.js';
+import { echoParams } from '../game/minigame-rules.js';
 import { clampDt, tagFrame, makeText, createHud, createTimeline, createParticles, createBird, createCountdown } from './common.js';
 
 const ID = 'echo';
@@ -24,7 +26,7 @@ function swatchRamp(color) {
 export default {
   id: ID,
   create(host) {
-    const E = (host.tuning || TUNING).echo;
+    const E = echoParams(host.mode);
     const flowers = E.flowers;
     const hz = E.notesHz;
     const audio = host.audio;
@@ -48,7 +50,7 @@ export default {
       phase: 'countdown', // countdown → listen ⇄ input → feedback → … → end → done
       seq: [],
       run: createEchoRun({ jokers: E.jokers }),
-      timing: roundTiming(1, E.litRatio),
+      timing: roundTiming(1, E),
       lit: flowers.map(() => 0),
       listenT: 0,
       noteIdx: 0,
@@ -79,8 +81,8 @@ export default {
     }
 
     function startRound() {
-      s.seq = sequenceForRound(s.seq, s.run.round, host.rand, flowers.length);
-      s.timing = roundTiming(s.run.round, E.litRatio);
+      s.seq = sequenceForRound(s.seq, E.seqLength(s.run.round), host.rand, flowers.length);
+      s.timing = roundTiming(s.run.round, E);
       refreshHud();
       startListen();
     }
@@ -158,14 +160,14 @@ export default {
       } else if (res === 'win') {
         s.phase = 'end';
         refreshHud();
-        hud.say(text('echo.win'));
+        hud.say(text(E.mode === 'hard' ? 'echo.hardWin' : 'echo.win'));
         tl.after(after, () => {
           hz.forEach((h, i) => tl.after(i * 150, () => audio.note(h, 140, { gain: 0.18 })));
           tl.after(hz.length * 150, () => audio.sfx('bell'));
           celebrate();
           flowers.forEach((f, i) => tl.after(i * 150, () => { s.lit[i] = 700; fx.sparkles(f.x, f.y - 4, 2, 6); }));
         });
-        tl.after(END_DELAY_MS, () => finish({ completed: true, score: s.run.notes, rounds: s.run.rounds, found: 0 }));
+        tl.after(END_DELAY_MS, () => finish({ completed: true, score: s.run.notes, rounds: s.run.rounds, found: 0, moves: 0 }));
       } else if (res === 'joker') {
         s.phase = 'feedback';
         hud.say(text('echo.joker'));
@@ -189,7 +191,7 @@ export default {
           celebrate();
           audio.sfx('bell');
         });
-        tl.after(after + 700 + END_DELAY_MS, () => finish({ completed: true, score: s.run.notes, rounds: s.run.rounds, found: 0 }));
+        tl.after(after + 700 + END_DELAY_MS, () => finish({ completed: true, score: s.run.notes, rounds: s.run.rounds, found: 0, moves: 0 }));
       }
     }
 
@@ -255,7 +257,7 @@ export default {
       },
       /** Debug / tests only (not part of Contract 3). */
       debug() {
-        return { phase: s.phase, seq: s.seq.slice(), run: { ...s.run }, timing: { ...s.timing }, lit: s.lit.slice(), ended: s.ended, result: s.result };
+        return { mode: E.mode, maxRounds: E.maxRounds, phase: s.phase, seq: s.seq.slice(), run: { ...s.run }, timing: { ...s.timing }, lit: s.lit.slice(), ended: s.ended, result: s.result };
       },
     };
   },

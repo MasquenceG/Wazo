@@ -1,16 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNING } from '../src/data/tuning.js';
-import { hidePots, hideSwaps, hideSwapMs } from '../src/game/minigame-rules.js';
+import { hideParams } from '../src/game/minigame-rules.js';
 import { mulberry32 } from '../src/game/rng.js';
 import { fakeHost, lastHud, runUntil, stubCtx } from './minigames-helpers.js';
 import hide from '../src/minigames/hide.js';
 import { roundConfig, potXs, applySwap, finalSlot, genSwaps, swapPose, potAt } from '../src/minigames/hide-logic.js';
 
-const H = TUNING.hide;
+const H = hideParams('normal');
+const HH = hideParams('challenge');
+const hidePots = H.potsAt;
+const hideSwaps = H.swapsAt;
+const hideSwapMs = H.swapMsAt;
 
 test('round table: 3 / 4 / 5 pots, 3 + r swaps of max(220, 450 - 30 r) ms', () => {
-  const t = [1, 2, 3, 4, 5, 6, 7, 8].map(roundConfig);
+  const t = [1, 2, 3, 4, 5, 6, 7, 8].map((r) => roundConfig(r, H));
   assert.deepEqual(t.map((c) => c.pots), [3, 3, 3, 4, 4, 4, 5, 5]);
   assert.deepEqual(t.map((c) => c.swaps), [4, 5, 6, 7, 8, 9, 10, 11]);
   assert.deepEqual(t.map((c) => c.swapMs), [420, 390, 360, 330, 300, 270, 240, 220]);
@@ -136,7 +139,7 @@ test('a perfect game: 8 rounds with the right pots and swaps, end() once with fo
     assert.ok(Math.abs(r.shuffleMs - expected) <= 10 * (hideSwaps(round) + 1), `round ${round}: ${r.shuffleMs} ms vs ${expected} ms`);
   });
   assert.equal(log.ends.length, 1);
-  assert.deepEqual(log.ends[0], { completed: true, score: 8, rounds: 8, found: 8 });
+  assert.deepEqual(log.ends[0], { completed: true, score: 8, rounds: 8, found: 8, moves: 0 });
   assert.equal(lastHud(log, 'left'), '8 / 8');
   assert.equal(lastHud(log, 'right'), 'Manche 8 / 8');
   assert.equal(lastHud(log, 'message'), '8 sur 8 ! Bravo !');
@@ -149,7 +152,7 @@ test('wrong pots never block: a snail or a leaf, the bird pops out laughing, the
   const game = hide.create(host);
   const rounds = play(game, { wrong: (r) => r % 2 === 0 });
   assert.equal(rounds.length, 8);
-  assert.deepEqual(log.ends, [{ completed: true, score: 4, rounds: 8, found: 4 }]);
+  assert.deepEqual(log.ends, [{ completed: true, score: 4, rounds: 8, found: 4, moves: 0 }]);
   assert.ok(log.hud.some((h) => /^Un escargot|^Une feuille/.test(h.message || '')));
   assert.ok(log.audio.some((a) => a[0] === 'voice' && a[1] === 'trill'));
   assert.equal(lastHud(log, 'message'), 'Bravo ! 4 / 8');
@@ -159,7 +162,7 @@ test('even with every pot wrong, the game goes to the end', () => {
   const { host, log } = fakeHost({ seed: 6 });
   const game = hide.create(host);
   play(game, { wrong: () => true, viaRelease: true });
-  assert.deepEqual(log.ends, [{ completed: true, score: 0, rounds: 8, found: 0 }]);
+  assert.deepEqual(log.ends, [{ completed: true, score: 0, rounds: 8, found: 0, moves: 0 }]);
 });
 
 test('taps are ignored while the pots move', () => {
@@ -171,4 +174,39 @@ test('taps are ignored while the pots move', () => {
   game.pointer({ type: 'tap', x: d.xs[1], y: d.potY });
   assert.equal(game.debug().played, 0);
   assert.equal(game.debug().phase, 'shuffle');
+});
+
+test('« Grand cache-cache » round table: 4,4,4 then 5 pots, 4 + r swaps of max(200, 420 − 25 r) ms', () => {
+  const t = Array.from({ length: 10 }, (_, i) => roundConfig(i + 1, HH));
+  assert.deepEqual(t.map((c) => c.pots), [4, 4, 4, 5, 5, 5, 5, 5, 5, 5]);
+  assert.deepEqual(t.map((c) => c.swaps), [5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  assert.deepEqual(t.map((c) => c.swapMs), [395, 370, 345, 320, 295, 270, 245, 220, 200, 200]);
+});
+
+test('a perfect « Grand cache-cache »: 10 rounds with the right pots and swaps, end() once with found 10', () => {
+  const { host, log } = fakeHost({ seed: 18, mode: 'challenge' });
+  const game = hide.create(host);
+  assert.equal(game.debug().pots.length, 4);
+  const rounds = play(game);
+  assert.equal(rounds.length, 10);
+  rounds.forEach((r, i) => {
+    const round = i + 1;
+    assert.equal(r.pots, HH.potsAt(round));
+    assert.equal(r.swaps.length, HH.swapsAt(round));
+    assert.equal(r.end, finalSlot(r.start, r.swaps), `bird tracked through the swaps (round ${round})`);
+    const expected = HH.swapsAt(round) * HH.swapMsAt(round);
+    assert.ok(Math.abs(r.shuffleMs - expected) <= 10 * (HH.swapsAt(round) + 1), `round ${round}: ${r.shuffleMs} ms vs ${expected} ms`);
+  });
+  assert.deepEqual(log.ends, [{ completed: true, score: 10, rounds: 10, found: 10, moves: 0 }]);
+  assert.equal(lastHud(log, 'left'), '10 / 10');
+  assert.equal(lastHud(log, 'right'), 'Manche 10 / 10');
+  assert.equal(lastHud(log, 'message'), '10 sur 10 ! Bravo !');
+});
+
+test('« Grand cache-cache » with one wrong pot: 9 / 10, the game still goes to the end', () => {
+  const { host, log } = fakeHost({ seed: 19, mode: 'challenge' });
+  const game = hide.create(host);
+  play(game, { wrong: (r) => r === 7 });
+  assert.deepEqual(log.ends, [{ completed: true, score: 9, rounds: 10, found: 9, moves: 0 }]);
+  assert.equal(lastHud(log, 'message'), 'Bravo ! 9 / 10');
 });

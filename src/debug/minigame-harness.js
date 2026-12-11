@@ -1,9 +1,13 @@
 /**
- * Mini-game test bench: index.html?debug=minigame&game=berries|echo|hide
- * (src/main.js imports this module and calls run({ canvas, ui })).
- * Builds its own screen, assets, loop and gestures, plus a fake host that
- * follows Contract 3 (docs/ARCHITECTURE.md): Verger darkened by 25 %, bird in
- * the « Mésange » robe with accessories, small HTML HUD, raw result + Replay.
+ * Mini-game test bench: index.html?debug=minigame&game=berries|echo|hide|pairs
+ * [&mode=challenge] [&species=N] [&weekly=<theme id>] (src/main.js imports this
+ * module and calls run({ canvas, ui })). Builds its own screen, assets, loop and
+ * gestures, plus a fake host that follows Contract 3 (docs/ARCHITECTURE.md):
+ * Verger darkened by 25 %, bird in the « Mésange » robe with accessories, small
+ * HTML HUD, raw result + base seeds + Replay, host.mode, a fake collection (N
+ * observed species, default 5, + 3 treasures + 4 foods), host.signature() from
+ * src/data/visitors.js and host.weeklyEffect (effect of a src/data/weekly.js
+ * theme, e.g. &weekly=berries ; none by default).
  * Keyboard: P = pause / resume. Debug handle: window.wazo.minigame.
  */
 import { createScreen, clear, drawSprite, drawAnchored, drawShadow } from '../core/renderer.js';
@@ -14,6 +18,8 @@ import { startLoop } from '../core/loop.js';
 import { SPRITES } from '../data/sprites.js';
 import { TUNING } from '../data/tuning.js';
 import { COLORS, ROBES } from '../data/colors.js';
+import { VISITORS } from '../data/visitors.js';
+import { WEEKLY } from '../data/weekly.js';
 import { hashString } from '../game/rng.js';
 import { minigameBaseSeeds } from '../game/minigame-rules.js';
 import { MINIGAMES } from '../minigames/index.js';
@@ -22,6 +28,20 @@ const BIRD_NAME = 'Pépin';
 const ROBE = 'tit'; // Mésange
 const EQUIP = { head: 'acc.head.fluff', neck: 'acc.neck.scarf' };
 const DECOR = 'bg.orchard';
+/** Observed species of the fake collection, in observation order (robin first, as in a real game). */
+const SPECIES = ['visitor.robin', 'visitor.bluetit', 'visitor.blackbird', 'visitor.goldfinch', 'visitor.kingfisher', 'visitor.sparrow', 'visitor.jay', 'visitor.nuthatch', 'visitor.wagtail', 'visitor.owl'];
+const TREASURES = ['treasure.pebble', 'treasure.marble', 'treasure.key'];
+const FOODS = ['item.apple', 'item.raspberry', 'item.sunflower', 'item.cookie'];
+const MODES = ['normal', 'challenge'];
+
+/** Base seeds of a raw result as src/game/ computes them (before the daily reduction). */
+function baseSeeds(gameId, mode, result) {
+  try {
+    return minigameBaseSeeds(gameId, result, mode);
+  } catch (err) {
+    return `? (${err && err.message})`;
+  }
+}
 
 function robeRamps(robeId) {
   const robe = ROBES.find((r) => r.id === robeId);
@@ -48,6 +68,12 @@ const PAPER = '#fff6e6';
 export default async function run({ canvas, ui }) {
   const params = new URLSearchParams(location.search);
   let gameId = MINIGAMES[params.get('game')] ? params.get('game') : 'berries';
+  const mode = params.get('mode') === 'challenge' || params.get('mode') === 'hard' ? 'challenge' : 'normal';
+  const speciesCount = params.has('species') ? Math.max(0, Math.min(SPECIES.length, Number(params.get('species')) || 0)) : 5;
+  const collection = { species: SPECIES.slice(0, speciesCount), treasures: TREASURES.slice(), foods: FOODS.slice() };
+  const weekly = WEEKLY.find((w) => w.id === params.get('weekly')) || null;
+  const weeklyEffect = weekly ? { ...weekly.effect } : {};
+  const link = (id, m) => `?debug=minigame&game=${id}${m === 'challenge' ? '&mode=challenge' : ''}${params.has('species') ? `&species=${speciesCount}` : ''}${weekly ? `&weekly=${weekly.id}` : ''}`;
 
   const screen = createScreen(canvas, { ui });
   const { ctx } = screen;
@@ -70,19 +96,25 @@ export default async function run({ canvas, ui }) {
   function showResult(result, calls) {
     resultPanel.replaceChildren();
     const box = el('div', `width:${PX(150)};box-sizing:border-box;padding:${PX(6)};background:${PAPER};color:${INK};border:${PX(2)} solid ${INK};border-radius:${PX(4)};font-size:${PX(7)};display:flex;flex-direction:column;gap:${PX(4)}`);
-    box.append(el('strong', `font-size:${PX(9)}`, `Résultat brut · ${gameId}`));
+    box.append(el('strong', `font-size:${PX(9)}`, `Résultat brut · ${gameId} · ${mode === 'challenge' ? 'Défi' : 'Normal'}${weekly ? ` · semaine ${weekly.id}` : ''}`));
     box.append(el('pre', `margin:0;padding:${PX(3)};background:#f3e7cf;border-radius:${PX(2)};font-size:${PX(7)};white-space:pre-wrap`, JSON.stringify(result, null, 1)));
-    box.append(el('span', '', `Graines de base (minigame-rules) : ${minigameBaseSeeds(gameId, result)}`));
+    box.append(el('span', '', `Graines de base (minigame-rules) : ${baseSeeds(gameId, mode, result)}`));
     if (calls > 1) box.append(el('span', 'color:#a02a32;font-weight:700', `end() appelé ${calls} fois !`));
     const replay = el('button', `font:inherit;font-weight:700;font-size:${PX(8)};padding:${PX(2)};color:${PAPER};background:${INK};border:0;border-radius:${PX(3)};cursor:pointer`, 'Rejouer');
     replay.addEventListener('click', () => restart());
     const links = el('div', `display:flex;justify-content:space-around;font-size:${PX(7)}`);
     for (const id of Object.keys(MINIGAMES)) {
       const a = el('a', `color:${id === gameId ? INK : '#8a4424'};font-weight:${id === gameId ? 700 : 400}`, id);
-      a.href = `?debug=minigame&game=${id}`;
+      a.href = link(id, mode);
       links.append(a);
     }
-    box.append(replay, links);
+    const modes = el('div', `display:flex;justify-content:space-around;font-size:${PX(7)}`);
+    for (const m of MODES) {
+      const a = el('a', `color:${m === mode ? INK : '#8a4424'};font-weight:${m === mode ? 700 : 400}`, m === 'challenge' ? 'Défi' : 'Normal');
+      a.href = link(gameId, m);
+      modes.append(a);
+    }
+    box.append(replay, links, modes);
     resultPanel.append(box);
     resultPanel.style.display = 'flex';
   }
@@ -123,6 +155,13 @@ export default async function run({ canvas, ui }) {
     audio,
     tuning: TUNING,
     rand: Math.random,
+    mode,
+    collection,
+    weeklyEffect,
+    signature(speciesId) {
+      const v = VISITORS.find((x) => x.id === speciesId);
+      return v ? v.signature : null;
+    },
     setHud({ left: l, right: r, message: m } = {}) {
       if (l !== undefined) left.textContent = l;
       if (r !== undefined) right.textContent = r;
@@ -205,6 +244,9 @@ export default async function run({ canvas, ui }) {
     },
     host,
     screen,
+    mode,
+    collection,
+    weeklyEffect,
     results: state.results,
     start,
     restart,

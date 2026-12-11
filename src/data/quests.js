@@ -2,7 +2,7 @@
 // Bubble texts: src/data/texts.js -> quests.<id>.
 //
 // minLevel    friendship level required
-// minigame    counts as the (single) mini-game wish of the day
+// minigame    counts as the (single) mini-game wish of the day (both modes count, v1.1)
 // game        mini-game the wish is about (unlock required)
 // target      fixed target, or a formula { base, perLevel, max } / { base, from7 } (see below)
 // requires    extra eligibility:
@@ -10,7 +10,11 @@
 //   accessories: n   owns at least n accessories not currently worn (param: one of them)
 //   feeder: true     owns the feeder (level 3)
 //   tricks: n        knows at least n tricks (param: one of them)
-// param       parameter drawn when the wish is created: 'treat' | 'game' | 'decor' | 'acc' | 'trick'
+//   planted: true    a plant is sown in the planter (v1.1)
+//   treasures: n     owns at least n treasures (v1.1)
+// param       parameter of the wish: 'treat' | 'game' | 'decor' | 'acc' | 'trick'
+//   | 'species' (species already seen, by day, in season this month, present in an owned decor ;
+//     none -> the type is not eligible) | 'moves' (computed: max(10, 16 - floor(level / 4)))
 
 export const QUEST_TYPES = [
   { id: 'feed_any', minLevel: 1, target: 2 },
@@ -20,8 +24,8 @@ export const QUEST_TYPES = [
   { id: 'whistle', minLevel: 1, target: 3 },
   { id: 'feather', minLevel: 1, target: 1 },
   { id: 'mg_play', minLevel: 1, minigame: true, target: 1, param: 'game' },
-  // N = min(55, 25 + 3 x level)
-  { id: 'mg_berries', minLevel: 1, minigame: true, game: 'berries', target: { base: 25, perLevel: 3, max: 55 } },
+  // N = min(90, 40 + 4 x level) (v1.1, rebalanced with the new berry rain)
+  { id: 'mg_berries', minLevel: 1, minigame: true, game: 'berries', target: { base: 40, perLevel: 4, max: 90 } },
   // N = min(9, 4 + floor(level / 2))
   { id: 'mg_echo', minLevel: 3, minigame: true, game: 'echo', target: { base: 4, perTwoLevels: 1, max: 9 } },
   // N = 5, or 6 from level 7
@@ -31,18 +35,31 @@ export const QUEST_TYPES = [
   { id: 'wear', minLevel: 1, target: 1, requires: { accessories: 1 }, param: 'acc' },
   { id: 'feeder', minLevel: 3, target: 1, requires: { feeder: true } },
   { id: 'trick', minLevel: 4, target: 1, requires: { tricks: 1 }, param: 'trick' },
+  // v1.1
+  { id: 'observe_species', minLevel: 6, target: 1, param: 'species' },
+  { id: 'mg_pairs', minLevel: 8, minigame: true, game: 'pairs', target: 1, param: 'moves' }, // finish in <= params.moves moves
+  { id: 'water', minLevel: 9, target: 1, requires: { planted: true } },
+  { id: 'cuddle', minLevel: 9, target: 1 },
+  { id: 'display', minLevel: 11, target: 1, requires: { treasures: 2 } },
+  { id: 'photo', minLevel: 14, target: 1 },
 ];
 
 // Mini-games and tricks (ids shared with src/minigames/ and the bird animation tags).
-// toPlay: "On joue {toPlay} ?"
+// toPlay: "On joue {toPlay} ?" ; hard: Challenge mode (name, unlock level -> key mode.<id>).
 export const MINIGAMES = [
-  { id: 'berries', name: 'Pluie de baies', toPlay: 'à la Pluie de baies', level: 1 },
-  { id: 'echo', name: 'Chant en écho', toPlay: 'au Chant en écho', level: 3 },
-  { id: 'hide', name: 'Cache-cache', toPlay: 'à Cache-cache', level: 5 },
+  { id: 'berries', name: 'Pluie de baies', toPlay: 'à la Pluie de baies', level: 1, hard: { name: 'Averse', level: 11 } },
+  { id: 'echo', name: 'Chant en écho', toPlay: 'au Chant en écho', level: 3, hard: { name: 'Chœur', level: 13 } },
+  { id: 'hide', name: 'Cache-cache', toPlay: 'à Cache-cache', level: 5, hard: { name: 'Grand cache-cache', level: 14 } },
+  { id: 'pairs', name: 'Jeu des paires', toPlay: 'au Jeu des paires', level: 8, hard: { name: 'Grand jeu', level: 15 } },
 ];
 
+// combo: sequence of bird animation tags played instead of the tag `id` (no own sprite).
+// song: the bird sings its song during the combo ; fx: particle keys emitted with the trick.
 export const TRICKS = [
   { id: 'dance', name: 'la Danse', label: 'Danse', level: 4 },
   { id: 'bow', name: 'la Révérence', label: 'Révérence', level: 6 },
   { id: 'spin', name: 'la Pirouette', label: 'Pirouette', level: 8 },
+  { id: 'concert', name: 'le Petit concert', label: 'Petit concert', level: 13, combo: ['sing', 'sing', 'happy', 'sing', 'bow'], song: true, fx: ['note'] },
+  { id: 'wave', name: 'le Salut', label: 'Salut', level: 16 },
+  { id: 'finale', name: 'le Grand final', label: 'Grand final', level: 19, combo: ['dance', 'spin', 'happy', 'bow'], fx: ['heart', 'sparkle'] },
 ];

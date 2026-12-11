@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { local, newGame, setLevel, find, findAll, sequence } from './game-helpers.js';
-import { act, getEligibleVisitors, pickVisitor, getCarnet } from '../src/game/store.js';
+import { act, getEligibleVisitors, pickVisitor, getCarnet, getVisitorCheckSec, concertCast } from '../src/game/store.js';
 import { mulberry32 } from '../src/game/rng.js';
 import { VISITORS } from '../src/data/visitors.js';
 
@@ -28,7 +28,7 @@ test('night (22-7 h): only the owl, 8 % per draw, in every decor', () => {
   const { state } = newGame();
   state.carnet['visitor.robin'] = { count: 1, firstSeen: 0 };
   const night = local(2026, 12, 11, 23);
-  for (const decor of ['bg.orchard', 'bg.pond', 'bg.woods', 'bg.meadow']) {
+  for (const decor of ['bg.orchard', 'bg.pond', 'bg.woods', 'bg.meadow', 'bg.window']) {
     assert.deepEqual(ids(getEligibleVisitors(state, night, decor)), ['visitor.owl']);
   }
   assert.equal(pickVisitor(state, night, sequence(0.07, 0, 0, 0)).id, 'visitor.owl');
@@ -40,45 +40,53 @@ test('seasons: swallows from April to September only; species per decor', () => 
   const { state } = newGame();
   const july = local(2026, 7, 10, 12);
   const dec = local(2026, 12, 10, 12);
-  assert.deepEqual(ids(getEligibleVisitors(state, july, 'bg.pond')), ['visitor.kingfisher', 'visitor.moorhen', 'visitor.swallow', 'visitor.wagtail']);
-  assert.deepEqual(ids(getEligibleVisitors(state, dec, 'bg.pond')), ['visitor.kingfisher', 'visitor.moorhen', 'visitor.wagtail']);
-  assert.equal(getEligibleVisitors(state, july, 'bg.orchard').length, 6);
-  assert.equal(getEligibleVisitors(state, july, 'bg.woods').length, 7);
-  assert.equal(getEligibleVisitors(state, july, 'bg.meadow').length, 7);
+  assert.deepEqual(ids(getEligibleVisitors(state, july, 'bg.pond')), ['visitor.grebe', 'visitor.kingfisher', 'visitor.moorhen', 'visitor.swallow', 'visitor.wagtail']);
+  assert.deepEqual(ids(getEligibleVisitors(state, dec, 'bg.pond')), ['visitor.grebe', 'visitor.kingfisher', 'visitor.moorhen', 'visitor.siskin', 'visitor.wagtail']);
+  assert.equal(getEligibleVisitors(state, july, 'bg.orchard').length, 14);
+  assert.equal(getEligibleVisitors(state, july, 'bg.woods').length, 12);
+  assert.equal(getEligibleVisitors(state, july, 'bg.meadow').length, 10);
+  assert.equal(getEligibleVisitors(state, july, 'bg.window').length, 9);
 });
 
-test('weights: C 60 / PC 30 / R 10, x1.5 never seen, nuthatch uncommon in the orchard, seasonal boosts', () => {
+test('weights: C 60 / PC 30 / R 10, x2.5 never seen, nuthatch uncommon in the orchard, seasonal boosts', () => {
   const { state } = newGame();
   const w = (now, decor) => Object.fromEntries(getEligibleVisitors(state, now, decor).map((v) => [v.id, v.weight]));
   const june = local(2026, 6, 10, 12);
-  assert.equal(w(june, 'bg.orchard')['visitor.robin'], 90);
-  assert.equal(w(june, 'bg.orchard')['visitor.nuthatch'], 45);
-  assert.equal(w(june, 'bg.woods')['visitor.nuthatch'], 90);
-  assert.equal(w(june, 'bg.pond')['visitor.kingfisher'], 15);
+  assert.equal(w(june, 'bg.orchard')['visitor.robin'], 150);
+  assert.equal(w(june, 'bg.orchard')['visitor.nuthatch'], 75);
+  assert.equal(w(june, 'bg.woods')['visitor.nuthatch'], 150);
+  assert.equal(w(june, 'bg.pond')['visitor.kingfisher'], 25);
   state.carnet['visitor.robin'] = { count: 1, firstSeen: 0 };
   assert.equal(w(june, 'bg.orchard')['visitor.robin'], 60);
-  assert.equal(w(local(2026, 10, 10, 12), 'bg.woods')['visitor.jay'], 90);
-  assert.equal(w(june, 'bg.woods')['visitor.jay'], 45);
-  assert.equal(w(local(2026, 12, 10, 12), 'bg.woods')['visitor.goldcrest'], 30);
-  assert.equal(w(june, 'bg.woods')['visitor.goldcrest'], 15);
+  assert.equal(w(local(2026, 10, 10, 12), 'bg.woods')['visitor.jay'], 150);
+  assert.equal(w(june, 'bg.woods')['visitor.jay'], 75);
+  assert.equal(w(local(2026, 12, 10, 12), 'bg.woods')['visitor.goldcrest'], 50);
+  assert.equal(w(june, 'bg.woods')['visitor.goldcrest'], 25);
 });
 
-test('day chance 25 %, 50 % with a full feeder', () => {
+test('day chance 30 % (45 % the first 14 days, checked every 30 s), 60 % with a full feeder', () => {
   const { state, now } = newGame();
   setLevel(state, 3);
   state.carnet['visitor.robin'] = { count: 1, firstSeen: 0 };
-  assert.ok(pickVisitor(state, now, sequence(0.24, 0.5, 0.5, 0.5)));
-  assert.equal(pickVisitor(state, now, sequence(0.26)), null);
+  assert.equal(state.days.count, 1);
+  assert.equal(getVisitorCheckSec(state), 30);
+  assert.ok(pickVisitor(state, now, sequence(0.44, 0.5, 0.5, 0.5)));
+  assert.equal(pickVisitor(state, now, sequence(0.46)), null);
+  state.days.count = 15;
+  assert.equal(getVisitorCheckSec(state), 45);
+  assert.ok(pickVisitor(state, now, sequence(0.29, 0.5, 0.5, 0.5)));
+  assert.equal(pickVisitor(state, now, sequence(0.31)), null);
   state.seeds = 100;
   act(state, { type: 'fillFeeder' }, now);
-  assert.ok(pickVisitor(state, now, sequence(0.49, 0.5, 0.5, 0.5)));
-  assert.equal(pickVisitor(state, now, sequence(0.51)), null);
-  assert.equal(pickVisitor(state, now + 31 * 60000, sequence(0.49)), null);
+  assert.ok(pickVisitor(state, now, sequence(0.59, 0.5, 0.5, 0.5)));
+  assert.equal(pickVisitor(state, now, sequence(0.61)), null);
+  assert.equal(pickVisitor(state, now + 31 * 60000, sequence(0.31)), null);
 });
 
 test('species distribution follows the weights (rare species stay rare)', () => {
   const { state, now } = newGame();
   seenAll(state, now);
+  state.days.count = 20;
   state.decor = 'bg.woods';
   state.owned.decors.push('bg.woods');
   const june = local(2026, 6, 10, 12);
@@ -91,13 +99,43 @@ test('species distribution follows the weights (rare species stay rare)', () => 
     counts[p.id] = (counts[p.id] || 0) + 1;
     n += 1;
   }
-  assert.ok(Math.abs(n / 40000 - 0.25) < 0.01);
-  // woods: robin, bluetit, blackbird, nuthatch (C 60 each), jay, woodpecker (PC 30), goldcrest (R 10) = 310
-  assert.ok(Math.abs(counts['visitor.goldcrest'] / n - 10 / 310) < 0.008);
-  assert.ok(Math.abs(counts['visitor.robin'] / n - 60 / 310) < 0.015);
+  assert.ok(Math.abs(n / 40000 - 0.3) < 0.01);
+  // woods in June: 7 C (60) + 4 PC (30) + goldcrest R (10) = 550
+  assert.ok(Math.abs(counts['visitor.goldcrest'] / n - 10 / 550) < 0.006);
+  assert.ok(Math.abs(counts['visitor.robin'] / n - 60 / 550) < 0.012);
   assert.ok(!counts['visitor.owl'] && !counts['visitor.kingfisher']);
 });
 
+test('v1.1 weights: plant in bloom (x3, goldfinch x4), feast (rare x2), weekly visitorMult / unseenMult', () => {
+  const { state, now } = newGame();
+  setLevel(state, 9);
+  seenAll(state, now);
+  state.owned.decors.push('bg.meadow');
+  const dec = local(2026, 12, 10, 12);
+  const w = (decor) => Object.fromEntries(getEligibleVisitors(state, dec, decor).map((v) => [v.id, v.weight]));
+  const base = w('bg.meadow');
+  state.planter = { plant: 'teasel', stage: 2, wateredOn: null };
+  assert.equal(w('bg.meadow')['visitor.goldfinch'], base['visitor.goldfinch'], 'no effect before the bloom');
+  state.planter.stage = 3;
+  assert.equal(w('bg.meadow')['visitor.goldfinch'], base['visitor.goldfinch'] * 4);
+  state.planter = { plant: 'sunflower', stage: 3, wateredOn: null };
+  assert.equal(w('bg.orchard')['visitor.greattit'], 60 * 3);
+  // feast: rare species x2
+  setLevel(state, 7);
+  state.planter = { plant: null, stage: 0, wateredOn: null };
+  state.supplies['item.feast'] = 1;
+  const before = w('bg.orchard');
+  act(state, { type: 'fillFeeder', kind: 'feast' }, dec);
+  const after = w('bg.orchard');
+  assert.equal(after['visitor.greenwoodpecker'], before['visitor.greenwoodpecker'] * 2);
+  assert.equal(after['visitor.robin'], before['visitor.robin']);
+  // weekly 'tits' (x3) and 'meetings' (never seen x5)
+  state.weekly = { start: '2026-12-10', period: 0, theme: 'tits', progress: 0, done: false, wins: {}, history: [] };
+  assert.equal(w('bg.woods')['visitor.longtailedtit'], 30 * 3 * 1.5); // + winter boost
+  state.weekly.theme = 'meetings';
+  delete state.carnet['visitor.wren'];
+  assert.equal(w('bg.woods')['visitor.wren'], 60 * 5);
+});
 test('observation rewards: 1st 20, 3rd stamp 10, then 3 (max 5 per day)', () => {
   const { state, now } = newGame();
   const seedsOf = () => {
@@ -115,24 +153,50 @@ test('observation rewards: 1st 20, 3rd stamp 10, then 3 (max 5 per day)', () => 
   assert.equal(find(act(state, { type: 'observe', species: 'visitor.dodo' }, now), 'refused').reason, 'unknown');
 });
 
-test('book milestones: 5 species 50 seeds, 10 binoculars, the 15 day species 150 seeds + title', () => {
+test('book milestones: 5, 10, 15, 20, 25 species, then the 27 day species (150 seeds + title); « Revient en »', () => {
   const { state, now } = newGame();
   const all = [];
   for (const id of DAY_IDS) all.push(...act(state, { type: 'observe', species: id }, now));
   const ms = findAll(all, 'carnetMilestone');
-  assert.deepEqual(ms.map((m) => m.id), ['species5', 'species10', 'daySpecies']);
+  assert.deepEqual(ms.map((m) => m.id), ['species5', 'species10', 'species15', 'species20', 'species25', 'daySpecies']);
   assert.deepEqual(ms[0].rewards, [{ kind: 'seeds', amount: 50 }]);
   assert.equal(ms[1].rewards[0].id, 'acc.neck.binoculars');
-  assert.deepEqual(ms[2].rewards, [{ kind: 'seeds', amount: 150 }, { kind: 'title', id: 'ornithologist' }]);
+  assert.equal(ms[2].rewards[0].amount, 100);
+  assert.equal(ms[2].rewards[1].kind, 'treasure');
+  assert.deepEqual(ms[3].rewards, [{ kind: 'color', id: 'opal', duplicate: false }]);
+  assert.deepEqual(ms[4].rewards, [{ kind: 'seeds', amount: 200 }, { kind: 'supply', id: 'item.feast', qty: 2 }]);
+  assert.deepEqual(ms[5].rewards, [{ kind: 'seeds', amount: 150 }, { kind: 'title', id: 'ornithologist' }]);
   assert.ok(state.titles.includes('ornithologist'));
+  assert.equal(state.supplies['item.feast'], 2);
   const c = getCarnet(state);
-  assert.equal(c.seenCount, 15);
-  assert.equal(c.total, 16);
+  assert.equal(c.seenCount, 27);
+  assert.equal(c.total, 28);
+  assert.equal(c.dayTotal, 27);
   const owl = c.species.find((s) => s.id === 'visitor.owl');
   assert.equal(owl.hidden, true);
-  assert.equal(owl.decors.length, 4);
+  assert.equal(owl.decors.length, 5);
+  // « Revient en avril » for the swallow in December
+  const dec = getCarnet(state, local(2026, 12, 10, 12));
+  const swallow = dec.species.find((s) => s.id === 'visitor.swallow');
+  assert.deepEqual([swallow.inSeason, swallow.backInMonth, swallow.backIn], [false, 4, 'Revient en avril']);
+  assert.equal(dec.species.find((s) => s.id === 'visitor.robin').backIn, '');
+  assert.ok(dec.visibleNow > 5 && dec.visibleNowText.includes(String(dec.visibleNow)));
 });
 
+test('Grand Concert cast: the 4 most observed species (owl included), ties by the oldest first sighting', () => {
+  const { state } = newGame();
+  const add = (id, count, firstSeen) => (state.carnet[id] = { count, firstSeen, lastSeen: firstSeen });
+  add('visitor.robin', 12, 5);
+  add('visitor.bluetit', 30, 9);
+  add('visitor.wren', 12, 2);
+  add('visitor.jay', 3, 1);
+  add('visitor.owl', 50, 1);
+  add('visitor.sparrow', 12, 7);
+  assert.deepEqual(concertCast(state), ['visitor.owl', 'visitor.bluetit', 'visitor.wren', 'visitor.robin']);
+  state.carnet = {};
+  add('visitor.robin', 1, 1);
+  assert.deepEqual(concertCast(state), ['visitor.robin']);
+});
 test('Return of the swallows: swallow guaranteed on the first pond / meadow visit, until observed', () => {
   const { state } = newGame();
   setLevel(state, 7);

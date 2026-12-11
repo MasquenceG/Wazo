@@ -20,7 +20,7 @@ function sprite(fn, { outline = true } = {}) {
 const gridSprite = (rows, pal) => (r) => r.grid(rows, pal);
 
 // ---------------------------------------------------------------------------
-// fx (8x8, 4x4, 16x8, 180x24)
+// fx (8x8, 6x6, 4x4, 16x8, 180x24)
 // ---------------------------------------------------------------------------
 
 export const paintFx = {
@@ -85,6 +85,15 @@ export const paintFx = {
   drop: gridSprite(['.a..', 'aAa.', 'AAN.', '.N..'], { a: '#a6e0f0', A: '#4a95d1', N: '#2c5f99' }),
   snow: gridSprite(['.W..', 'WwW.', '.W..', '....'], { W: '#ffffff', w: '#c8d2ea' }),
   firefly: gridSprite(['.y..', 'yYy.', '.y..', '....'], { y: '#fff8b0', Y: '#ffd84f' }),
+  // v1.1: soap bubble of the bubble bath (6x6, hollow, iridescent rim)
+  bubble: gridSprite([
+    '.bbbb.',
+    'bW..lb',
+    'b....l',
+    'b....l',
+    'bl..ll',
+    '.llll.',
+  ], { b: '#9ad6f0', l: '#b49ce0', W: '#ffffff' }),
   star: gridSprite([
     '............W...',
     '...........WYW..',

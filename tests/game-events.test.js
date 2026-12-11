@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { local, newGame, setLevel, find, findAll } from './game-helpers.js';
-import { act, tick, getActiveEvents, getShop, getAmbience } from '../src/game/store.js';
+import { local, H, newGame, setLevel, find, findAll } from './game-helpers.js';
+import { act, tick, getActiveEvents, getShop, getAmbience, getStyle, getHello, loadGame, serialize } from '../src/game/store.js';
 import { SECRETS } from '../src/data/secrets.js';
 
 const activeIds = (state, now) => getActiveEvents(state, now).map((e) => e.id);
@@ -104,7 +104,7 @@ test('monthly on the last day of short months; birthday of a 29 February', () =>
 
 test('secret dates from secrets.js: letter with the message, optional accessory, once a year', () => {
   const { state } = newGame();
-  assert.equal(SECRETS.length, 0);
+  const real = SECRETS.slice();
   SECRETS.push({ month: 6, day: 21, title: 'Notre jour', message: '{name} a un secret pour toi.', giftAccessory: 'acc.neck.heart' });
   try {
     const now = local(2027, 6, 21, 12);
@@ -112,16 +112,58 @@ test('secret dates from secrets.js: letter with the message, optional accessory,
     assert.equal(ev.id, 'secret:6-21');
     assert.equal(ev.title, 'Notre jour');
     assert.equal(ev.text, 'Pépin a un secret pour toi.');
+    assert.ok(!ev.signature, 'not signed');
     const out = act(state, { type: 'claimEvent', id: 'secret:6-21' }, now);
     assert.equal(find(out, 'letter').text, 'Pépin a un secret pour toi.');
     assert.ok(state.owned.acc.includes('acc.neck.heart'));
     assert.equal(find(act(state, { type: 'claimEvent', id: 'secret:6-21' }, now), 'refused').reason, 'claimed');
     assert.equal(state.letters.at(-1).key, 'secret:6-21');
   } finally {
-    SECRETS.length = 0;
+    SECRETS.splice(0, SECRETS.length, ...real);
   }
 });
 
+test('the two GDD secret dates: hello on first opening, gifts, fx, signed letter; secret accessories hidden until owned', () => {
+  const { state, now } = newGame({ name: 'Plume' });
+  assert.ok(!getStyle(state).accessories.some((a) => a.id === 'acc.head.catears'));
+  const day = local(2027, 5, 15, 10);
+  const text = serialize(state);
+  const first = loadGame(text, day);
+  const w = find(first.events, 'welcome');
+  assert.equal(w.secretHello, true);
+  assert.ok(w.hello.includes('chatChoux'));
+  assert.equal(getHello(first.state, day), w.hello);
+  const ev = find(first.events, 'eventStart');
+  assert.equal(ev.eventId, 'secret');
+  assert.ok(ev.fx.length > 0);
+  assert.equal(ev.signature, '— Plume');
+  const again = loadGame(serialize(first.state), day + 2 * H);
+  assert.equal(find(again.events, 'welcome').secretHello, false, 'only the first opening of the day');
+  const claim = act(first.state, { type: 'claimEvent', id: ev.id }, day);
+  const letter = find(claim, 'letter');
+  assert.equal(letter.signature, '— Plume');
+  assert.ok(first.state.owned.acc.includes('acc.head.catears'));
+  assert.ok(getStyle(first.state).accessories.some((a) => a.id === 'acc.head.catears'));
+  assert.ok(find(claim, 'eventClaimed').rewards.length >= 2);
+  // the other date
+  assert.ok(getActiveEvents(state, local(2027, 12, 25, 12)).some((e) => e.id === 'secret:12-25'));
+  assert.equal(getHello(state, local(2027, 12, 24, 12)), null);
+  assert.ok(now < day);
+});
+
+test('Chandeleur and Printemps: dates, crêpe in the shop, petal shower', () => {
+  const { state } = newGame();
+  assert.ok(activeIds(state, local(2027, 2, 2, 12)).includes('candlemas'));
+  assert.ok(!activeIds(state, local(2027, 2, 3, 12)).includes('candlemas'));
+  const treats = (t) => getShop(state, t).tabs[0].items.map((i) => i.id);
+  assert.ok(treats(local(2027, 2, 2, 12)).includes('item.crepe'));
+  assert.ok(!treats(local(2027, 2, 3, 12)).includes('item.crepe'));
+  assert.ok(activeIds(state, local(2027, 3, 20, 12)).includes('spring'));
+  const a = getAmbience(state, local(2027, 3, 20, 12));
+  assert.ok(a.fx.includes('petalShower'));
+  assert.equal(a.particles, 'petals');
+  assert.equal(a.particleEverySec, 0.5);
+});
 test('ambience: tint per period, season particles, winter event = garland + snow', () => {
   const { state } = newGame();
   const a = getAmbience(state, local(2026, 12, 20, 23));

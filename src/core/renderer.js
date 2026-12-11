@@ -1,7 +1,9 @@
 /**
  * Pixel-perfect screen: a 180x320 logical canvas scaled by the largest integer
  * factor in PHYSICAL pixels, centred, with an HTML #ui layer laid exactly on
- * top. Plus sprite drawing helpers (integer positions, no smoothing).
+ * top. Plus sprite drawing helpers (integer positions, no smoothing), and the
+ * photo mode helpers of v1.1 (capturePNG, shareOrDownload, photoFilename):
+ * everything stays on the device, nothing is sent over the network.
  */
 
 export const WIDTH = 180;
@@ -172,4 +174,119 @@ export function drawShadow(ctx, x, y, w = 16, { alpha = 0.28, color = '46, 29, 3
     const half = Math.round((w / 2) * Math.sqrt(Math.max(0, 1 - dy * dy)));
     if (half > 0) ctx.fillRect(cx - half, top + j, half * 2, 1);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Photo mode (v1.1, GDD §4.13)
+// ---------------------------------------------------------------------------
+
+/**
+ * Nearest-neighbour upscale of RGBA pixels: each source pixel becomes a
+ * scale x scale block (integer scale >= 1). Pure.
+ * @returns {Uint8ClampedArray} (w * scale) x (h * scale) RGBA
+ */
+export function upscaleNearest(src, w, h, scale) {
+  const s = Math.max(1, Math.floor(scale) || 1);
+  const W = w * s;
+  const out = new Uint8ClampedArray(W * h * s * 4);
+  const row = new Uint8ClampedArray(W * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      for (let k = 0; k < s; k++) {
+        const o = (x * s + k) * 4;
+        row[o] = src[i];
+        row[o + 1] = src[i + 1];
+        row[o + 2] = src[i + 2];
+        row[o + 3] = src[i + 3];
+      }
+    }
+    for (let k = 0; k < s; k++) out.set(row, (y * s + k) * W * 4);
+  }
+  return out;
+}
+
+/**
+ * File name of a photo: `wazo-{name}-{AAAA-MM-JJ}.png` (local date; the name
+ * lowercased, accents removed, other characters → '-'). Pure.
+ */
+export function photoFilename(name, date = new Date()) {
+  const d = date instanceof Date ? date : new Date(date);
+  const slug = String(name || '')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'oiseau';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `wazo-${slug}-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.png`;
+}
+
+function makeCanvas(w, h) {
+  if (typeof document !== 'undefined' && document.createElement) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+  if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(w, h);
+  throw new Error('capturePNG: no canvas available');
+}
+
+function canvasToBlob(c) {
+  if (typeof c.convertToBlob === 'function') return c.convertToBlob({ type: 'image/png' });
+  return new Promise((resolve, reject) => {
+    c.toBlob((b) => (b ? resolve(b) : reject(new Error('capturePNG: toBlob failed'))), 'image/png');
+  });
+}
+
+/**
+ * Copies `canvas` (the 180x320 scene) into an off-screen canvas `scale` times
+ * larger, nearest neighbour (no smoothing, exact pixels), and encodes it as PNG.
+ * Draw the scene without the HUD into `canvas` before calling.
+ * @returns {Promise<Blob>} image/png (720x1280 for the scene at x4)
+ */
+export function capturePNG(canvas, scale = 4) {
+  try {
+    const s = Math.max(1, Math.floor(scale) || 1);
+    const { width: w, height: h } = canvas;
+    const src = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+    const out = makeCanvas(w * s, h * s);
+    const c = out.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    c.putImageData(new ImageData(upscaleNearest(src, w, h, s), w * s, h * s), 0, 0);
+    return canvasToBlob(out);
+  } catch (err) {
+    return Promise.reject(err);
+  }
+}
+
+/**
+ * Offers the image to the system share sheet (Web Share API level 2, with the
+ * file) when the browser can share files, else downloads it. Share needs a
+ * recent user gesture: if it is refused (NotAllowedError...), falls back to
+ * the download. `nav` / `doc` can be injected (tests).
+ * @returns {Promise<'shared'|'downloaded'|'cancelled'>}
+ */
+export async function shareOrDownload(blob, filename = 'wazo.png', { title = '', nav = globalThis.navigator, doc = globalThis.document } = {}) {
+  try {
+    if (nav && typeof nav.share === 'function' && typeof nav.canShare === 'function' && typeof File === 'function') {
+      const file = new File([blob], filename, { type: blob.type || 'image/png' });
+      if (nav.canShare({ files: [file] })) {
+        await nav.share(title ? { files: [file], title } : { files: [file] });
+        return 'shared';
+      }
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return 'cancelled'; // the player closed the share sheet
+  }
+  const url = URL.createObjectURL(blob);
+  const a = doc.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  doc.body.appendChild(a);
+  a.click();
+  a.remove();
+  const t = setTimeout(() => URL.revokeObjectURL(url), 10000);
+  if (t && typeof t.unref === 'function') t.unref(); // Node (tests): do not hold the process
+  return 'downloaded';
 }

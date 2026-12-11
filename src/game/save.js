@@ -3,19 +3,68 @@
 // caller keeps its state.
 
 import { TUNING } from '../data/tuning.js';
+import { DAYS_MILESTONES } from '../data/unlocks.js';
 import { SAVE_VERSION, normalizeState } from './state.js';
 import { clampNeed } from './needs.js';
 import { t } from './text.js';
 
 export const SAVE_TAG = 'wazo';
 
+const levelWith = (levels, points) => {
+  let lvl = 1;
+  for (let i = 0; i < levels.length; i++) if (points >= levels[i]) lvl = i + 1;
+  return lvl;
+};
+
+const UNIQUE_KINDS = { color: 'colors', acc: 'acc', perch: 'perches' };
+
+/**
+ * v1.0 -> v1.1 (GDD §10.3). Pure data step, before validation and normalizeState.
+ * What needs `now` or emits popups (level-ups replayed, weekly start, "Du nouveau !")
+ * is left in `save.pendingMigration`, processed by store.loadGame (applyPendingMigration).
+ */
+export function migrateV1toV2(save) {
+  const s = save;
+  const friendship = typeof s.friendship === 'number' && Number.isFinite(s.friendship) ? s.friendship : 0;
+  // 1. never lower a level
+  const oldLevel = levelWith(TUNING.friendship.levelsV1, friendship);
+  s.friendship = Math.max(friendship, TUNING.friendship.levels[oldLevel - 1]);
+  const newLevel = levelWith(TUNING.friendship.levels, s.friendship);
+  // 3. friendship letters already read stay read; the next ones come after level 20
+  s.lettersBase = Number.isInteger(s.lettersSent) ? s.lettersSent : 0;
+  // 4. one-time catch-up of the unique objects of the days milestones already passed
+  const caughtUp = [];
+  const count = (s.days && Number(s.days.count)) || 0;
+  if (s.owned && typeof s.owned === 'object') {
+    for (const m of DAYS_MILESTONES) {
+      if (m.days > count) continue;
+      for (const r of m.rewards) {
+        const key = UNIQUE_KINDS[r.kind];
+        if (!key) continue;
+        if (!Array.isArray(s.owned[key])) s.owned[key] = [];
+        if (s.owned[key].includes(r.id)) continue;
+        s.owned[key].push(r.id);
+        caughtUp.push({ kind: r.kind, id: r.id, duplicate: false });
+      }
+    }
+  }
+  // 5. bird book: the v1.0 "all day species" (15) milestone becomes species15
+  if (Array.isArray(s.milestones) && s.milestones.includes('daySpecies')) {
+    s.milestones = s.milestones.filter((id) => id !== 'daySpecies');
+    if (!s.milestones.includes('species15')) s.milestones.push('species15');
+  }
+  // 6-7. weekly start and "Du nouveau !" need `now` / events: see applyPendingMigration
+  s.flags = s.flags && typeof s.flags === 'object' ? s.flags : {};
+  s.flags.v11Intro = s.phase !== 'play';
+  s.pendingMigration = { from: 1, oldLevel, newLevel, caughtUp };
+  return s;
+}
+
 /**
  * Migrations: MIGRATIONS[i] upgrades a save object from version i + 1 to i + 2
  * (mutate and/or return it). Invariant: MIGRATIONS.length === SAVE_VERSION - 1.
- * Example for a future version 2:
- *   (save) => { save.newField = save.oldField ?? 0; delete save.oldField; return save; }
  */
-export const MIGRATIONS = [];
+export const MIGRATIONS = [migrateV1toV2];
 
 const PHASES = ['egg', 'robe', 'name', 'nest', 'tutorial', 'play'];
 

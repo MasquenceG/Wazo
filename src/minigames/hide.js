@@ -1,15 +1,17 @@
 /**
- * Cache-cache (GDD §4.4 C) — 8 rounds: the bird jumps into a terracotta pot
- * (0.8 s), the pots close and swap by pairs along arcs, then the player taps a
- * pot. Right pot: it pops out happily (« piou ! »). Wrong pot: a snail or a leaf,
+ * Cache-cache (GDD §4.4 C) — the bird jumps into a terracotta pot (0.8 s),
+ * the pots close and swap by pairs along arcs, then the player taps a pot.
+ * Right pot: it pops out happily (« piou ! »). Wrong pot: a snail or a leaf,
  * and the bird pops out of the right pot laughing (trill). Never a blocking
- * failure: the next round always starts. Contract 3 (docs/ARCHITECTURE.md).
- * Gains are NOT computed here.
+ * failure: the next round always starts. host.mode 'normal': 8 rounds, 3-5
+ * pots ; 'challenge' (« Grand cache-cache »): 10 rounds, 4-5 pots, more and
+ * faster swaps. Numbers and formulas: hideParams(mode) of src/game/minigame-rules.js.
+ * Contract 3 (docs/ARCHITECTURE.md). Gains are NOT computed here.
  */
-import { TUNING } from '../data/tuning.js';
 import { SPRITES } from '../data/sprites.js';
 import { drawSprite, drawShadow } from '../core/renderer.js';
 import { roundConfig, potXs, genSwaps, swapPose, potAt } from './hide-logic.js';
+import { hideParams } from '../game/minigame-rules.js';
 import {
   clampDt, tagFrame, makeText, createHud, createTimeline, createParticles, createBird, createCountdown,
   pixelSprite, SNAIL_ROWS, SNAIL_PALETTE,
@@ -30,7 +32,7 @@ const END_DELAY_MS = 2200;
 export default {
   id: ID,
   create(host) {
-    const H = (host.tuning || TUNING).hide;
+    const H = hideParams(host.mode);
     const POT_Y = H.potsY; // pot centre
     const half = H.potSize / 2;
     const FEET_IN = POT_Y + half - 4; // feet of the bird hidden under a pot (pot bottom)
@@ -116,7 +118,7 @@ export default {
 
     function startRound() {
       s.round += 1;
-      const cfg = roundConfig(s.round);
+      const cfg = roundConfig(s.round, H);
       s.swapMs = cfg.swapMs;
       if (s.pots.length !== cfg.pots) {
         layout(cfg.pots, true);
@@ -274,7 +276,7 @@ export default {
       audio.voice('trill', f0);
       audio.sfx('bell');
       tl.after(1600, () => bird.loop('idle'));
-      tl.after(END_DELAY_MS, () => finish({ completed: true, score: s.found, rounds: s.played, found: s.found }));
+      tl.after(END_DELAY_MS, () => finish({ completed: true, score: s.found, rounds: s.played, found: s.found, moves: 0 }));
     }
 
     function choose(x, y) {
@@ -283,7 +285,7 @@ export default {
       if (slot >= 0) reveal(slot);
     }
 
-    layout(roundConfig(1).pots, false);
+    layout(roundConfig(1, H).pots, false);
     bird.shadow = false;
     bird.loop('fly');
     refreshHud();
@@ -349,7 +351,7 @@ export default {
       debug() {
         const pot = potById(s.birdPot);
         return {
-          phase: s.phase, round: s.round, found: s.found, played: s.played, xs: s.xs.slice(), potY: POT_Y,
+          mode: H.mode, maxRounds: H.rounds, phase: s.phase, round: s.round, found: s.found, played: s.played, xs: s.xs.slice(), potY: POT_Y,
           birdSlot: pot ? pot.slot : -1, swaps: s.swaps.map((p) => p.slice()), pots: s.pots.map((p) => ({ ...p })),
           ended: s.ended, result: s.result,
         };

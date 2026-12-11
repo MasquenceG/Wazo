@@ -29,6 +29,9 @@ test('store exposes the Contract 1 API and the selectors', () => {
     'getActiveEvents', 'getSeason', 'getPeriod', 'getVoice', 'getAmbience', 'getNeedBubble', 'getCarnet', 'getTreasures',
     'getCalendar', 'getFeeder', 'getBird', 'getDecor', 'getWalk', 'getStyle', 'getPlayMenu', 'getLetters', 'getSouvenirs',
     'getTomorrowTeaser', 'getToday', 'getHatchDate', 'getNameIdea', 'validateName', 'describeReward', 't', 'dayKey', 'SaveError',
+    // v1.1
+    'getWeekly', 'weeklyEffect', 'getPlanter', 'getMedals', 'getHello', 'concertCast', 'getVisitorCheckSec', 'visitorChance', 'getProps',
+    'berriesParams', 'echoParams', 'hideParams', 'pairsParams',
   ]) {
     assert.ok(name in store, name);
   }
@@ -42,6 +45,7 @@ test('every documented action is handled (no unknownAction)', () => {
     claimEvent: { id: 'winter' }, claimQuestBonus: {}, wish: {}, buy: { id: 'item.apple' }, setColor: { zone: 'body', color: 'night' },
     equip: { id: 'acc.head.fluff' }, setDecor: { decor: 'bg.orchard' }, setPerch: { perch: 'perch.branch' }, fillFeeder: {},
     rename: { name: 'Moka' }, setSetting: { key: 'sfx', value: 0.5 }, setPronoun: { pronoun: 'elle' },
+    displayTreasure: { slot: 1, id: null }, photoTaken: {}, sow: { seed: 'seed.sunflower' }, water: {}, replayConcert: {}, concertSeen: {},
   };
   assert.deepEqual(Object.keys(sample).sort(), [...ACTION_TYPES].sort());
   const { state, now } = newGame();
@@ -55,6 +59,7 @@ test('every documented action is handled (no unknownAction)', () => {
 test('every emitted event type is documented in events.js (long scripted session)', () => {
   const seen = new Set();
   const add = (evs) => evs.forEach((e) => seen.add(e.type));
+  const realSecrets = SECRETS.slice();
   SECRETS.push({ month: 3, day: 3, title: 'Test', message: 'Coucou {name}', giftAccessory: 'acc.neck.heart' });
   try {
     const s = createGame({ now: local(2026, 12, 10, 10), seed: 7 });
@@ -98,8 +103,8 @@ test('every emitted event type is documented in events.js (long scripted session
     A({ type: 'claimQuestBonus' });
     A({ type: 'rename', name: 'Praline' });
     A({ type: 'setPronoun', pronoun: 'il' });
-    if (s.friendship < 120) {
-      s.friendship = 119;
+    if (s.friendship < 150) {
+      s.friendship = 149;
       A({ type: 'pet' }); // level 3: molt
     }
     setLevel(s, 9);
@@ -110,9 +115,9 @@ test('every emitted event type is documented in events.js (long scripted session
     A({ type: 'fillFeeder' });
     A({ type: 'trick', trick: 'bow' });
     A({ type: 'cuddle', seconds: 4 });
-    s.friendship = 1899;
+    s.friendship = 2049;
     A({ type: 'pet' });
-    s.friendship = 2149;
+    s.friendship = 9149;
     s.daily.caps.pet = 0;
     A({ type: 'pet' });
     s.treasures = ['treasure.pebble', 'treasure.acorn', 'treasure.shell', 'treasure.twig', 'treasure.button', 'treasure.marble', 'treasure.ribbon', 'treasure.jayfeather', 'treasure.thimble', 'treasure.seaglass', 'treasure.clover'];
@@ -131,11 +136,33 @@ test('every emitted event type is documented in events.js (long scripted session
     now = local(2027, 8, 12, 23);
     add(tick(s, now));
     A({ type: 'wish' });
+    // v1.1
+    s.supplies['item.bubbles'] = 1;
+    s.needs.clean = 20;
+    A({ type: 'bath' });
+    s.supplies['seed.sunflower'] = 1;
+    A({ type: 'sow', seed: 'seed.sunflower' });
+    s.planter.stage = 2;
+    A({ type: 'water' });
+    A({ type: 'displayTreasure', slot: 1, id: 'treasure.pebble' });
+    A({ type: 'photoTaken' });
+    s.seeds += 3000;
+    A({ type: 'buy', id: 'special.birdhouse1' });
+    s.supplies['item.feast'] = 1;
+    A({ type: 'fillFeeder', kind: 'feast' });
+    A({ type: 'minigameEnd', game: 'pairs', mode: 'hard', result: { completed: true, moves: 12 } });
+    A({ type: 'trick', trick: 'finale' });
+    s.days.count = 89;
+    now = local(2027, 8, 13, 12);
+    add(tick(s, now));
+    A({ type: 'concertSeen' });
+    A({ type: 'replayConcert' });
   } finally {
-    SECRETS.length = 0;
+    SECRETS.splice(0, SECRETS.length, ...realSecrets);
   }
   for (const type of seen) assert.ok(EVENT_TYPES.includes(type), `undocumented event: ${type}`);
-  for (const type of ['levelUp', 'molt', 'certificate', 'letter', 'reunion', 'welcome', 'newDay', 'daysTogether', 'eventStart', 'eventClaimed', 'wish', 'newSpecies', 'stamp', 'carnetMilestone', 'minigameResult', 'reconcile', 'favoriteFood', 'notFavorite', 'questDone', 'allQuestsDone', 'questBonus', 'bought', 'feederFilled', 'clockBack', 'capReached', 'nestFind']) {
+  for (const type of ['levelUp', 'molt', 'certificate', 'letter', 'reunion', 'welcome', 'newDay', 'daysTogether', 'eventStart', 'eventClaimed', 'wish', 'newSpecies', 'stamp', 'carnetMilestone', 'minigameResult', 'reconcile', 'favoriteFood', 'notFavorite', 'questDone', 'allQuestsDone', 'questBonus', 'bought', 'feederFilled', 'clockBack', 'capReached', 'nestFind',
+    'weeklyStart', 'sown', 'watered', 'bloom', 'displayChanged', 'photo', 'birdhouse', 'medal', 'concert', 'flagSet']) {
     assert.ok(seen.has(type), `not covered: ${type}`);
   }
   for (const [type, def] of Object.entries(EVENTS)) assert.ok(Array.isArray(def.fields) && def.doc, type);

@@ -10,17 +10,19 @@ const gainOf = (state, now, action, times = 1) => {
   return Math.round((state.friendship - before) * 10) / 10;
 };
 
-test('levels 1-10 on cumulated thresholds', () => {
+test('levels 1-20 on cumulated thresholds (v1.1)', () => {
   assert.equal(levelFor(0), 1);
   assert.equal(levelFor(39), 1);
   assert.equal(levelFor(40), 2);
-  assert.equal(levelFor(119.9), 2);
-  assert.equal(levelFor(120), 3);
-  assert.equal(levelFor(1899), 9);
-  assert.equal(levelFor(1900), 10);
-  assert.equal(levelFor(1e6), 10);
+  assert.equal(levelFor(149.9), 2);
+  assert.equal(levelFor(150), 3);
+  assert.equal(levelFor(2049), 9);
+  assert.equal(levelFor(2050), 10);
+  assert.equal(levelFor(2550), 11);
+  assert.equal(levelFor(8649), 19);
+  assert.equal(levelFor(8650), 20);
+  assert.equal(levelFor(1e6), 20);
 });
-
 test('daily caps: pets 15, meals 3, bath 1, whistle 5, feather 2', () => {
   const { state, now } = newGame();
   setNeeds(state, 50, 50, 20); // never Radiant during the test
@@ -76,7 +78,7 @@ test('Radiant x1.2 on care, favorite food x2 (friendship and fun)', () => {
 test('level up: unlocks, molt at level 3 (fluff flies away, kept as souvenir), feeder', () => {
   const { state, now } = newGame();
   assert.equal(state.bird.equip.head, 'acc.head.fluff');
-  state.friendship = 119;
+  state.friendship = 149;
   const ctx = ctxOf(state, now);
   addFriendshipPoints(ctx, 1, 'test');
   const lvl = find(ctx.events, 'levelUp');
@@ -95,10 +97,10 @@ test('level up: unlocks, molt at level 3 (fluff flies away, kept as souvenir), f
   assert.ok(!isUnlocked(state, 'nope'));
 });
 
-test('multi-level jump to 10: every level emitted, medal + gold + certificate, then letters every 250', () => {
+test('multi-level jump to 10: every level emitted, medal + gold + certificate, weekly starts at 6', () => {
   const { state, now } = newGame();
   const ctx = ctxOf(state, now);
-  addFriendshipPoints(ctx, 2000, 'test'); // 40 -> 2040
+  addFriendshipPoints(ctx, 2010, 'test'); // 40 -> 2050
   assert.deepEqual(findAll(ctx.events, 'levelUp').map((e) => e.level), [3, 4, 5, 6, 7, 8, 9, 10]);
   assert.ok(state.owned.acc.includes('acc.neck.medal'));
   assert.ok(state.owned.colors.includes('gold'));
@@ -106,33 +108,57 @@ test('multi-level jump to 10: every level emitted, medal + gold + certificate, t
   assert.ok(find(ctx.events, 'certificate'));
   assert.equal(findAll(ctx.events, 'letter').length, 0);
   assert.equal(getLevel(state), 10);
+  assert.ok(find(ctx.events, 'weeklyStart'), 'weekly challenge starts with level 6');
+  assert.equal(state.weekly.start, '2026-12-10');
+  // "Nouveautés en boutique": only on levels with a new shop item (not level 2, the shop itself)
+  const shopNew = Object.fromEntries(findAll(ctx.events, 'levelUp').map((e) => [e.level, e.shopNew]));
+  assert.equal(shopNew[3], true);
+  assert.equal(shopNew[4], true); // bubble bath
+});
 
-  const seeds = state.seeds;
+test('levels 11-20: a letter with every level, then a friendship letter every 500 points', () => {
+  const { state, now } = newGame();
+  setLevel(state, 10);
+  state.lettersSent = 3; // v1.0 letters (lettersBase from the migration)
+  state.lettersBase = 3;
+  const ctx = ctxOf(state, now);
+  addFriendshipPoints(ctx, 8650 - 2050, 'test');
+  assert.deepEqual(findAll(ctx.events, 'levelUp').map((e) => e.level), [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+  const letters = findAll(ctx.events, 'letter');
+  assert.deepEqual(letters.map((l) => [l.letterKind, l.level]), Array.from({ length: 10 }, (_, i) => ['level', 11 + i]));
+  for (const l of letters) assert.ok(l.title && l.text.length > 40, l.level);
+  // the letter comes right after its levelUp
+  const order = ctx.events.filter((e) => e.type === 'levelUp' || e.type === 'letter').map((e) => e.type);
+  assert.deepEqual(order.slice(0, 4), ['levelUp', 'letter', 'levelUp', 'letter']);
+  assert.ok(state.owned.acc.includes('acc.head.crown'));
+  assert.ok(state.titles.includes('inseparable'));
+  assert.ok(find(ctx.events, 'levelUp') && findAll(ctx.events, 'levelUp').at(-1).labels.length === 1);
+  assert.equal(state.lettersSent, 3);
+
   const ctx2 = ctxOf(state, now);
-  addFriendshipPoints(ctx2, 110, 'test'); // 2150 = 1900 + 250
+  addFriendshipPoints(ctx2, 499, 'test');
+  assert.equal(findAll(ctx2.events, 'letter').length, 0);
+  addFriendshipPoints(ctx2, 1, 'test'); // 9150 = 8650 + 500
   const letter = find(ctx2.events, 'letter');
-  assert.ok(letter && letter.text.length > 20);
-  assert.equal(letter.index, 0);
-  assert.equal(state.lettersSent, 1);
+  assert.equal(letter.letterKind, 'friendship');
+  assert.equal(state.lettersSent, 4);
   assert.ok(letter.rewards.some((r) => r.kind === 'seeds' && r.amount === 40));
   assert.ok(letter.rewards.some((r) => r.kind === 'treasure'));
-  assert.ok(state.seeds >= seeds + 40);
   const ctx3 = ctxOf(state, now);
-  addFriendshipPoints(ctx3, 500, 'test'); // 2650 -> letters 2 and 3
-  assert.deepEqual(findAll(ctx3.events, 'letter').map((e) => e.index), [1, 2]);
+  addFriendshipPoints(ctx3, 1000, 'test'); // 10150 -> 2 more letters
+  assert.equal(findAll(ctx3.events, 'letter').length, 2);
 });
 
-test('level progress bar (and progress towards the next letter after level 10)', () => {
+test('level progress bar (and progress towards the next letter after level 20)', () => {
   const { state } = newGame();
-  state.friendship = 80;
+  state.friendship = 95;
   const p = getLevelProgress(state);
-  assert.deepEqual([p.level, p.from, p.to, p.ratio, p.max], [2, 40, 120, 0.5, false]);
-  setLevel(state, 10);
-  state.friendship = 2025;
+  assert.deepEqual([p.level, p.from, p.to, p.ratio, p.max], [2, 40, 150, 0.5, false]);
+  setLevel(state, 20);
+  state.friendship = 8900;
   const q = getLevelProgress(state);
-  assert.deepEqual([q.level, q.from, q.to, q.ratio, q.max, q.toNext], [10, 1900, 2150, 0.5, true, 125]);
+  assert.deepEqual([q.level, q.from, q.to, q.ratio, q.max, q.toNext], [20, 8650, 9150, 0.5, true, 250]);
 });
-
 test('unlock-gated actions: tricks and cuddle', () => {
   const { state, now } = newGame();
   assert.equal(find(act(state, { type: 'trick', trick: 'dance' }, now), 'refused').level, 4);

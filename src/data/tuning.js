@@ -21,7 +21,7 @@ export const TUNING = {
       winter: { month: 12, day: 21 },
     },
     fireflyHours: { from: 19, to: 23 }, // summer, local hours [from, to)
-    particleEverySec: { petals: 2, leaves: 1.5 },
+    particleEverySec: { petals: 2, leaves: 1.5, petalShower: 0.5 }, // petalShower: event fx 'petalShower'
   },
 
   needs: {
@@ -70,8 +70,10 @@ export const TUNING = {
   },
 
   friendship: {
-    levels: [0, 40, 120, 240, 400, 600, 850, 1150, 1500, 1900], // cumulated, level 1..10
-    letterEvery: 250,
+    // cumulated, level 1..20 (v1.1): at ~100 friendship/day, level 10 around day 21, level 20 around day 87
+    levels: [0, 40, 150, 270, 450, 650, 950, 1250, 1650, 2050, 2550, 3050, 3650, 4250, 4950, 5650, 6350, 7050, 7850, 8650],
+    levelsV1: [0, 40, 120, 240, 400, 600, 850, 1150, 1500, 1900], // v1.0 thresholds, for the save migration only
+    letterEvery: 500, // friendship letters after the last level (20)
     letterGift: [{ kind: 'seeds', amount: 40 }, { kind: 'treasure' }],
     gain: { visit: 5, pet: 1, meal: 3, bath: 8, whistle: 2, feather: 3, minigame: 5, quest: 10 },
     dailyCap: { visit: 1, pet: 15, meal: 3, bath: 1, whistle: 5, feather: 2, minigame: 4, quest: 3 },
@@ -92,28 +94,40 @@ export const TUNING = {
   },
 
   minigame: {
-    ids: ['berries', 'echo', 'hide'],
-    fullRewardsPerDay: 4,
+    ids: ['berries', 'echo', 'hide', 'pairs'],
+    fullRewardsPerDay: 4, // 5 during the weekly challenge 'games'
     reducedMult: 0.25,
     reducedMin: 1,
     reward: { fun: 25, satiety: -5, friendship: 5 },
     backgroundDarken: 0.25,
+    hardMaxSeeds: 35, // Challenge modes (v1.1) cap at 35 instead of 25
   },
 
   berries: {
     durationSec: 60,
-    fallSpeed: { from: 45, to: 100, jitter: 0.1 }, // px/s, 45 + 55*t/60, +-10 %
+    fallSpeed: { from: 50, to: 110, jitter: 0.1 }, // px/s, 50 + 60*t/60, +-10 %
     spawnInterval: { from: 0.9, to: 0.45 }, // s, 0.9 - 0.45*t/60
-    weights: { raspberry: 45, blueberry: 30, goldseed: 5, leaf: 10, pinecone: 10 },
+    weights: { raspberry: 42, blueberry: 28, goldseed: 5, leaf: 10, pinecone: 15 },
     points: { fruit: 1, goldseed: 5, streakEvery: 10, streakBonus: 5 },
-    stunSec: 0.8,
+    stunSec: 1.0,
     followLerp: 12,
     maxSpeed: 240,
     birdFeetY: 290,
     catchBox: { w: 20, h: 12 },
     spawnY: -12,
     spawnX: { min: 12, max: 168 },
-    seeds: { divisor: 3, max: 30 }, // min(30, floor(score / 3))
+    seeds: { divisor: 5, max: 25 }, // min(25, floor(score / 5))
+  },
+
+  // Challenge mode "Averse" (level 11): overrides of `berries`.
+  berriesHard: {
+    durationSec: 75,
+    fallSpeed: { from: 60, to: 140, jitter: 0.1 },
+    spawnInterval: { from: 0.8, to: 0.35 },
+    weights: { raspberry: 36, blueberry: 26, cherry: 6, goldseed: 4, leaf: 10, pinecone: 18 },
+    points: { fruit: 1, cherry: 3, goldseed: 5, streakEvery: 10, streakBonus: 5 }, // the cherry counts as a fruit for the streak
+    stunSec: 1.0,
+    seeds: { divisor: 6, max: 35 },
   },
 
   echo: {
@@ -127,12 +141,16 @@ export const TUNING = {
     flowerSize: 32,
     flowerHit: 40,
     birdFeetY: 110,
+    extraNotes: 1, // round r = sequence of r + 1 notes
     noteMs: { base: 600, step: 25, min: 300 }, // max(300, 600 - 25*(r-1))
     litRatio: 0.7,
     maxRounds: 12,
     jokers: 1,
-    seeds: { perRound: 2.5, max: 30 }, // min(30, floor(2.5 * rounds))
+    seeds: { perRound: 2.5, max: 25 }, // min(25, floor(2.5 * rounds))
   },
+
+  // Challenge mode "Chœur" (level 13): sequence r + 2, faster notes, 14 rounds.
+  echoHard: { extraNotes: 2, noteMs: { base: 480, step: 20, min: 260 }, maxRounds: 14, jokers: 1, seeds: { perRound: 2.5, max: 35 } },
 
   hide: {
     rounds: 8,
@@ -142,44 +160,110 @@ export const TUNING = {
     swapsBase: 3, // 3 + r
     swapMs: { base: 450, step: 30, min: 220 }, // max(220, 450 - 30*r)
     jumpInSec: 0.8,
-    seeds: { perFind: 3, perfectBonus: 6, max: 30 },
+    seeds: { perFind: 3, perfectBonus: 6, max: 25 },
+  },
+
+  // Challenge mode "Grand cache-cache" (level 14).
+  hideHard: { rounds: 10, pots: [4, 4, 4, 5, 5, 5, 5, 5, 5, 5], swapsBase: 4, swapMs: { base: 420, step: 25, min: 200 }, seeds: { perFind: 3, perfectBonus: 5, max: 35 } },
+
+  // Memory pairs (level 8, v1.1). Seeds = clamp(base - perMove * (moves - par), min, max).
+  pairs: {
+    pairs: 6,
+    colsX: [9, 51, 93, 135],
+    rowsY: [70, 120, 170],
+    card: { w: 36, h: 44 },
+    mismatchSec: 0.8,
+    birdFeetY: 290,
+    seeds: { base: 25, par: 8, perMove: 2, min: 8, max: 25 },
+  },
+  // Challenge mode "Grand jeu" (level 15).
+  pairsHard: { pairs: 8, colsX: [9, 51, 93, 135], rowsY: [60, 110, 160, 210], seeds: { base: 35, par: 11, perMove: 2, min: 10, max: 35 } },
+
+  medals: {
+    // threshold without `mode`: reached in any mode ; `mode: 'hard'`: in Challenge mode only
+    thresholds: {
+      berries: { bronze: { score: 60 }, silver: { score: 100 }, gold: { score: 120, mode: 'hard' } },
+      echo: { bronze: { rounds: 6 }, silver: { rounds: 10 }, gold: { rounds: 10, mode: 'hard' } },
+      hide: { bronze: { found: 6 }, silver: { found: 8 }, gold: { found: 9, mode: 'hard' } },
+      pairs: { bronze: { maxMoves: 14 }, silver: { maxMoves: 10 }, gold: { maxMoves: 14, mode: 'hard' } },
+    },
+    rewards: {
+      bronze: [{ kind: 'seeds', amount: 20 }],
+      silver: [{ kind: 'seeds', amount: 40 }],
+      gold: [{ kind: 'seeds', amount: 80 }, { kind: 'treasure' }],
+    },
+    allGold: [{ kind: 'seeds', amount: 150 }, { kind: 'title', id: 'ace' }],
   },
 
   visitor: {
     checkSec: 45,
-    chance: 0.25,
-    feederChance: 0.5,
+    chance: 0.3,
+    feederChance: 0.6, // feeder filled with the seed mix or a feast
     staySec: { min: 25, max: 45 },
     holdSec: 1.2,
     rarityWeights: { C: 60, PC: 30, R: 10 },
-    unseenMult: 1.5,
-    nightChance: 0.08,
+    unseenMult: 2.5, // 5 during the weekly challenge 'meetings'
+    nightChance: 0.08, // 0.2 during 'meetings'
     points: 4,
     seeds: { first: 20, third: 10, next: 3, nextMaxPerDay: 5 },
+    newcomer: { days: 14, checkSec: 30, chance: 0.45 }, // days together 1-14 (welcome bonus)
+    feast: { chance: 0.6, rareMult: 2 },
+    decorWeekChance: 0.6, // weekly challenges Mare / Sous-bois / Prairie (value read from weekly.js)
+    plantMult: 3, // overridden by PLANTS[].attracts
+    birdhouseMult: 2,
+    concert: { maxVisitors: 4, arrivalGapSec: 1.5 },
   },
 
   carnet: {
     milestones: [
       { id: 'species5', count: 5, rewards: [{ kind: 'seeds', amount: 50 }] },
       { id: 'species10', count: 10, rewards: [{ kind: 'acc', id: 'acc.neck.binoculars' }] },
+      { id: 'species15', count: 15, rewards: [{ kind: 'seeds', amount: 100 }, { kind: 'treasure' }] },
+      { id: 'species20', count: 20, rewards: [{ kind: 'color', id: 'opal' }] },
+      { id: 'species25', count: 25, rewards: [{ kind: 'seeds', amount: 200 }, { kind: 'supply', id: 'item.feast', qty: 2 }] },
       {
         id: 'daySpecies',
-        dayOnly: true, // all day species (15): the owl is not required
+        dayOnly: true, // all day species (27): the owl is not required
         rewards: [{ kind: 'seeds', amount: 150 }, { kind: 'title', id: 'ornithologist' }],
       },
     ],
   },
 
-  feeder: { cost: 20, durationMin: 30 },
+  feeder: { cost: 20, durationMin: 30, feastDurationMin: 30 },
 
   nest: {
-    weights: { seeds: 50, treasure: 40, food: 10 },
+    weights: { seeds: 50, treasure: 40, food: 10 }, // 30/60/10 during the weekly challenge 'treasures'
     seedRange: { min: 10, max: 25 },
     treasureRarity: { C: 60, PC: 30, R: 10 },
     treasureRarityBoosted: { C: 60, PC: 30, R: 15 },
     boostLevel: 6,
     duplicateSeeds: 10,
+    unownedMult: 2, // within the drawn rarity, treasures not owned yet weigh x2
   },
+
+  bubbles: { fun: 10 }, // bubble bath: +10 fun on top of the bath
+
+  // Planter (level 9): stage 0 seeded .. 3 in bloom; 1 watering per game day.
+  planter: {
+    stages: 3,
+    growthPerWater: 1, // 2 during the weekly challenge 'garden'
+    waterFun: 2,
+    firstBloom: [{ kind: 'seeds', amount: 30 }],
+    complete: [{ kind: 'seeds', amount: 100 }, { kind: 'title', id: 'greenthumb' }],
+  },
+
+  // Birdhouse (level 15): tits x2 in the orchard once finished, + 5th arrival point.
+  birdhouse: { species: ['visitor.bluetit', 'visitor.greattit'], decor: 'bg.orchard' },
+
+  // Treasures shown next to the nest (slot 1 level 11, slot 2 level 17): +-offsetX around the nest point.
+  display: { offsetX: 18 },
+
+  // Completion of a treasure shelf (shelf 1 keeps the 'collection' swatch, Nacre).
+  treasureShelves: { 2: [{ kind: 'seeds', amount: 150 }, { kind: 'title', id: 'magpie' }] },
+
+  weekly: { periodDays: 7, firstReward: [{ kind: 'seeds', amount: 30 }], repeatReward: [{ kind: 'seeds', amount: 50 }, { kind: 'treasure' }] },
+
+  photo: { scale: 4, hideUiMs: 1000 },
 
   quests: {
     perDay: 3,
@@ -200,11 +284,19 @@ export const TUNING = {
     songNotes: 8,
     songRatios: [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2], // pentatonic on f0 (+ octave)
     songNoteMs: [120, 180, 240],
+    // Music box (v1.1, special.musicbox): generative background music bus.
+    music: 0.25,
+    musicNoteMs: { min: 400, max: 800 },
+    musicPhraseNotes: 8,
+    musicRestSec: { min: 4, max: 8 },
+    musicPitchDiv: 4, // pentatonic of f0 / 4 (two octaves lower)
+    musicMinigameMult: 0.5,
+    musicNightOff: true,
   },
 
   name: { minLen: 1, maxLen: 12, pattern: "^[\\p{L} '\\-]+$" },
 
-  settings: { sfx: 0.7, ambience: 0.3, vibrate: true },
+  settings: { sfx: 0.7, ambience: 0.3, music: 0.25, vibrate: true },
 
   ui: { pricesConfirm: true },
 };

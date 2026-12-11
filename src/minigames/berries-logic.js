@@ -1,12 +1,13 @@
 /**
- * Berry rain — pure rules (GDD §4.4 A), no DOM. Formulas of difficulty come
- * from src/game/minigame-rules.js; numbers from TUNING.berries.
+ * Berry rain — pure rules (GDD §4.4 A, Normal and Défi « Averse »), no DOM.
+ * `B` = berriesParams(mode) of src/game/minigame-rules.js (numbers + fallSpeedAt / spawnIntervalAt).
  */
-import { berriesFallSpeed } from '../game/minigame-rules.js';
 import { pickWeightedKey } from '../game/rng.js';
 
-export const FRUITS = ['raspberry', 'blueberry'];
-export const KINDS = ['raspberry', 'blueberry', 'goldseed', 'leaf', 'pinecone'];
+/** Fruits count for the streak (the cherry exists only in « Averse »). */
+export const FRUITS = ['raspberry', 'blueberry', 'cherry'];
+export const KINDS = ['raspberry', 'blueberry', 'cherry', 'goldseed', 'leaf', 'pinecone'];
+export const isFruit = (kind) => FRUITS.includes(kind);
 
 /** Catch box placement: centred CATCH_DX px ahead of the feet (beak side), CATCH_TOP px above them. */
 export const CATCH_DX = 3;
@@ -29,20 +30,20 @@ export function followStep(x, target, dtSec, { followLerp, maxSpeed }) {
   return x + Math.max(-cap, Math.min(cap, want));
 }
 
-/** Weighted kind (raspberry 45, blueberry 30, goldseed 5, leaf 10, pinecone 10). */
+/** Weighted kind (B.weights: Normal 42/28/5/10/15, Averse 36/26/cherry 6/4/10/18). */
 export function pickKind(rand, weights) {
   return pickWeightedKey(weights, rand);
 }
 
 /**
  * New falling object at time t (s): y = spawnY, x uniform in [spawnX.min, spawnX.max],
- * speed = berriesFallSpeed(t) ± jitter.
+ * speed = B.fallSpeedAt(t) ± jitter.
  */
 export function spawnItem(t, rand, B) {
   const kind = pickKind(rand, B.weights);
   const x = B.spawnX.min + rand() * (B.spawnX.max - B.spawnX.min);
   const jitter = 1 + B.fallSpeed.jitter * (rand() * 2 - 1);
-  return { kind, x, x0: x, y: B.spawnY, vy: berriesFallSpeed(t) * jitter, phase: rand() * Math.PI * 2, age: 0, flip: false };
+  return { kind, x, x0: x, y: B.spawnY, vy: B.fallSpeedAt(t) * jitter, phase: rand() * Math.PI * 2, age: 0, flip: false };
 }
 
 /** Leaves are scenery: they never collide. */
@@ -68,16 +69,16 @@ export function createScore() {
 }
 
 /**
- * Applies a catch. Fruit +1 (and +5 every 10 fruits in a row), golden seed +5,
- * pine cone: stun only (never any point lost). Mutates `s`.
+ * Applies a catch. Fruit +1 (cherry +3), +5 every 10 fruits in a row, golden
+ * seed +5 (not a fruit), pine cone: stun only (never any point lost). Mutates `s`.
  * @returns {{points:number, bonus:number, stun:boolean}}
  */
 export function applyCatch(s, kind, P) {
   let points = 0;
   let bonus = 0;
   let stun = false;
-  if (FRUITS.includes(kind)) {
-    points = P.fruit;
+  if (isFruit(kind)) {
+    points = kind === 'cherry' ? (P.cherry ?? P.fruit) : P.fruit;
     s.streak += 1;
     s.bestStreak = Math.max(s.bestStreak, s.streak);
     if (s.streak % P.streakEvery === 0) bonus = P.streakBonus;
@@ -92,9 +93,9 @@ export function applyCatch(s, kind, P) {
   return { points, bonus, stun };
 }
 
-/** A fruit that reaches the grass resets the streak (nothing else). @returns {boolean} streak reset */
+/** A fruit (cherry included) that reaches the grass resets the streak (nothing else). @returns {boolean} streak reset */
 export function applyMiss(s, kind) {
-  if (!FRUITS.includes(kind)) return false;
+  if (!isFruit(kind)) return false;
   s.missed += 1;
   const had = s.streak > 0;
   s.streak = 0;

@@ -10,7 +10,7 @@
 // gift      rewards claimable once per occurrence (claimEvent)
 // shop      extra shop entries while active: { colors: [...], foods: [...] }
 // fx        scene effects while active (scenes): 'garland', 'snowAlways', 'hearts',
-//           'shootingStars', 'pumpkin', 'cake'
+//           'shootingStars', 'pumpkin', 'cake', 'petalShower' (petals every 0.5 s instead of 2 s)
 // guarantee visitor guaranteed on the first draw in its decors (until observed)
 
 export const CALENDAR_EVENTS = [
@@ -25,6 +25,16 @@ export const CALENDAR_EVENTS = [
     fx: ['garland', 'snowAlways'],
   },
   {
+    id: 'candlemas',
+    name: 'La Chandeleur',
+    kind: 'range',
+    start: { month: 2, day: 2 },
+    end: { month: 2, day: 2 },
+    gift: [{ kind: 'food', id: 'item.crepe', qty: 2 }],
+    shop: { colors: [], foods: ['item.crepe'] },
+    fx: [],
+  },
+  {
     id: 'valentine',
     name: 'Fête des cœurs',
     kind: 'range',
@@ -32,6 +42,15 @@ export const CALENDAR_EVENTS = [
     end: { month: 2, day: 14 },
     gift: [{ kind: 'acc', id: 'acc.neck.heart' }],
     fx: ['hearts'],
+  },
+  {
+    id: 'spring',
+    name: 'Premier jour du printemps',
+    kind: 'range',
+    start: { month: 3, day: 20 },
+    end: { month: 3, day: 22 },
+    gift: [{ kind: 'supply', id: 'seed.sunflower', qty: 1 }, { kind: 'seeds', amount: 30 }],
+    fx: ['petalShower'],
   },
   {
     id: 'swallows',

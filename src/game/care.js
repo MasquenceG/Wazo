@@ -8,6 +8,7 @@ import { getMood } from './mood.js';
 import { addNeed } from './needs.js';
 import { gainFriendship, addFriendshipPoints, isUnlocked, unlockLevel } from './friendship.js';
 import { progressQuests } from './quests.js';
+import { progressWeekly } from './weekly.js';
 import { getVoice } from './voice.js';
 import { gameMonth } from './time.js';
 import { t } from './text.js';
@@ -38,6 +39,7 @@ export function pet(ctx, streakRaw) {
   ev.fun = addNeed(state, 'fun', P.fun);
   ev.friendship = gainFriendship(ctx, 'pet', { radiant });
   progressQuests(ctx, 'pet');
+  progressWeekly(ctx, 'pet');
 }
 
 /** Action feed {food}: food dropped on the bird. Refused (food given back) if satiety >= 95. */
@@ -84,17 +86,31 @@ export function feed(ctx, food) {
     ev.friendship = gainFriendship(ctx, 'meal', { radiant, mult: favorite ? TUNING.friendship.favoriteFoodMult : 1 });
   }
   progressQuests(ctx, 'feed', { food });
+  if (!def.free) progressWeekly(ctx, 'treat', { food });
 }
 
-/** Action bath: +60 cleanliness. Refused ('clean': he dips a foot) if cleanliness >= 90. */
+const BUBBLES = 'item.bubbles';
+
+/**
+ * Action bath: +60 cleanliness. Refused ('clean': he dips a foot) if cleanliness >= 90.
+ * A bubble bath in stock is used by the bath: +10 fun, bubbles: true (fx.bubble).
+ */
 export function bath(ctx) {
   const { state } = ctx;
   const B = TUNING.bath;
   if (state.needs.clean >= B.refuseAbove) return refuse(ctx, 'bath', 'clean', { text: t('care.refused.clean', {}, state) });
   const { radiant } = begin(ctx);
-  const ev = { type: 'bath', clean: 0, friendship: 0 };
+  const bubbles = (state.supplies[BUBBLES] || 0) > 0;
+  const ev = { type: 'bath', clean: 0, friendship: 0, bubbles };
   ctx.events.push(ev);
   ev.clean = addNeed(state, 'clean', B.clean);
+  if (bubbles) {
+    state.supplies[BUBBLES] -= 1;
+    if (state.supplies[BUBBLES] <= 0) delete state.supplies[BUBBLES];
+    ev.fun = addNeed(state, 'fun', TUNING.bubbles.fun);
+    ev.bubblesLeft = state.supplies[BUBBLES] || 0;
+    ev.text = t('care.bubbles', {}, state);
+  }
   ev.friendship = gainFriendship(ctx, 'bath', { radiant });
   progressQuests(ctx, 'bath');
 }
@@ -109,6 +125,7 @@ export function whistle(ctx) {
   ev.fun = addNeed(state, 'fun', TUNING.whistle.fun);
   ev.friendship = gainFriendship(ctx, 'whistle', { radiant });
   progressQuests(ctx, 'whistle');
+  progressWeekly(ctx, 'whistle');
 }
 
 /** Action featherCatch: the feather was caught (max 3 per game). */
@@ -134,14 +151,27 @@ export function featherEnd(ctx) {
   progressQuests(ctx, 'feather');
 }
 
-/** Action trick {trick}: 'dance' (lvl 4) | 'bow' (lvl 6) | 'spin' (lvl 8). */
+/**
+ * Action trick {trick}: dance (4), bow (6), spin (8), concert (13), wave (16), finale (19).
+ * Combo tricks (concert, finale) have no own tag: `combo` = tags played one after the other
+ * (`anim` = the first one), `song` = his 8 notes for the concert, `fx` = particles.
+ */
 export function trick(ctx, id) {
   const { state } = ctx;
   if (!TRICK_BY_ID.has(id)) return refuse(ctx, 'trick', 'unknown');
   if (!isUnlocked(state, `trick.${id}`)) return refuse(ctx, 'trick', 'locked', { level: unlockLevel(`trick.${id}`) });
   begin(ctx);
+  const def = TRICK_BY_ID.get(id);
   const fun = addNeed(state, 'fun', TUNING.trick.fun);
-  ctx.events.push({ type: 'trick', trick: id, anim: id, fun });
+  ctx.events.push({
+    type: 'trick',
+    trick: id,
+    anim: def.combo ? def.combo[0] : id,
+    combo: def.combo ? def.combo.slice() : null,
+    song: def.song ? getVoice(state).song : null,
+    fx: (def.fx || []).slice(),
+    fun,
+  });
   progressQuests(ctx, 'trick', { trick: id });
 }
 
@@ -154,4 +184,5 @@ export function cuddle(ctx, secondsRaw) {
   const seconds = Math.max(0, Number(secondsRaw) || 0);
   const fun = addNeed(state, 'fun', Math.min(C.maxFun, Math.floor(seconds * C.funPerSec)));
   ctx.events.push({ type: 'cuddle', seconds, fun, text: t('care.cuddle', {}, state) });
+  progressQuests(ctx, 'cuddle');
 }

@@ -4,6 +4,7 @@
 
 ### Modifié
 - **Plein écran sur téléphone** (navigateur et application installée) : plus de bandes noires. Le décor remplit la largeur et se prolonge en haut (ciel) et en bas (sol) ; HUD collé en haut de l'écran et barre d'outils en bas, sous l'encoche et au-dessus de la barre d'accueil. Sur PC, bandes sombres sur les côtés comme avant. La photo reste le décor seul en 720×1280. Cache du service worker `wazo-v3`.
+- **Perchoir de départ (Branche de pommier)** : redessiné en vraie branche (écorce, s'affine vers une pointe feuillue, petite pomme) au lieu d'une planche, et rattaché au décor : au Verger, la branche basse du pommier part du tronc et la prolonge ; à la Mare et à la Prairie, elle est attachée à un vieux poteau ; au Rebord, à un pied de perchoir posé sur l'appui ; au Sous-bois, elle sort déjà du chêne. Le rouge-gorge du Verger se pose sur la branche. Cache `wazo-v4`.
 
 ### Ajouté
 - **v1.1, scènes et UI** :

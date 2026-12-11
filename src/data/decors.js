@@ -33,7 +33,7 @@ export const DECORS = [
     price: 0,
     level: 1,
     points: {
-      perch: { x: 104, y: 176 },
+      perch: { x: 104, y: 176 }, // the apple tree's low branch ends at x = 76, where perch.branch carries it on
       ground: { y: 276, xMin: 24, xMax: 156 },
       nest: { x: 40, y: 132 },
       bath: { x: 132, y: 280 },
@@ -44,7 +44,7 @@ export const DECORS = [
       birdhouseRoof: { x: 28, y: 179 }, // ridge of prop.birdhouse:done, 27 px above its base
       visitors: [
         { x: 30, y: 276 },
-        { x: 70, y: 170 },
+        { x: 64, y: 176 }, // on the low branch of the apple tree
         { x: 150, y: 240 },
         { x: 120, y: 276 },
       ],
@@ -62,7 +62,7 @@ export const DECORS = [
     level: 3,
     points: {
       // water from y ~204 to ~262, sandy front bank below, wooden pontoon on the right (deck top y = 236)
-      perch: { x: 56, y: 182 }, // above the reeds, left
+      perch: { x: 56, y: 182 }, // above the reeds, tied to the old post (x 17-25)
       ground: { y: 270, xMin: 98, xMax: 164 }, // front bank
       nest: { x: 150, y: 128 }, // in the trees of the far bank
       bath: { x: 146, y: 284 },
@@ -114,7 +114,7 @@ export const DECORS = [
     price: 700,
     level: 7,
     points: {
-      perch: { x: 60, y: 184 }, // planted in the hillside
+      perch: { x: 60, y: 184 }, // tied to the post planted in the hillside (x 23-29)
       ground: { y: 280, xMin: 16, xMax: 164 },
       nest: { x: 150, y: 200 }, // on top of the fence post (right)
       bath: { x: 108, y: 284 },
@@ -141,7 +141,7 @@ export const DECORS = [
     level: 12,
     particlesMaxY: 200, // season particles drawn only behind the glass
     points: {
-      perch: { x: 100, y: 196 }, // curtain hook
+      perch: { x: 100, y: 196 }, // tied to the perch stand on the sill (x 63-69)
       ground: { y: 262, xMin: 20, xMax: 160 }, // the sill
       nest: { x: 36, y: 150 }, // basket on the shelf
       bath: { x: 140, y: 266 }, // saucer

@@ -10,13 +10,13 @@
  * branch. Season particles are meant to stay behind the glass (y < 200).
  *
  * Scene points (GDD §4.6 / §10.2) — every point lands on something drawn here:
- *   perch (100,196) café rod · ground y 262, x 20..160 (sill) · nest (36,150) shelf
+ *   perch (100,196) perch stand on the sill · ground y 262, x 20..160 (sill) · nest (36,150) shelf
  *   bath (140,266) · pumpkin (70,266) · planter (34,262) · feeder (150,112) right branch
  *   visitors (150,112) right branch, (40,96) left branch, (120,170) / (76,170) fence rail.
  */
 import { Raster, ellipse, polygon, and, rectTest, ellipseTone, bayer } from '../raster.js';
 import { createRng } from '../prng.js';
-import { P, vgrad, cloud, crown, tuft, flower, tint } from './decors.js';
+import { P, vgrad, cloud, crown, tuft, flower, tint, perchPost } from './decors.js';
 
 export const WINDOW_LAYOUT = Object.freeze({
   frame: Object.freeze({ x0: 16, y0: 18, x1: 167, y1: 251 }), // painted window frame (inclusive)
@@ -416,8 +416,24 @@ function paintFull(r) {
   paintShelf(r);
   paintHangingPlant(r);
   paintSill(r, R);
+  paintPerchStand(r);
   paintWainscot(r);
   paintCurtains(r);
+}
+
+/**
+ * Indoor perch stand standing on the sill: perch.branch (perch point (100,196),
+ * rows 195-202, left end at x = 68) is tied to the top of its upright.
+ */
+function paintPerchStand(r) {
+  const foot = Lw.sillTop + 3;
+  perchPost(r, 63, 190, 7, foot - 190, 195, 202, { moss: false });
+  for (let x = 57; x <= 75; x++) {
+    r.set(x, foot - 1, x === 57 || x === 75 ? SILL[3] : SILL[0]);
+    r.set(x, foot, x === 57 || x === 75 ? SILL[3] : SILL[1]);
+    r.set(x, foot + 1, SILL[3]);
+  }
+  r.hline(58, 74, foot - 2, SILL[3]);
 }
 
 function full() {

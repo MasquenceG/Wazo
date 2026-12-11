@@ -28,6 +28,8 @@ Tout le jeu jouable avec des sprites provisoires générés en code (voir [docs/
 - [x] QA navigateur v1.1 (mini-jeux Normal / Défi, paires, concert pendant un mini-jeu, dates secrètes, migration d'une sauvegarde v1.0, journée v1.1 : voir CHANGELOG)
 - [ ] Petites finitions relevées en QA v1.1 : graines non formatées en boutique (« 1823 »), « Annuler » en bouton principal au semis, fleurs de l'écho en l'air sur le Rebord, silhouette d'espèce inconnue rognée dans le carnet, « Vous êtes ici » (vouvoiement), sous-titre du popup de médaille qui répète le nom
 - [x] Plein écran sur téléphone (plus de bandes noires ; zones sûres de l'encoche et de la barre d'accueil)
+- [x] Branche de pommier redessinée et rattachée au décor (tronc, poteau ou pied de perchoir selon le décor)
+- [ ] Perchoirs suspendus (anneau, balançoire) : rien ne les tient encore dans le décor, à prévoir avec le vrai pixel art
 - [ ] Test sur le vrai téléphone (plein écran, partage de la photo, musique, concert)
 
 ## Ensuite : 0.2 — le vrai pixel art

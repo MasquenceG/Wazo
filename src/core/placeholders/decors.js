@@ -147,6 +147,31 @@ function post(r, x, y, w, h) {
   for (let j = 4; j < h - 2; j += 7) r.set(x + 1 + (j % 2), y + j, P.d);
 }
 
+/**
+ * Weathered post the perch branch is tied to (decors without a tree there):
+ * outline, split top with moss, rope ties just above / below the branch rows
+ * [b0, b1] (the perch sprite's left end overlaps the post's right edge).
+ */
+export function perchPost(r, x, y, w, h, b0, b1, { moss = true } = {}) {
+  const top = moss ? (i) => y + [1, 0, 2, 0, 1, 0, 2, 1][i % 8] : () => y;
+  for (let i = 0; i < w; i++) {
+    for (let yy = top(i); yy < y + h; yy++) {
+      let c = P.T;
+      if (i === 0 || i === w - 1 || yy === top(i)) c = P.K;
+      else if (i === 1) c = P.t;
+      else if (i === w - 2) c = P.d;
+      else if ((yy - y) % 9 === 5 && i === 2) c = P.d;
+      r.set(x + i, yy, c);
+    }
+  }
+  if (moss) for (let i = 1; i < w - 1; i++) r.set(x + i, top(i) + 1, i % 3 ? P.V : P.v);
+  else r.hline(x + 1, x + w - 2, y + 1, P.t);
+  for (const yy of [b0 - 2, b1 + 2]) {
+    r.hline(x + 1, x + w - 2, yy, P.y);
+    for (let i = 1; i < w - 1; i += 2) r.set(x + i, yy, P.t);
+  }
+}
+
 function rail(r, x0, x1, y, h = 3) {
   for (let x = x0; x <= x1; x++) {
     r.set(x, y, P.t);
@@ -242,14 +267,28 @@ export function paintOrchard(r) {
     else r.plot([[x, y, P.v], [x + 1, y, P.v], [x, y + 1, P.V], [x + 1, y - 1, P.F]]);
   }
   for (let i = 0; i < 18; i++) flower(r, R.int(70, 178), R.int(150, 220), [P.W, P.W, P.w], P.Y);
-  // apple tree: trunk, fork at (40,132), branch towards (78,171)
+  // apple tree: trunk, fork at (40,132), low branch out to the perch
   const trunk = polygon([
     [2, 320], [4, 304], [12, 296], [18, 250], [20, 200], [22, 160], [18, 120], [10, 70], [22, 66], [30, 116],
     [38, 136], [44, 128], [62, 92], [72, 96], [54, 134], [46, 152], [44, 200], [46, 250], [50, 296], [60, 304], [64, 320],
   ]);
   barkTrunk(r, trunk, [0, 60, 80, 320], 0, R);
-  const branch = polygon([[42, 182], [60, 172], [80, 168], [84, 170], [62, 177], [44, 189]]);
-  barkTrunk(r, branch, [40, 160, 90, 192], 0, R);
+  // The branch leaves the trunk and reaches x = 76, where perch.branch (origin on the
+  // perch point (104,176), so its left end at x = 72, rows 175-182) carries it on:
+  // same thickness, outline rows 174 / 183, light top row, dark two bottom rows.
+  const branch = polygon([[42, 175.6], [52, 176], [64, 174.4], [76.6, 173.8], [76.6, 184.2], [64, 184.8], [52, 188], [42, 191]]);
+  r.fill(branch, (x, y) => {
+    const inTrunk = (xx, yy) => trunk(xx, yy);
+    if (inTrunk(x, y) && inTrunk(x + 2, y)) return undefined; // stays behind the trunk's bark
+    const up = branch(x, y - 1) || inTrunk(x, y - 1);
+    const down = branch(x, y + 1) || inTrunk(x, y + 1);
+    if (!up || !down) return P.K;
+    if (!branch(x, y - 2) && !inTrunk(x, y - 2)) return P.t;
+    if (!branch(x, y + 2) || !branch(x, y + 3)) return P.d;
+    return P.T;
+  }, [40, 170, 80, 194]);
+  r.plot([[54, 183], [55, 183], [56, 183], [66, 180], [67, 180], [49, 186], [50, 186]], P.d);
+  r.plot([[60, 178], [61, 178], [70, 177]], P.t);
   // knot hole and roots shadow
   r.fill(ellipse(32, 238, 3, 4.5), P.K);
   r.fill(ellipse(32.5, 238.5, 1.8, 3), '#1e1418');
@@ -266,8 +305,9 @@ export function paintOrchard(r) {
     if (!canopy(x, y) || !canopy(x + 3, y + 3)) continue;
     r.plot([[x + 1, y, APPLE[1]], [x, y + 1, APPLE[1]], [x + 1, y + 1, APPLE[0]], [x + 2, y + 1, APPLE[1]], [x + 1, y + 2, APPLE[2]], [x + 2, y + 2, APPLE[2]], [x, y + 2, APPLE[1]], [x + 1, y - 1, P.d]]);
   }
-  crown(r, [[86, 164, 7, 5.5], [80, 160, 5, 4]], leafRamp, P.f, R);
-  r.plot([[88, 166, APPLE[1]], [89, 166, APPLE[1]], [88, 167, APPLE[2]], [89, 167, APPLE[2]]]);
+  // a leafy shoot on the low branch, close to the trunk
+  crown(r, [[52, 168, 6, 4.5], [47, 165, 4.5, 3.5]], leafRamp, P.f, R);
+  r.plot([[54, 168, APPLE[1]], [55, 168, APPLE[1]], [54, 169, APPLE[2]], [55, 169, APPLE[2]]]);
   // fallen apples and tall grass at the trunk foot
   r.plot([[70, 300, APPLE[1]], [71, 300, APPLE[0]], [70, 301, APPLE[2]], [71, 301, APPLE[1]], [72, 301, APPLE[2]]]);
   r.plot([[96, 292, APPLE[1]], [97, 292, APPLE[0]], [96, 293, APPLE[2]], [97, 293, APPLE[2]]]);
@@ -336,6 +376,8 @@ export function paintPond(r) {
     r.hline(x - 2, x + 4, dockTop + 25, P.a);
   }
   r.fill((x, y) => x > 116 && y > dockTop + 10 && y < dockTop + 22 && r.is(x, y, P.A), P.N, [116, dockTop + 10, 180, dockTop + 22]);
+  // old post on the far bank: perch.branch (perch point (56,182)) is tied to it, rows 181-188
+  perchPost(r, 17, 174, 9, 32, 181, 188);
   // reeds and cattails (left)
   for (let i = 0; i < 16; i++) {
     const x = R.int(0, 26);
@@ -469,6 +511,8 @@ export function paintMeadow(r) {
   r.line(0, 214, 150, 206, P.S);
   r.line(0, 232, 150, 226, P.S);
   r.vline(156, 198, 261, P.K);
+  // post planted in the hillside, holding the wires: perch.branch (perch point (60,184)) is tied to it, rows 183-190
+  perchPost(r, 23, 177, 7, 62, 183, 190);
   // flowers, bigger near the bottom
   for (let i = 0; i < 70; i++) {
     const y = R.int(236, 318);

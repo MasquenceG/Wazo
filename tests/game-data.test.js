@@ -99,7 +99,7 @@ test('decors: 5 decors with every scene point inside 180x320, planter everywhere
   const orchard = DECORS[0].points;
   assert.deepEqual(orchard.perch, { x: 104, y: 176 });
   assert.deepEqual(orchard.ground, { y: 276, xMin: 24, xMax: 156 });
-  assert.deepEqual(orchard.visitors, [{ x: 30, y: 276 }, { x: 70, y: 170 }, { x: 150, y: 240 }, { x: 120, y: 276 }]);
+  assert.deepEqual(orchard.visitors, [{ x: 30, y: 276 }, { x: 64, y: 176 }, { x: 150, y: 240 }, { x: 120, y: 276 }]);
   assert.deepEqual(orchard.planter, { x: 88, y: 290 });
   assert.deepEqual(orchard.birdhouse, { x: 28, y: 206 });
   // the roof point of the tits sits on the birdhouse sprite (24x32 above its base), never elsewhere

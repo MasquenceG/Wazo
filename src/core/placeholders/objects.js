@@ -94,19 +94,38 @@ export const paintEgg = sprite((L, { tag, i }) => {
 
 export const PERCH_ORIGINS = { branch: { x: 32, y: 13 }, log: { x: 32, y: 11 }, ring: { x: 32, y: 28 }, swing: { x: 32, y: 26 } };
 
+/**
+ * Apple branch: thick on the left (x = 0, rows 12-19: the orchard's painted
+ * branch comes out of the trunk and meets it there, see paintOrchard), tapering
+ * up to a leafy tip on the right; a twig, leaves and a small apple.
+ * Lit from above: light top row, dark two bottom rows.
+ */
+const PERCH_BRANCH = polygon([
+  [0, 12], [14, 12.4], [30, 13], [42, 12.6], [52, 11.2], [60, 9.4], [63.6, 8.8],
+  [63.6, 10.4], [58, 12.2], [50, 14.4], [40, 16.4], [28, 18], [14, 19], [0, 19.6],
+]);
+
 export const paintPerch = {
   branch: sprite((L) => {
-    const b = polygon([[0, 12], [20, 12], [40, 13], [58, 12], [63, 12], [63, 15], [44, 17], [22, 18], [0, 19]]);
-    shade(L, b, WOOD);
-    const twig = polygon([[44, 13], [52, 6], [54, 7], [47, 14]]);
-    shade(L, twig, WOOD);
-    for (const [x, y, a] of [[54, 5, -0.6], [60, 9, 0.5], [12, 22, 0.7], [6, 9, -0.4], [28, 21, 0.3]]) {
-      const lf = ellipse(x, y, 3.8, 2, a);
-      L.fillTone(lf, LEAF, ellipseTone(x, y, 3.8, 2, a));
+    const b = PERCH_BRANCH;
+    L.fillTone(b, WOOD, (x, y) => (!b(x, y - 1) ? 0 : !b(x, y + 1) || !b(x, y + 2) ? 2 : 1));
+    const twig = polygon([[39, 13], [44, 7], [47, 3.6], [48.6, 4.4], [46, 8.4], [42, 13.4]]);
+    L.fillTone(twig, WOOD, (x, y) => (!twig(x - 1, y) ? 0 : 1));
+    const leaves = [[50, 3, -0.5], [43, 5, 0.6], [62, 6.4, -0.3], [57, 7, 0.5], [9, 22, 0.7], [24, 21, 0.25]];
+    for (const [x, y, a] of leaves) {
+      const lf = ellipse(x, y, 3.6, 1.9, a);
+      L.fillTone(lf, LEAF, ellipseTone(x, y, 3.6, 1.9, a));
     }
+    // a small apple hanging under the branch
+    L.vline(48, 15, 17, WOOD[2]);
+    const apple = ellipse(48, 19.6, 2.6, 2.4);
+    L.fillTone(apple, RED, ellipseTone(48, 19.6, 2.6, 2.4));
     return (l) => {
-      for (let x = 4; x < 60; x += 9) l.set(x, 15 + (x % 2), WOOD[2]);
-      l.plot([[56, 6, LEAF[2]], [59, 9, LEAF[2]]]);
+      // bark: short dark grooves along the branch, one knot
+      l.plot([[5, 16], [6, 16], [7, 16], [17, 15], [18, 15], [33, 15], [34, 15], [52, 12]], WOOD[2]);
+      l.plot([[11, 14], [12, 14], [26, 14], [27, 14], [44, 13]], WOOD[0]);
+      l.plot([[22, 16, WOOD[2]], [23, 16, WOOD[2]], [22, 15, WOOD[0]]]);
+      l.plot([[49, 18, WHITE], [50, 3, LEAF[0]], [62, 6, LEAF[0]]]);
     };
   }),
   log: sprite((L) => {

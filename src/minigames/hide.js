@@ -49,7 +49,8 @@ export default {
     const tl = createTimeline();
     const fx = createParticles(host);
     const bird = createBird(host, { x: HOVER.x, y: HOVER.y });
-    const potSpr = host.sprites.getSprite('mg.pot');
+    // v1.2: snowy pots like the props of the day (host.snowCap 0-3; fake hosts without it: plain pots)
+    const potSpr = host.snowCap > 0 && host.sprites.snowCapped ? host.sprites.snowCapped('mg.pot', host.snowCap) : host.sprites.getSprite('mg.pot');
     const contentSpr = {
       snail: SPRITES['mg.snail'] ? host.sprites.getSprite('mg.snail') : pixelSprite(SNAIL_ROWS, SNAIL_PALETTE, 'mg.snail'),
       leaf: host.sprites.getSprite('mg.leaf'),

@@ -9,15 +9,16 @@ import { audio, signatureDuration, melodyDuration } from '../core/audio.js';
 import { drawSprite } from '../core/renderer.js';
 import {
   getBird, getMood, getAmbience, getNeedBubble, pickVisitor, isUnlocked, getVoice, getFeeder,
-  getVisitorCheckSec, isSnowDay, getProps, getTreasures,
+  getVisitorCheckSec, getProps, getTreasures, snowCapLevel,
 } from '../game/store.js';
 import { VISITOR_BY_ID, TRICK_BY_ID } from '../game/catalog.js';
 import { BirdActor, anim, loopFor, call, face, fly, hopTo, wait } from './bird-actor.js';
 import { VisitorActor } from './visitor-actor.js';
 import { Particles } from './particles.js';
 import {
-  drawDecor, drawForeground, drawPerch, drawNest, drawFeeder, drawTint, drawAt, decorDef, perchSway, tagFrame, W,
+  drawDecor, drawForeground, drawPerch, drawNest, drawFeeder, drawTint, drawAt, decorDef, perchSway, tagFrame, W, propCap, propSprite,
 } from './world.js';
+import { prepareSeasonal, isSeasonalReady, seasonKey } from '../core/seasonal.js';
 import { drawHand, drawRing, needIcon } from './mini-art.js';
 import { tt } from '../ui/texts-ui.js';
 import { minutesLeft } from '../ui/format.js';
@@ -27,6 +28,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const GROUND_TAP_Y = 206; // taps below this line call the bird to the ground
 const PLANTER_STAGE_TAG = ['seeded', 'sprout', 'bud']; // stage 3 = the plant id
 const BIRDHOUSE_TAG = { 1: 'planks', 2: 'roof', 3: 'done' };
+const BREATH_VOICES = ['piou', 'chirp', 'trill']; // calls that come with a breath puff in the cold (+ songs)
 
 /** prop.planter tag of the planter prop ({ plant, stage } of getProps). */
 export function planterTag(planter) {
@@ -117,6 +119,26 @@ export class MainScene {
     this.timers.push({ at: this.time + ms, fn });
   }
 
+  /** The bird's voice; in the cold a small puff of breath comes with each call (v1.2). */
+  voice(kind, f0) {
+    audio.voice(kind, f0);
+    if (BREATH_VOICES.includes(kind)) this.breathe();
+  }
+
+  melody(notes, f0) {
+    audio.melody(notes, f0);
+    this.breathe();
+  }
+
+  /** Breath puff in front of the beak (outdoors, cold mornings; never asleep). */
+  breathe() {
+    const b = this.bird;
+    if (!this.amb || !this.amb.breath || !b || b.mode === 'sleep' || this.transition) return;
+    const hd = b.head();
+    const dir = b.flip ? -1 : 1;
+    this.particles.emit('breath', hd.x + dir * 6, hd.y + 2, 1, { vx: dir * 6.7 });
+  }
+
   setDecor(id) {
     this.decorId = id;
     this.decor = decorDef(id);
@@ -166,7 +188,7 @@ export class MainScene {
     if (this.bird.mode === 'sleep') {
       this.bird.mode = null;
       this.bird.interrupt();
-      this.bird.queue(anim('yawn', () => audio.voice('yawn', this.bird.f0)));
+      this.bird.queue(anim('yawn', () => this.voice('yawn', this.bird.f0)));
       return true;
     }
     return false;
@@ -179,16 +201,45 @@ export class MainScene {
   }
 
   refreshAmbience(force = false) {
-    const amb = getAmbience(this.state, this.now);
+    const amb = getAmbience(this.state, this.now, { seasonDate: this.app.seasonOverride || null });
     // Rebord de fenêtre: fine rain on the glass on snowy days
-    amb.rain = amb.ambience === 'window' && isSnowDay(this.state, this.now);
+    amb.rain = amb.ambience === 'window' && amb.particles === 'snow';
     const prev = this.amb;
     this.amb = amb;
+    this.refreshSeason();
     if (this.concert) return; // the concert cuts the ambience; restored at its end
     if (force || !prev || prev.ambience !== amb.ambience || prev.night !== amb.night || prev.season !== amb.season || prev.rain !== amb.rain) {
       audio.ambience(amb.ambience, { night: amb.night, season: amb.season, rain: amb.rain });
     }
     this.app.refreshMusic(amb.night);
+  }
+
+  /**
+   * v1.2: the decor follows the nature of the day. When the key changes (4 h rollover, debug
+   * date) or for a new decor, its version is prepared in background tasks; the previous one
+   * stays shown until it is ready (no hitch, no transition).
+   */
+  refreshSeason() {
+    const nature = this.amb.nature;
+    const ids = [this.decorId, this.decor.fg];
+    const want = `${this.decorId}|${seasonKey(nature)}`;
+    if (this.shownKey === want) return;
+    // new decor (walk: prepared at boot in the background, else painted once now) or already ready
+    const sameDecor = this.shownKey && this.shownKey.startsWith(`${this.decorId}|`);
+    if (!this.shownNature || !sameDecor || ids.every((id) => isSeasonalReady(id, nature))) {
+      this.shownNature = nature;
+      this.shownKey = want;
+      return;
+    }
+    if (this.preparing === want) return;
+    this.preparing = want;
+    prepareSeasonal(ids, nature).then(() => {
+      if (this.preparing !== want) return;
+      this.preparing = null;
+      if (`${this.decorId}|${seasonKey(this.amb.nature)}` !== want) return;
+      this.shownNature = nature;
+      this.shownKey = want;
+    });
   }
 
   // -- tutorial (GDD §2 steps 7-10) -------------------------------------------
@@ -249,16 +300,16 @@ export class MainScene {
           this.particles.emit('heart', head.x, head.y - 4);
           if (ev.melt && this.rub && !this.rub.melted) {
             this.rub.melted = true;
-            audio.voice('trill', b.f0);
+            this.voice('trill', b.f0);
             this.particles.emit('heart', head.x, head.y - 6, 4);
             this.app.ui.toast(tt('care.melt', {}, this.state));
           } else if (ev.tickle && this.rub && !this.rub.tickled) {
             this.rub.tickled = true;
             b.queue(anim('hop'));
-            audio.voice('chirp', b.f0 * 1.15);
+            this.voice('chirp', b.f0 * 1.15);
             this.app.ui.toast(tt('care.tickle', {}, this.state));
           } else if (Math.random() < 0.3) {
-            audio.voice('piou', b.f0 * 1.05);
+            this.voice('piou', b.f0 * 1.05);
           }
           if (this.reunionUntil) this.party();
           if (this.tutorial && this.tutorial.step === 'pet') {
@@ -275,7 +326,7 @@ export class MainScene {
           const crumbs = () => this.particles.emit('crumb', b.x + (b.flip ? -8 : 8), b.drawY - 14, 5);
           b.queue(call(crumbs), loopFor('eat', 3 * 440), call(crumbs));
           if (ev.favorite) {
-            b.queue(anim('happy', () => audio.voice('trill', b.f0)), call(() => this.particles.emit('note', head.x, head.y - 4, 3)));
+            b.queue(anim('happy', () => this.voice('trill', b.f0)), call(() => this.particles.emit('note', head.x, head.y - 4, 3)));
           }
           audio.sfx('pop');
           if (this.tutorial && this.tutorial.step === 'feed') {
@@ -298,7 +349,7 @@ export class MainScene {
           }
           b.interrupt();
           b.queue(anim('happy'));
-          audio.voice('trill', b.f0);
+          this.voice('trill', b.f0);
           this.particles.emit('sparkle', head.x, head.y);
           this.particles.emit('heart', head.x, head.y - 4, 2);
           break;
@@ -313,7 +364,7 @@ export class MainScene {
         case 'levelUp':
           this.celebrate(12);
           b.interrupt();
-          b.queue(anim('happy', () => audio.voice('trill', b.f0)));
+          b.queue(anim('happy', () => this.voice('trill', b.f0)));
           break;
         case 'molt':
           // QA: the level popup hid the shake. The molt plays once no popup is open,
@@ -336,7 +387,7 @@ export class MainScene {
         case 'bloom': {
           const pl = this.planterPos();
           if (pl) this.particles.emit('sparkle', pl.x, pl.y - 16, ev.type === 'bloom' ? 5 : 2);
-          if (ev.type === 'bloom' && !b.busy && b.mode !== 'sleep') b.queue(anim('happy', () => audio.voice('trill', b.f0)));
+          if (ev.type === 'bloom' && !b.busy && b.mode !== 'sleep') b.queue(anim('happy', () => this.voice('trill', b.f0)));
           break;
         }
         case 'birdhouse': {
@@ -364,14 +415,14 @@ export class MainScene {
           break;
         case 'allQuestsDone':
           b.interrupt();
-          b.queue(anim('yawn', () => audio.voice('yawn', b.f0)));
+          b.queue(anim('yawn', () => this.voice('yawn', b.f0)));
           break;
         case 'observed':
           if (this.visitor) {
             const c = this.visitor.center();
             this.particles.emit('sparkle', c.x, c.y - 4, 3);
           }
-          if (!b.busy && b.mode !== 'sleep') b.queue(anim('happy', () => audio.voice('chirp', b.f0)));
+          if (!b.busy && b.mode !== 'sleep') b.queue(anim('happy', () => this.voice('chirp', b.f0)));
           break;
         case 'colorChanged':
         case 'equipped':
@@ -398,7 +449,7 @@ export class MainScene {
           if (ev.action === 'feed' && ev.reason === 'full') {
             b.interrupt();
             b.queue(face(b.x - 10), anim('blink'), face(b.x + 10), anim('blink'));
-            audio.voice('sulk', b.f0);
+            this.voice('sulk', b.f0);
           } else if (ev.action === 'bath' && ev.reason === 'clean') {
             this.runBath(false);
           }
@@ -430,9 +481,9 @@ export class MainScene {
     };
     if (ev.song && ev.song.length) {
       const notes = ev.song.map((n) => [n.degree, n.ms]);
-      b.queue(call((bb) => audio.melody(notes, bb.f0)));
+      b.queue(call((bb) => this.melody(notes, bb.f0)));
     } else {
-      b.queue(call((bb) => audio.voice('chirp', bb.f0)));
+      b.queue(call((bb) => this.voice('chirp', bb.f0)));
     }
     tags.forEach((tag, i) => b.queue(anim(tag, i % 2 === 0 ? burst : null)));
     b.queue(call(burst));
@@ -580,7 +631,7 @@ export class MainScene {
         const ce = a.center();
         this.particles.emit('heart', ce.x, ce.y - 6, 2);
       }
-      audio.voice('trill', b.f0);
+      this.voice('trill', b.f0);
       b.interrupt();
       b.queue(anim('happy'), anim('bow'), anim('happy'));
       this.later(1800, () => c.actors.forEach((a) => a.leave()));
@@ -617,7 +668,7 @@ export class MainScene {
     const b = this.bird;
     b.mode = null;
     b.interrupt();
-    b.queue(anim('happy', () => audio.voice('trill', b.f0)), anim('happy'));
+    b.queue(anim('happy', () => this.voice('trill', b.f0)), anim('happy'));
     this.celebrate(14);
   }
 
@@ -736,7 +787,7 @@ export class MainScene {
     b.interrupt();
     b.queue(
       call((bb) => {
-        audio.melody(notes, bb.f0);
+        this.melody(notes, bb.f0);
         const hd = bb.head();
         this.particles.emit('note', hd.x, hd.y - 2, ev.ownSong ? 4 : 2);
       }),
@@ -808,7 +859,7 @@ export class MainScene {
     const b = this.bird;
     if (!b.busy && b.mode !== 'sleep' && !this.rub && !this.feather) {
       b.queue(face(v.x), anim('blink'));
-      this.later(900, () => audio.voice('chirp', b.f0));
+      this.later(900, () => this.voice('chirp', b.f0));
     }
   }
 
@@ -967,7 +1018,7 @@ export class MainScene {
       if (b.flying) return;
       b.interrupt();
       b.queue(anim('hop'));
-      audio.voice('piou', b.f0);
+      this.voice('piou', b.f0);
       if (this.state.settings.vibrate) audio.vibrate(10);
       return;
     }
@@ -996,7 +1047,7 @@ export class MainScene {
       if (b.mode === 'sleep') return;
       b.interrupt();
       this.goGround(x);
-      audio.voice('chirp', b.f0);
+      this.voice('chirp', b.f0);
     } else if (!b.busy && b.mode !== 'sleep') {
       b.queue(face(x), anim('blink'));
     }
@@ -1014,7 +1065,7 @@ export class MainScene {
       this.poke();
       ui.banner(`${this.state.bird.name} : « ${item.phrase} »`);
       this.saying = this.time + 4000;
-      audio.voice('chirp', b.f0);
+      this.voice('chirp', b.f0);
       if (!b.busy && b.mode !== 'sleep') b.queue(face(shown.pos.x), anim('happy'));
       return true;
     }
@@ -1107,7 +1158,7 @@ export class MainScene {
     const b = this.bird;
     if (this.tutorial || this.transition || this.rub || this.cuddle || this.feather || this.bath || this.concert || this.molt) return;
     if (this.amb.night && b.mode !== 'sleep' && !b.busy && b.where !== 'air' && this.time - this.lastInteraction > TUNING.time.sleepIdleSec * 1000) {
-      b.queue(anim('yawn', () => audio.voice('yawn', b.f0)), call((bb) => {
+      b.queue(anim('yawn', () => this.voice('yawn', b.f0)), call((bb) => {
         bb.mode = 'sleep';
       }));
       return;
@@ -1139,12 +1190,13 @@ export class MainScene {
     const { min, max } = TUNING.bird.idleActionSec;
     this.idleTimer = rnd(min, max) * 1000;
     if (b.mode === 'sulk') {
-      if (Math.random() < 0.3) audio.voice('sulk', b.f0);
+      if (Math.random() < 0.3) this.voice('sulk', b.f0);
       return;
     }
     const w = { ...TUNING.bird.idleWeights };
     if (b.where !== 'ground') w.hop = 0;
     if (getMood(this.state).id !== 'radiant') w.sing = 0;
+    if (!this.amb.puff) w.puff = 0; // v1.2: puffed up only outdoors in the cold
     const total = Object.values(w).reduce((s, v) => s + v, 0);
     let r = Math.random() * total;
     let pick = 'blink';
@@ -1158,10 +1210,11 @@ export class MainScene {
     if (pick === 'blink') b.queue(anim('blink'));
     else if (pick === 'preen') b.queue(anim('preen'));
     else if (pick === 'flip') {
-      if (this.visitor && this.visitor.grounded) b.queue(face(this.visitor.x), anim('blink', () => audio.voice('chirp', b.f0)));
+      if (this.visitor && this.visitor.grounded) b.queue(face(this.visitor.x), anim('blink', () => this.voice('chirp', b.f0)));
       else b.flip = !b.flip;
     } else if (pick === 'hop') b.queue(hopTo(this.clampGroundX(b.x + rnd(-26, 26))));
     else if (pick === 'sing') this.sing();
+    else if (pick === 'puff') b.queue(anim('pet'), anim('pet'), anim('blink')); // fluffed up, eyes half closed: no hearts, no sound
   }
 
   sing() {
@@ -1169,7 +1222,7 @@ export class MainScene {
     const notes = [];
     for (let i = 0; i < 4; i++) notes.push([Math.floor(Math.random() * 5), 160]);
     b.queue(call(() => {
-      audio.melody(notes, b.f0);
+      this.melody(notes, b.f0);
       this.particles.emit('note', b.head().x, b.head().y, 2);
     }), loopFor('sing', 700));
   }
@@ -1210,7 +1263,7 @@ export class MainScene {
     const hd = this.bird.head();
     if (c.purr <= 0) {
       c.purr = 1700;
-      audio.voice('trill', this.bird.f0 * 0.8);
+      this.voice('trill', this.bird.f0 * 0.8);
     }
     if (c.zzz <= 0) {
       c.zzz = 1100;
@@ -1274,7 +1327,8 @@ export class MainScene {
       const every = (amb.particleEverySec || 2) * 1000;
       if (this.emitAcc >= every) {
         this.emitAcc = 0;
-        p.emit(amb.particles === 'petals' ? 'petal' : 'leaf', rnd(-10, 160), -6, 1, season());
+        if (amb.particles === 'petals') p.emit('petal', rnd(-10, 160), -6, 1, season());
+        else p.emit('leaf', rnd(-10, 160), -6, 1, { ...season(), frameTag: amb.leafStage });
       }
     } else if (amb.particles === 'snow') {
       this.emitAcc += dt;
@@ -1285,7 +1339,21 @@ export class MainScene {
     } else if (amb.particles === 'fireflies') {
       const y0 = maxY != null ? 40 : 160;
       const y1 = maxY != null ? maxY - 10 : 270;
-      if (p.count('firefly') < 7 && Math.random() < dt / 700) p.emit('firefly', rnd(20, 160), rnd(y0, y1), 1, maxY != null ? { kill: 'ground', groundY: maxY } : {});
+      if (p.count('firefly') < (amb.fireflyMax ?? 7) && Math.random() < dt / 700) p.emit('firefly', rnd(20, 160), rnd(y0, y1), 1, maxY != null ? { kill: 'ground', groundY: maxY } : {});
+    }
+    // v1.2: breath at rest every 4-7 s, steam over the bath (GDD §4.9)
+    const B = TUNING.season.breath;
+    this.breathAcc = (this.breathAcc ?? rnd(B.everySec[0], B.everySec[1]) * 1000) - dt;
+    if (this.breathAcc <= 0) {
+      this.breathAcc = rnd(B.everySec[0], B.everySec[1]) * 1000;
+      if (!this.bird.flying && this.bird.where !== 'air') this.breathe();
+    }
+    if (amb.steam && this.bath && !this.bath.leaving) {
+      this.steamAcc = (this.steamAcc || 0) + dt;
+      if (this.steamAcc >= TUNING.season.steam.everyMs) {
+        this.steamAcc = 0;
+        p.emit('steam', this.bath.x + rnd(-8, 8), this.bath.y - 8);
+      }
     }
     if (amb.fx.includes('hearts')) {
       this.heartsAcc += dt;
@@ -1328,7 +1396,7 @@ export class MainScene {
     bb.need = nb.need;
     bb.until = this.time + nb.durationSec * 1000;
     bb.next = this.time + nb.everySec * 1000;
-    audio.voice('chirp', this.bird.f0 * 0.9);
+    this.voice('chirp', this.bird.f0 * 0.9);
   }
 
   updateHints() {
@@ -1376,19 +1444,24 @@ export class MainScene {
     const amb = this.amb;
     // v1.1 props: planter, birdhouse (orchard), treasures shown by the nest
     const props = this.transition && !this.transition.switched ? null : getProps(this.state);
-    drawDecor(ctx, this.decorId);
+    // v1.2: the season shown (switches once the version of the day is prepared) and its snow caps
+    const nature = this.shownNature || amb.nature;
+    const cap = snowCapLevel(nature.p.snow);
+    const warm = d.indoor ? amb.windowWarm : 0;
+    const capOf = (id) => propCap(this.decorId, cap, id);
+    drawDecor(ctx, this.decorId, nature, warm);
     if (props && props.birdhouse) {
-      const s = getSprite('prop.birdhouse');
+      const s = propSprite('prop.birdhouse', capOf('prop.birdhouse'));
       drawAt(ctx, s, tagFrame(s, props.birdhouse.tag || BIRDHOUSE_TAG[props.birdhouse.step]), props.birdhouse.pos.x, props.birdhouse.pos.y);
     }
-    drawNest(ctx, this.decorId, this.state.phase === 'play' && !this.state.daily.nestClaimed, t);
+    drawNest(ctx, this.decorId, this.state.phase === 'play' && !this.state.daily.nestClaimed, t, null, cap);
     if (props) {
       for (const it of props.display) drawAt(ctx, getSprite(it.id), 0, it.pos.x, it.pos.y);
     }
-    drawPerch(ctx, this.decorId, this.state.perch, t);
+    drawPerch(ctx, this.decorId, this.state.perch, t, cap);
     // The feeder stands in front of the perch (at the Pond, both overlap).
-    if (this.state.owned.feeder) drawFeeder(ctx, this.decorId, getFeeder(this.state, this.now).active);
-    if (amb.fx.includes('pumpkin')) drawAt(ctx, getSprite('prop.pumpkin'), 0, d.points.pumpkin.x, d.points.pumpkin.y);
+    if (this.state.owned.feeder) drawFeeder(ctx, this.decorId, getFeeder(this.state, this.now).active, cap);
+    if (amb.fx.includes('pumpkin')) drawAt(ctx, propSprite('prop.pumpkin', capOf('prop.pumpkin')), 0, d.points.pumpkin.x, d.points.pumpkin.y);
     if (amb.fx.includes('cake')) {
       const off = amb.fx.includes('pumpkin') ? 22 : 0;
       drawAt(ctx, getSprite('item.cake'), 0, d.points.pumpkin.x + off, d.points.pumpkin.y);
@@ -1404,13 +1477,13 @@ export class MainScene {
     if (v) actors.push({ y: v.y, draw: () => v.render(ctx) });
     if (this.concert) for (const a of this.concert.actors) if (!a.gone) actors.push({ y: a.y, draw: () => a.render(ctx) });
     if (props && props.planter) {
-      const s = getSprite('prop.planter');
+      const s = propSprite('prop.planter', capOf('prop.planter'));
       const pl = props.planter;
       actors.push({ y: pl.pos.y, draw: () => drawAt(ctx, s, tagFrame(s, planterTag(pl)), pl.pos.x, pl.pos.y) });
     }
     actors.sort((a, b) => a.y - b.y).forEach((a) => a.draw());
     if (this.feather) this.renderFeather(ctx);
-    drawForeground(ctx, this.decorId);
+    drawForeground(ctx, this.decorId, nature, warm);
     this.particles.render(ctx, 'world');
     drawTint(ctx, amb.tint);
     if (this.concert) {

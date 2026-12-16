@@ -13,6 +13,8 @@
  * (ui.mood, ui.icons, prop.nest, prop.planter...) are selected by tag name.
  * v1.1 adds the 53 sprites of the GDD §6 "Nouveaux sprites v1.1" table and the
  * bird tag `wave` (sizes, tags, groups and priorities as listed there).
+ * v1.2 (real seasons): `seasonal: true` on bg / fg (painter gets `season`), 30 seasonal
+ * layers (`layerOf`, no `paint`, group 'seasons'), `mg.snowflake`, `fx.leaf` golden / russet.
  */
 import { paintBird, BIRD_ANIMS, BIRD_FEET } from '../core/placeholders/bird.js';
 import { visitorPainter, VISITOR_IDS, VISITOR_P3, VISITOR_ANIMS, VISITOR_FEET } from '../core/placeholders/visitors.js';
@@ -68,15 +70,45 @@ for (const id of VISITOR_IDS) {
   S[`visitor.${id}`] = entry(24, 24, VISITOR_ANIMS, visitorPainter(id), { group: 'visitors', prio, origin: VISITOR_FEET });
 }
 
-// Decors and foregrounds (v1.1: the "Rebord" window decor, level 12)
+// Decors and foregrounds (v1.1: the "Rebord" window decor, level 12).
+// v1.2 seasonal: their painter gets the SeasonState of the day (`season`, null = summer of reference).
 for (const id of ['orchard', 'pond', 'woods', 'meadow']) {
-  S[`bg.${id}`] = single(180, 320, DECOR_PAINTERS[id], { group: 'decors', prio: id === 'orchard' ? 'P1' : 'P2' });
+  S[`bg.${id}`] = single(180, 320, DECOR_PAINTERS[id], { group: 'decors', prio: id === 'orchard' ? 'P1' : 'P2', seasonal: true });
 }
-S['bg.window'] = single(180, 320, paintWindow, { group: 'decors', prio: 'P2' });
+S['bg.window'] = single(180, 320, paintWindow, { group: 'decors', prio: 'P2', seasonal: true });
 for (const id of ['orchard', 'pond', 'woods', 'meadow']) {
-  S[`fg.${id}`] = single(180, 64, paintForeground(id), { group: 'decors', prio: 'P3' });
+  S[`fg.${id}`] = single(180, 64, paintForeground(id), { group: 'decors', prio: 'P3', seasonal: true });
 }
-S['fg.window'] = single(180, 64, paintWindowForeground, { group: 'decors', prio: 'P3' });
+S['fg.window'] = single(180, 64, paintWindowForeground, { group: 'decors', prio: 'P3', seasonal: true });
+
+/**
+ * Seasonal layer of the real pixel art (v1.2, GDD §6, TECH.md): no placeholder painter;
+ * used only over a real base; absent from the manifest → generated fallback or nothing.
+ */
+export function layer(id, w, h, { of, layer: name, tags, prio }) {
+  const { frames, tags: tg } = anim(tags.map((t) => [t, 1, 1000]));
+  return { frameW: w, frameH: h, frames, tags: tg, layerOf: of, layer: name, group: 'seasons', prio };
+}
+const SEASON_LAYER_LIST = [
+  ['bg.orchard', 'snow', ['light', 'deep'], 'P1'], ['bg.orchard', 'bare', ['thin', 'bare'], 'P1'],
+  ['bg.window', 'snow', ['light', 'deep'], 'P2'], ['bg.window', 'bare', ['thin', 'bare'], 'P2'],
+  ['bg.pond', 'snow', ['light', 'deep'], 'P2'], ['bg.pond', 'bare', ['thin', 'bare'], 'P2'],
+  ['bg.woods', 'snow', ['light', 'deep'], 'P2'], ['bg.woods', 'bare', ['thin', 'bare'], 'P2'],
+  ['bg.meadow', 'snow', ['light', 'deep'], 'P2'], ['bg.pond', 'ice', ['rim', 'sheet'], 'P2'],
+  ['bg.orchard', 'flowers', ['bulbs', 'spring', 'summer'], 'P2'], ['bg.orchard', 'fruit', ['blossom', 'green', 'red', 'windfall'], 'P2'],
+  ['bg.window', 'frost', ['frost'], 'P3'],
+  ['bg.pond', 'flowers', ['spring', 'summer'], 'P3'], ['bg.woods', 'flowers', ['bulbs', 'spring'], 'P3'],
+  ['bg.meadow', 'flowers', ['bulbs', 'spring', 'summer'], 'P3'], ['bg.window', 'flowers', ['spring', 'summer'], 'P3'],
+  ['bg.window', 'fruit', ['blossom'], 'P3'],
+  ['bg.orchard', 'autumn', ['fallen'], 'P3'], ['bg.pond', 'autumn', ['fallen'], 'P3'],
+  ['bg.woods', 'autumn', ['fallen', 'mushrooms', 'berries'], 'P3'], ['bg.window', 'autumn', ['fallen', 'berries'], 'P3'],
+  ['bg.orchard', 'frost', ['frost'], 'P3'], ['bg.pond', 'frost', ['frost'], 'P3'], ['bg.woods', 'frost', ['frost'], 'P3'], ['bg.meadow', 'frost', ['frost'], 'P3'],
+  ['fg.orchard', 'snow', ['light', 'deep'], 'P3'], ['fg.pond', 'snow', ['light', 'deep'], 'P3'],
+  ['fg.woods', 'snow', ['light', 'deep'], 'P3'], ['fg.meadow', 'snow', ['light', 'deep'], 'P3'],
+];
+for (const [of, name, tags, prio] of SEASON_LAYER_LIST) {
+  S[`${of}.${name}`] = layer(`${of}.${name}`, 180, of.startsWith('fg.') ? 64 : 320, { of, layer: name, tags, prio });
+}
 
 // Perches (origin = where the feet go; x <= 32 so that no perch overlaps a feeder)
 for (const id of ['branch', 'log', 'ring', 'swing']) {
@@ -126,6 +158,7 @@ for (const id of TREASURE_IDS_V11) S[`treasure.${id}`] = single(16, 16, paintTre
 
 // Mini-games
 for (const id of ['raspberry', 'blueberry', 'goldseed', 'leaf', 'pinecone']) S[`mg.${id}`] = single(12, 12, paintMg[id], { group: 'minigames', prio: 'P2' });
+S['mg.snowflake'] = single(12, 12, paintMg.snowflake, { group: 'minigames', prio: 'P2' }); // v1.2: berries game in winter
 S['mg.cherry'] = single(12, 12, paintMgCherry, { group: 'minigames', prio: 'P2' });
 S['mg.flower'] = entry(32, 32, [['off', 1, 1000], ['on', 1, 1000]], paintFlower, { group: 'minigames', prio: 'P2', recolor: true });
 S['mg.pot'] = entry(32, 32, [['closed', 1, 1000], ['lifted', 1, 1000]], paintPot, { group: 'minigames', prio: 'P3' });
@@ -133,7 +166,8 @@ S['mg.pot'] = entry(32, 32, [['closed', 1, 1000], ['lifted', 1, 1000]], paintPot
 S['mg.card'] = entry(36, 44, [['back', 1, 1000], ['flip', 2, 60], ['front', 1, 1000]], paintMgCard, { group: 'minigames', prio: 'P2' });
 
 // Particles
-for (const id of ['heart', 'note', 'zzz', 'leaf', 'petal']) S[`fx.${id}`] = single(8, 8, paintFx[id], { group: 'fx', prio: id === 'heart' || id === 'note' ? 'P1' : 'P2' });
+for (const id of ['heart', 'note', 'zzz', 'petal']) S[`fx.${id}`] = single(8, 8, paintFx[id], { group: 'fx', prio: id === 'heart' || id === 'note' ? 'P1' : 'P2' });
+S['fx.leaf'] = entry(8, 8, [['golden', 1, 1000], ['russet', 1, 1000]], paintFx.leaf, { group: 'fx', prio: 'P3' }); // v1.2: 2 frames (GDD §6 v1.2: P3)
 S['fx.sparkle'] = entry(8, 8, [['idle', 3, 80]], paintFx.sparkle, { group: 'fx', prio: 'P2' });
 for (const id of ['drop', 'snow', 'firefly']) S[`fx.${id}`] = single(4, 4, paintFx[id], { group: 'fx', prio: 'P2' });
 S['fx.bubble'] = single(6, 6, paintFx.bubble, { group: 'fx', prio: 'P3' });
@@ -151,4 +185,4 @@ S['ui.icons'] = entry(16, 16, UI_ICON_TAGS.map((t) => [t, 1, 1000]), paintUiIcon
 export const SPRITES = Object.freeze(S);
 
 /** Display order of the groups (debug gallery). */
-export const SPRITE_GROUPS = ['bird', 'egg', 'visitors', 'decors', 'perches', 'props', 'items', 'accessories', 'treasures', 'minigames', 'fx', 'ui'];
+export const SPRITE_GROUPS = ['bird', 'egg', 'visitors', 'decors', 'perches', 'props', 'items', 'accessories', 'treasures', 'minigames', 'fx', 'ui', 'seasons'];

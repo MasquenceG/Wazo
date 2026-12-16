@@ -96,18 +96,21 @@ export function inDateRange(month, day, start, end) {
   return s <= e ? md >= s && md <= e : md >= s || md <= e;
 }
 
-/** Season of the game day: 'spring' | 'summer' | 'autumn' | 'winter' (fixed dates, GDD §4.9). */
+/**
+ * Season of the game day: 'spring' | 'summer' | 'autumn' | 'winter'. v1.2: meteorological
+ * calendar (GDD §4.9): winter = December-February, spring = March-May, summer = June-August,
+ * autumn = September-November.
+ */
 export function getSeason(now) {
-  const { month, day } = parseDayKey(dayKey(now));
-  return seasonOf(month, day);
+  return seasonOf(parseDayKey(dayKey(now)).month);
 }
 
-export function seasonOf(month, day) {
+/** Meteorological season of a month (1-12); TUNING.time.seasons = start month of each season. */
+export function seasonOf(month) {
   const s = TUNING.time.seasons;
-  const md = monthDay(month, day);
-  if (md >= monthDay(s.spring.month, s.spring.day) && md < monthDay(s.summer.month, s.summer.day)) return 'spring';
-  if (md >= monthDay(s.summer.month, s.summer.day) && md < monthDay(s.autumn.month, s.autumn.day)) return 'summer';
-  if (md >= monthDay(s.autumn.month, s.autumn.day) && md < monthDay(s.winter.month, s.winter.day)) return 'autumn';
+  if (month >= s.spring && month < s.summer) return 'spring';
+  if (month >= s.summer && month < s.autumn) return 'summer';
+  if (month >= s.autumn && month < s.winter) return 'autumn';
   return 'winter';
 }
 

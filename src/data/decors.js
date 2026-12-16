@@ -22,6 +22,10 @@
 // thumb: top-left corner of the 60x60 crop used as the decor card in the Walk panel.
 // ambience: key of the generative ambience loop (src/core/audio.js).
 // particlesMaxY: season particles drawn only above this y (window: behind the glass).
+// v1.2 (real seasons, GDD §4.9): indoor (Rebord: no breath, no puffed bird, warm veil, only the
+// feeder gets a snow cap) ; regions = shapes the season fallbacks of the real pixel art need
+// (docs/TECH.md): glass = the 4 window panes [x0, y0, x1, y1] (inclusive), openWater = the
+// pond's ice-free pocket (ellipse).
 
 export const DECORS = [
   {
@@ -77,6 +81,7 @@ export const DECORS = [
       ],
       pots: { y: 280, xMin: 20, xMax: 170 }, // front bank, below the water
     },
+    regions: { openWater: { cx: 88, cy: 234, rx: 15, ry: 5 } }, // never frozen (moorhen, grebe)
     thumb: { x: 20, y: 200 },
   },
   {
@@ -140,6 +145,8 @@ export const DECORS = [
     price: 2000,
     level: 12,
     particlesMaxY: 200, // season particles drawn only behind the glass
+    indoor: true, // v1.2: the warm corner (no breath, no puffed bird; only the feeder, outside, gets snow)
+    regions: { glass: [[21, 23, 89, 127], [94, 23, 162, 127], [21, 132, 89, 195], [94, 132, 162, 195]] }, // WINDOW_LAYOUT panes
     points: {
       perch: { x: 100, y: 196 }, // tied to the perch stand on the sill (x 63-69)
       ground: { y: 262, xMin: 20, xMax: 160 }, // the sill

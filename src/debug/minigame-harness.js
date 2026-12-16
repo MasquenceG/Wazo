@@ -7,11 +7,16 @@
  * HTML HUD, raw result + base seeds + Replay, host.mode, a fake collection (N
  * observed species, default 5, + 3 treasures + 4 foods), host.signature() from
  * src/data/visitors.js and host.weeklyEffect (effect of a src/data/weekly.js
- * theme, e.g. &weekly=berries ; none by default).
+ * theme, e.g. &weekly=berries ; none by default). v1.2: &season=01-15|winter|… (Verger,
+ * pots and snowflake of that date; default: today).
  * Keyboard: P = pause / resume. Debug handle: window.wazo.minigame.
  */
 import { createScreen, clear, drawSprite, drawAnchored, drawShadow } from '../core/renderer.js';
 import { loadAssets, getSprite, getRecolored, getAnchor } from '../core/assets.js';
+import { configureSeasonal, getSeasonalSprite, snowCapped } from '../core/seasonal.js';
+import { SEASON_KEY_COLORS, SEASON_LAYERS, SEASON_LAYER_ORDER } from '../data/seasons.js';
+import { seasonState, parseSeasonDate } from '../game/seasons.js';
+import { snowCapLevel } from '../game/ambience.js';
 import { createGestures } from '../core/input.js';
 import { audio } from '../core/audio.js';
 import { startLoop } from '../core/loop.js';
@@ -120,7 +125,11 @@ export default async function run({ canvas, ui }) {
   }
 
   // -- fake host (Contract 3) --------------------------------------------
-  const bg = getSprite(DECOR);
+  // v1.2: Verger of the day (or of `&season=…`), snowy pots, winter snowflake
+  configureSeasonal({ keyColors: SEASON_KEY_COLORS, layers: SEASON_LAYERS, layerOrder: SEASON_LAYER_ORDER, regions: {} });
+  const forcedSeason = params.get('season');
+  const season = seasonState(Date.now(), { date: forcedSeason && parseSeasonDate(forcedSeason) ? forcedSeason : null });
+  const bg = getSeasonalSprite(DECOR, season);
   const birdSprite = getRecolored('bird', robeRamps(ROBE));
   const feet = TUNING.bird.feet;
   const state = { game: null, paused: false, endCalls: 0, results: [] };
@@ -129,6 +138,8 @@ export default async function run({ canvas, ui }) {
     width: screen.width,
     height: screen.height,
     decor: DECOR,
+    season,
+    snowCap: snowCapLevel(season.p.snow),
     drawBackground(c) {
       clear(c, '#000');
       drawSprite(c, bg, 0, 0, 0);
@@ -152,7 +163,7 @@ export default async function run({ canvas, ui }) {
         if (id) drawAnchored(c, getSprite(id), getAnchor(birdSprite, frame, slot), x, y, flip, { birdW: birdSprite.frameW });
       }
     },
-    sprites: { getSprite, getRecolored },
+    sprites: { getSprite, getRecolored, snowCapped },
     audio,
     tuning: TUNING,
     rand: Math.random,

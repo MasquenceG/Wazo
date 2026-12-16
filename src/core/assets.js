@@ -9,7 +9,9 @@
  *   await loadAssets(SPRITES, { base: './assets/' })
  *   getSprite(id)          → { id, frameW, frameH, frames:[{ms}], tags:{name:{from,to,dir}}, image, anchors, origin, source }
  *   getRecolored(id, ramps) (ramps = { body:[l,m,d], wing, belly, accent }, hex)
- *   spriteDataURL(id, frame = 0, ramps?)   frame = index or tag name
+ *   spriteDataURL(id, frame = 0, ramps?, season?)   frame = index or tag name; season: version of the day
+ * v1.2: seasonal layers (`layerOf` entries, no painter) absent from the manifest are empty
+ * sprites (source 'absent'); seasonal versions of bg / fg: src/core/seasonal.js.
  */
 import { extractAnchors, recolorPixels, rampsKey, tagMap, tagList } from './pixels.js';
 import { Raster } from './raster.js';
@@ -56,17 +58,21 @@ function toCanvas(data, w, h) {
 // Pure helpers (exported for tests)
 // ---------------------------------------------------------------------------
 
-/** Paints every frame of a registry entry into a strip. → { data, width, height } */
-export function paintPlaceholder(def, id = '?') {
+/**
+ * Paints every frame of a registry entry into a strip. → { data, width, height }
+ * Seasonal entries (v1.2, `seasonal: true`) also get `season` (SeasonState or null) in the context.
+ */
+export function paintPlaceholder(def, id = '?', season = null) {
   const n = def.frames.length;
   const r = new Raster(def.frameW * n, def.frameH);
+  if (typeof def.paint !== 'function') return { data: r.data, width: r.width, height: r.height }; // seasonal layer: no painter
   const tags = tagList(def.tags);
   for (let f = 0; f < n; f++) {
     const t = tags.find((tg) => f >= tg.from && f <= tg.to);
     try {
-      def.paint(r.view(f * def.frameW, 0, def.frameW, def.frameH), {
-        frame: f, tag: t ? t.name : null, i: t ? f - t.from : f, n: t ? t.to - t.from + 1 : n,
-      });
+      const info = { frame: f, tag: t ? t.name : null, i: t ? f - t.from : f, n: t ? t.to - t.from + 1 : n };
+      if (def.seasonal) info.season = season;
+      def.paint(r.view(f * def.frameW, 0, def.frameW, def.frameH), info);
     } catch (err) {
       warnOnce(`paint:${id}:${f}`, `[assets] peintre de ${id} (frame ${f}) en erreur : ${err && err.message}`);
     }
@@ -224,7 +230,11 @@ export function getSprite(id) {
   let s = store.entries.get(id);
   if (s) return s;
   const def = store.registry[id];
-  if (def) {
+  if (def && def.layerOf) {
+    // v1.2 seasonal layer absent from the manifest: empty (transparent), no warning (fallbacks: src/core/seasonal.js)
+    s = buildSprite(id, def, paintPlaceholder(def, id), { source: 'absent', def: { anchors: false } });
+    store.info.set(id, { source: 'absent', warnings: [] });
+  } else if (def) {
     s = buildSprite(id, def, paintPlaceholder(def, id), { source: 'placeholder', def });
     store.info.set(id, { source: 'placeholder', warnings: [] });
   } else {
@@ -261,12 +271,34 @@ export function getAnchor(sprite, frame, slot) {
   return (a && a[slot]) || null;
 }
 
-/** PNG data URL of one frame (index or tag name), for HTML icons. Cached. */
-export function spriteDataURL(id, frame = 0, ramps = null) {
-  const key = `${id}|${frame}|${rampsKey(ramps)}`;
+/** Registry entry of an id (or null). */
+export function getSpriteDef(id) {
+  return store.registry[id] || null;
+}
+
+/** True if the id was loaded from a real PNG (manifest). */
+export function isRealSprite(id) {
+  return (store.info.get(id) || {}).source === 'real' && store.entries.has(id);
+}
+
+// v1.2: seasonal versions (src/core/seasonal.js registers itself here: no import cycle).
+let seasonalResolver = null;
+export function setSeasonalResolver(fn) {
+  seasonalResolver = typeof fn === 'function' ? fn : null;
+  for (const k of [...store.dataUrls.keys()]) if (k.includes('|@')) store.dataUrls.delete(k);
+}
+
+/**
+ * PNG data URL of one frame (index or tag name), for HTML icons. Cached.
+ * season (v1.2): SeasonState → the version of the day of a seasonal sprite (Walk / Shop thumbnails).
+ */
+export function spriteDataURL(id, frame = 0, ramps = null, season = null) {
+  const def = store.registry[id];
+  const seasonal = !!(season && seasonalResolver && def && def.seasonal);
+  const key = `${id}|${frame}|${rampsKey(ramps)}${seasonal ? `|@${season.key}${season.forced ? '!' : ''}` : ''}`;
   const cached = store.dataUrls.get(key);
   if (cached) return cached;
-  const s = ramps ? getRecolored(id, ramps) : getSprite(id);
+  const s = seasonal ? seasonalResolver(id, season) : ramps ? getRecolored(id, ramps) : getSprite(id);
   let f = typeof frame === 'string' ? (s.tags[frame] ? s.tags[frame].from : 0) : frame | 0;
   f = Math.max(0, Math.min(s.frames.length - 1, f));
   const c = makeCanvas(s.frameW, s.frameH);

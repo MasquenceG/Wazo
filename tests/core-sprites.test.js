@@ -54,9 +54,26 @@ for (const d of ['orchard', 'pond', 'woods', 'meadow', 'window']) {
 for (const p of ['branch', 'log', 'ring', 'swing', 'teacup', 'cherry', 'moon']) OTHERS[`perch.${p}`] = [64, 32, 1];
 for (const i of ['seedmix', 'apple', 'sunflower', 'raspberry', 'suet', 'cookie', 'cake', 'feast', 'bubbles', 'crepe']) OTHERS[`item.${i}`] = [16, 16, 1];
 for (const i of ['sunflower', 'teasel', 'holly', 'elder']) OTHERS[`seed.${i}`] = [16, 16, 1];
-for (const m of ['raspberry', 'blueberry', 'goldseed', 'leaf', 'pinecone']) OTHERS[`mg.${m}`] = [12, 12, 1];
-for (const f of ['heart', 'note', 'zzz', 'leaf', 'petal']) OTHERS[`fx.${f}`] = [8, 8, 1];
+for (const m of ['raspberry', 'blueberry', 'goldseed', 'leaf', 'pinecone', 'snowflake']) OTHERS[`mg.${m}`] = [12, 12, 1];
+for (const f of ['heart', 'note', 'zzz', 'petal']) OTHERS[`fx.${f}`] = [8, 8, 1];
+OTHERS['fx.leaf'] = [8, 8, { golden: [1], russet: [1] }]; // v1.2
 for (const f of ['drop', 'snow', 'firefly']) OTHERS[`fx.${f}`] = [4, 4, 1];
+
+// GDD §6 « Variantes et calques saisonniers (v1.2) »: [id, tags, prio]
+const SEASON_LAYERS_V12 = [
+  ['bg.orchard.snow', ['light', 'deep'], 'P1'], ['bg.orchard.bare', ['thin', 'bare'], 'P1'],
+  ['bg.window.snow', ['light', 'deep'], 'P2'], ['bg.window.bare', ['thin', 'bare'], 'P2'],
+  ['bg.pond.snow', ['light', 'deep'], 'P2'], ['bg.pond.bare', ['thin', 'bare'], 'P2'],
+  ['bg.woods.snow', ['light', 'deep'], 'P2'], ['bg.woods.bare', ['thin', 'bare'], 'P2'], ['bg.meadow.snow', ['light', 'deep'], 'P2'],
+  ['bg.pond.ice', ['rim', 'sheet'], 'P2'], ['bg.orchard.flowers', ['bulbs', 'spring', 'summer'], 'P2'],
+  ['bg.orchard.fruit', ['blossom', 'green', 'red', 'windfall'], 'P2'],
+  ['bg.window.frost', ['frost'], 'P3'], ['bg.pond.flowers', null, 'P3'], ['bg.woods.flowers', null, 'P3'], ['bg.meadow.flowers', null, 'P3'],
+  ['bg.window.flowers', null, 'P3'], ['bg.window.fruit', ['blossom'], 'P3'],
+  ['bg.orchard.autumn', null, 'P3'], ['bg.pond.autumn', null, 'P3'], ['bg.woods.autumn', null, 'P3'], ['bg.window.autumn', null, 'P3'],
+  ['bg.orchard.frost', ['frost'], 'P3'], ['bg.pond.frost', ['frost'], 'P3'], ['bg.woods.frost', ['frost'], 'P3'], ['bg.meadow.frost', ['frost'], 'P3'],
+  ['fg.orchard.snow', ['light', 'deep'], 'P3'], ['fg.pond.snow', ['light', 'deep'], 'P3'], ['fg.woods.snow', ['light', 'deep'], 'P3'], ['fg.meadow.snow', ['light', 'deep'], 'P3'],
+];
+const isLayer = (id) => !!(SPRITES[id] && SPRITES[id].layerOf);
 
 // GDD §6 v1.1 priorities (release before 25/12: the two secret-date accessories are P1)
 const PRIO_V11 = {
@@ -89,7 +106,9 @@ test('ids are lowercase and every entry is well formed', () => {
     assert.ok(Number.isInteger(s.frameH) && s.frameH > 0, `${id} frameH`);
     assert.ok(s.frames.length >= 1, `${id} frames`);
     for (const f of s.frames) assert.ok(f.ms > 0, `${id} ms`);
-    assert.equal(typeof s.paint, 'function', `${id} paint`);
+    // v1.2: seasonal layers have no placeholder painter (TECH.md), every other sprite has one
+    if (s.layerOf) assert.equal(s.paint, undefined, `${id} layer without painter`);
+    else assert.equal(typeof s.paint, 'function', `${id} paint`);
     assert.ok(SPRITE_GROUPS.includes(s.group), `${id} group ${s.group}`);
     assert.match(s.prio, /^P[123]$/, `${id} prio`);
     for (const [name, t] of Object.entries(s.tags)) {
@@ -145,7 +164,32 @@ test('other sprites match the GDD table (sizes, tags, frames, ms)', () => {
       if (ms) assert.equal(s.frames[t.from].ms, ms, `${id}:${name} ms`);
     }
   }
-  assert.equal(ids.length, Object.keys(OTHERS).length + accs.length + treasures.length);
+  assert.equal(ids.length, Object.keys(OTHERS).length + accs.length + treasures.length + SEASON_LAYERS_V12.length);
+});
+
+test('v1.2: seasonal decors and the 32 ids of the seasons (2 P1, 11 P2, 19 P3)', () => {
+  for (const d of ['orchard', 'pond', 'woods', 'meadow', 'window']) {
+    assert.equal(SPRITES[`bg.${d}`].seasonal, true, `bg.${d}`);
+    assert.equal(SPRITES[`fg.${d}`].seasonal, true, `fg.${d}`);
+  }
+  assert.equal(SPRITES['mg.snowflake'].prio, 'P2');
+  assert.equal(SPRITES['fx.leaf'].prio, 'P3');
+  const count = { P1: 0, P2: 1, P3: 1 }; // + mg.snowflake and fx.leaf
+  for (const [id, tags, prio] of SEASON_LAYERS_V12) {
+    const s = SPRITES[id];
+    assert.ok(s, `${id} missing`);
+    assert.equal(s.layerOf, id.split('.').slice(0, 2).join('.'), `${id} layerOf`);
+    assert.equal(s.layer, id.split('.')[2], `${id} layer`);
+    assert.equal(s.group, 'seasons');
+    assert.equal(s.prio, prio, `${id} prio`);
+    assert.deepEqual([s.frameW, s.frameH], [180, id.startsWith('fg.') ? 64 : 320], `${id} size`);
+    if (tags) assert.deepEqual(Object.keys(s.tags), tags, `${id} tags`);
+    assert.equal(s.frames.length, Object.keys(s.tags).length, `${id}: one frame per tag`);
+    count[prio]++;
+  }
+  assert.equal(SEASON_LAYERS_V12.length + 2, 32);
+  assert.deepEqual(count, { P1: 2, P2: 11, P3: 19 });
+  assert.equal(Object.keys(SPRITES).filter(isLayer).length, SEASON_LAYERS_V12.length);
 });
 
 test('v1.1: the 53 new ids are registered with the GDD priorities (2 P1, 20 P2, 31 P3)', () => {
@@ -244,7 +288,8 @@ test('every placeholder paints without error, inside its frame, with no partial 
           else if (a !== 0) assert.ok(a === 0x40 && data[i] === 0 && data[i + 1] === 0 && data[i + 2] === 0, `${id} f${f} partial alpha at ${x},${y}`);
         }
       }
-      assert.ok(opaque > 0, `${id} frame ${f} is empty`);
+      if (s.layerOf) assert.equal(opaque, 0, `${id}: a layer has no placeholder`);
+      else assert.ok(opaque > 0, `${id} frame ${f} is empty`);
     }
   }
 });

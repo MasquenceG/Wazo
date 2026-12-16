@@ -6,10 +6,11 @@
 import { TUNING } from '../data/tuning.js';
 import { FOODS } from '../data/items.js';
 import { getSprite, getRecolored } from '../core/assets.js';
+import { snowCapped } from '../core/seasonal.js';
 import { audio } from '../core/audio.js';
-import { getBird, getVoice, weeklyEffect } from '../game/store.js';
+import { getBird, getVoice, weeklyEffect, snowCapLevel, windowWarmAlpha } from '../game/store.js';
 import { VISITOR_BY_ID } from '../game/catalog.js';
-import { drawDecor, drawBird, darken, W, H } from './world.js';
+import { drawDecor, drawBird, darken, decorDef, W, H } from './world.js';
 
 /**
  * What the pairs game may show (Contract 3 host.collection): species observed (first met
@@ -49,6 +50,11 @@ export class MinigameScene {
     const scene = this;
     const look = getBird(this.state);
     const sprite = getRecolored('bird', look.ramps);
+    // v1.2: the season of the day (background, snowy pots, winter snowflake), fixed for the game
+    const season = this.app.natureNow();
+    this.season = season;
+    const snowCap = snowCapLevel(season.p.snow);
+    const indoor = !!decorDef(this.state.decor).indoor;
     return {
       id: this.id,
       // v1.1 (Contract 3): 'normal' | 'challenge' (Défi)
@@ -62,15 +68,17 @@ export class MinigameScene {
       width: W,
       height: H,
       decor: this.state.decor, // current decor id (drawn by drawBackground; Cache-cache places its pots on it)
+      season, // v1.2: SeasonState of the day (season.season: 'winter' → snowflakes in the berries game)
+      snowCap: indoor ? 0 : snowCap, // snow cap level of the props (pots); none inside the Rebord
       drawBackground(ctx) {
-        drawDecor(ctx, scene.state.decor);
+        drawDecor(ctx, scene.state.decor, season, indoor ? windowWarmAlpha(season) : 0);
         darken(ctx, TUNING.minigame.backgroundDarken);
       },
       bird: { sprite, equip: { ...look.equip }, voiceF0: getVoice(this.state).f0, name: look.name, pronoun: look.pronoun },
       drawBird(ctx, footX, footY, frame, { flip = false, shadow = true } = {}) {
         drawBird(ctx, sprite, frame, footX, footY, { flip, equip: look.equip, shadow });
       },
-      sprites: { getSprite, getRecolored },
+      sprites: { getSprite, getRecolored, snowCapped },
       audio,
       tuning: TUNING,
       rand: Math.random,
@@ -206,7 +214,7 @@ export class MinigameScene {
     if (this.instance) {
       this.instance.render(ctx);
     } else {
-      drawDecor(ctx, this.state.decor);
+      drawDecor(ctx, this.state.decor, this.season || null);
       darken(ctx, TUNING.minigame.backgroundDarken);
     }
   }

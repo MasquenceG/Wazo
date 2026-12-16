@@ -2,7 +2,7 @@
 // if a game exists, HTML logo and buttons (Continuer / Commencer, Options).
 
 import { TUNING } from '../data/tuning.js';
-import { getBird, getVoice } from '../game/store.js';
+import { getBird, getVoice, snowCapLevel, windowWarmAlpha } from '../game/store.js';
 import { BirdActor, anim } from './bird-actor.js';
 import { drawDecor, drawForeground, drawPerch, drawNest, drawTint, decorDef } from './world.js';
 
@@ -29,6 +29,7 @@ export class TitleScene {
       this.bird.where = 'perch';
     }
     this.idle = 2500;
+    this.nature = app.natureNow();
   }
 
   enter() {
@@ -66,11 +67,15 @@ export class TitleScene {
   }
 
   render(ctx) {
-    drawDecor(ctx, this.decorId);
-    if (this.played) drawNest(ctx, this.decorId, false, this.time);
-    drawPerch(ctx, this.decorId, this.perchId, this.time);
+    // v1.2: the decor of the day (season computed when the screen opens)
+    const n = this.nature;
+    const cap = snowCapLevel(n.p.snow);
+    const warm = decorDef(this.decorId).indoor ? windowWarmAlpha(n) : 0;
+    drawDecor(ctx, this.decorId, n, warm);
+    if (this.played) drawNest(ctx, this.decorId, false, this.time, null, cap);
+    drawPerch(ctx, this.decorId, this.perchId, this.time, cap);
     if (this.bird) this.bird.render(ctx);
-    drawForeground(ctx, this.decorId);
+    drawForeground(ctx, this.decorId, n, warm);
     drawTint(ctx, TUNING.time.tint.dawn);
   }
 }

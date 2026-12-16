@@ -54,7 +54,8 @@ export const paintFx = {
     '.a......',
     'aaaaa...',
   ], { a: '#6f9be8', b: '#b8d4ff' }),
-  leaf: gridSprite([
+  // v1.2: 2 frames, `golden` (leaf stage before russet) and `russet` (GDD §4.9, Particles)
+  leaf: (r, { tag } = {}) => r.grid([
     '......K.',
     '...KKK..',
     '..KoOK..',
@@ -63,7 +64,7 @@ export const paintFx = {
     '.KOUK...',
     'K.KK....',
     '........',
-  ], { K, o: '#ffd37a', O: '#f29e3b', U: '#b45f2b' }),
+  ], tag === 'russet' ? { K, o: '#f2a452', O: '#d06a30', U: '#96402a' } : { K, o: '#f6d66a', O: '#dca83e', U: '#a6772a' }),
   petal: gridSprite([
     '........',
     '...pp...',

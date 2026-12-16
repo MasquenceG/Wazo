@@ -15,11 +15,12 @@ import { confirmButton, tabs } from './shared.js';
 const QTY_KINDS = new Set(['food', 'supply']);
 const QTY_MAX = 99;
 
-function itemIcon(it) {
+function itemIcon(it, nature = null) {
   if (it.kind === 'color') return swatch(it.ramp, 'big');
   if (it.kind === 'decor') {
     const d = DECOR_BY_ID.get(it.id);
-    const el = h('span', { class: 'decor-thumb mini', style: { backgroundImage: `url(${spriteDataURL(it.id)})` } });
+    // v1.2: crop of the decor of the day
+    const el = h('span', { class: 'decor-thumb mini', style: { backgroundImage: `url(${spriteDataURL(it.id, 0, null, nature)})` } });
     el.style.setProperty('--tx', d ? d.thumb.x + 14 : 0);
     el.style.setProperty('--ty', d ? d.thumb.y + 14 : 0);
     return el;
@@ -67,7 +68,7 @@ export const shopPanel = {
       else if (it.requiresOk === false) status = h('span', { class: 'lock-label' }, pixelImg('lock', { size: 8 }), tt('shop.requiresPrevious', {}, state));
       else status = confirmButton(c, `buy:${it.id}`, tt('shop.buy', { price: total }, state), () => app.act(byQty ? { type: 'buy', id: it.id, qty } : { type: 'buy', id: it.id }), { disabled: state.seeds < total, seeds: true });
       return h('div', { class: `shop-item ${it.locked ? 'locked' : ''} ${it.owned ? 'is-owned' : ''}` },
-        h('div', { class: 'shop-icon' }, itemIcon(it)),
+        h('div', { class: 'shop-icon' }, itemIcon(it, app.natureNow ? app.natureNow() : null)),
         h('div', { class: 'shop-info' },
           h('b', {}, it.name),
           byQty && it.qty ? h('small', {}, tt('shop.inStock', { n: it.qty }, state)) : null,

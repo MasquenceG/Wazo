@@ -13,15 +13,26 @@ export const TUNING = {
       night: { color: '#102040', alpha: 0.45 },
     },
     sleepIdleSec: 60,
-    // Season start dates (month, day), GDD §4.9
-    seasons: {
-      spring: { month: 3, day: 20 },
-      summer: { month: 6, day: 21 },
-      autumn: { month: 9, day: 22 },
-      winter: { month: 12, day: 21 },
+    // Meteorological seasons (v1.2, GDD §4.9): start month of each season (northern hemisphere)
+    seasons: { spring: 3, summer: 6, autumn: 9, winter: 12 },
+    fireflyHours: { from: 19, to: 23 }, // local hours [from, to) while p.fireflies > 0
+    particleEverySec: { petalShower: 0.5 }, // petalShower: event fx 'petalShower' (petals / leaves: `season` below)
+  },
+
+  // Real seasons (v1.2, GDD §4.9): what reads the nature parameters of src/game/seasons.js.
+  // Visual only: no game rule reads them.
+  season: {
+    particles: {
+      petals: { min: 0.15, everySec: [2.6, 1.8] }, // blossom >= 0.15: one petal every 2.6 - 1.8 * blossom s
+      leaves: { min: 0.1, everySec: [3, 1.6] }, // leafDrop >= 0.1: one leaf every 3 - 1.6 * leafDrop s
+      fireflyMax: 7, // at most round(7 * fireflies), in the evening
     },
-    fireflyHours: { from: 19, to: 23 }, // summer, local hours [from, to)
-    particleEverySec: { petals: 2, leaves: 1.5, petalShower: 0.5 }, // petalShower: event fx 'petalShower'
+    snowCap: [0.15, 0.45, 0.75], // prop snow cap level 1 / 2 / 3 from these snow values
+    breath: { cold: 0.5, hours: [7, 11], allDayCold: 0.85, allDayHours: [7, 22], everySec: [4, 7] },
+    puff: { cold: 0.6 }, // autonomous action `puff` (outdoors; weight: bird.idleWeights.puff)
+    steam: { cold: 0.5, everyMs: 350 }, // the bath bowl steams
+    windowWarm: { cold: 0.4, alpha: 0.06 }, // Rebord: warm veil alpha 0.06 * cold from cold 0.4
+    prologueSnow: 0.3, // onboarding: « Un œuf est tombé dans la neige » from this snow value
   },
 
   needs: {
@@ -65,7 +76,7 @@ export const TUNING = {
   bird: {
     callBackSec: 20,
     idleActionSec: { min: 4, max: 8 },
-    idleWeights: { blink: 35, flip: 20, preen: 20, hop: 15, sing: 10 },
+    idleWeights: { blink: 35, flip: 20, preen: 20, hop: 15, sing: 10, puff: 12 }, // puff (v1.2): only outdoors when cold
     feet: { x: 24, y: 46 }, // feet point inside the 48x48 frame
   },
 

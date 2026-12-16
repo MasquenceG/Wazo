@@ -20,6 +20,13 @@ Tout le jeu jouable avec des sprites provisoires générés en code (voir [docs/
 - [x] Mise en ligne : https://masquenceg.github.io/Wazo/ (déployé par GitHub Actions à chaque push sur `main`)
 - [ ] Test sur le vrai téléphone (installation sur l'écran d'accueil, son, sauvegarde persistante sur iOS)
 
+## En cours : v1.2 — saisons réelles
+
+- [x] Calendrier de la nature (`seasonState`, saisons météorologiques), décors et premiers plans de saison, neige, givre, glace, props enneigés, buée, vapeur, mini-jeux et vignettes de saison, outils de débogage
+- [x] Revue visuelle (mobile) des 5 décors aux 8 dates de référence
+- [ ] Vrai pixel art des calques saisonniers (`bg.*.snow`, `bare`, `ice`, `flowers`, `fruit`, `autumn`, `frost`, `fg.*.snow`)
+- [ ] Recette sur le vrai téléphone en décembre
+
 ## En cours : v1.1 — une progression sur 90 jours
 
 - [x] Phase A : logique (20 niveaux, sauvegarde v2, défi de la semaine, modes Défi et médailles, jardinière, nichoir, trésors exposés, concert), sprites placeholders, audio (musique, ambiance fenêtre, séquences)

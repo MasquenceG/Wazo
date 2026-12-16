@@ -32,7 +32,8 @@ import { setColor, equip, setDecor, setPerch, fillFeeder, getFeeder, checkFeeder
 import { pet, feed, bath, whistle, featherCatch, featherEnd, trick, cuddle } from './care.js';
 import { hatch, chooseRobe, setName, placeNest, finishOnboarding, rename, setPronoun, getNameIdea, validateName } from './onboarding.js';
 import { getVoice } from './voice.js';
-import { getAmbience, isSnowDay } from './ambience.js';
+import { getAmbience, isSnowDay, snowCapLevel, windowWarmAlpha } from './ambience.js';
+import { seasonState, seasonLabel } from './seasons.js';
 import { buildWelcome } from './welcome.js';
 import { ensureWeekly, getWeekly, weeklyEffect } from './weekly.js';
 import { sow, water, getPlanter } from './garden.js';
@@ -47,6 +48,8 @@ export { getMood, getLevel, getLevelProgress, isUnlocked, unlockLevel, getQuests
 export { getEligibleVisitors, pickVisitor, getActiveEvents, getVoice, getAmbience, isSnowDay, getCarnet, getFeeder };
 // v1.1
 export { getWeekly, weeklyEffect, getPlanter, getMedals, getHello, concertCast, getVisitorCheckSec, visitorChance };
+// v1.2: real seasons (visual only)
+export { seasonState, seasonLabel, snowCapLevel, windowWarmAlpha };
 export { berriesParams, echoParams, hideParams, pairsParams };
 
 // ---------------------------------------------------------------------------

@@ -21,6 +21,10 @@ const KINDS = {
   fluff: () => ({ sprite: 'acc.head.fluff', vx: rnd(14, 22), vy: rnd(-26, -18), life: 2600, sway: 6, swayHz: 1 }),
   // v1.1: bubble bath (fx.bubble 6x6)
   bubble: () => ({ sprite: 'fx.bubble', vx: rnd(-4, 4), vy: rnd(-18, -10), life: rnd(1400, 2200), sway: 4, swayHz: 1.1 }),
+  // v1.2 (GDD §4.9), no sprite: the bird's breath in the cold (3 px #ffffff α 0.7, forward 6 px,
+  // up 4 px, spreading, gone in 0.9 s; pass vx: −6.7 when he faces left) and the steam of the bath
+  breath: () => ({ color: '#ffffff', alpha0: 0.7, puff: true, vx: 6.7, vy: -4.4, life: 900 }),
+  steam: () => ({ color: '#ffffff', alpha0: 0.5, vx: 0, vy: -rnd(8, 12), life: 1200, sway: 2, swayHz: rnd(0.6, 1) }),
 };
 
 export class Particles {
@@ -79,14 +83,26 @@ export class Particles {
       if (p.blink) alpha *= 0.45 + 0.55 * Math.max(0, Math.sin(p.t / 260 + p.phase));
       const x = p.x + (p.sway ? Math.sin((p.t / 1000) * p.swayHz * Math.PI * 2 + p.phase) * p.sway : 0);
       if (p.color) {
+        if (p.alpha0 != null) alpha = p.alpha0 * (p.puff ? Math.max(0, p.life / p.maxLife) : alpha);
         ctx.globalAlpha = alpha;
         ctx.fillStyle = p.color;
-        ctx.fillRect(Math.round(x), Math.round(p.y), 1, 1);
+        if (p.puff) {
+          // 3 pixels that spread out (1 → 3 px apart) while the puff fades
+          const k = 1 - Math.max(0, p.life / p.maxLife);
+          const sp = 1 + Math.round(2 * k);
+          const dir = p.vx < 0 ? -1 : 1;
+          ctx.fillRect(Math.round(x), Math.round(p.y), 1, 1);
+          ctx.fillRect(Math.round(x + dir * sp), Math.round(p.y - 1), 1, 1);
+          ctx.fillRect(Math.round(x + dir * (sp - 1)), Math.round(p.y + sp - 1), 1, 1);
+        } else {
+          ctx.fillRect(Math.round(x), Math.round(p.y), 1, 1);
+        }
         ctx.globalAlpha = 1;
         continue;
       }
       const sp = getSprite(p.sprite);
-      const frame = p.animMs ? Math.floor(p.t / p.animMs) % sp.frames.length : 0;
+      let frame = p.animMs ? Math.floor(p.t / p.animMs) % sp.frames.length : 0;
+      if (p.frameTag && sp.tags[p.frameTag]) frame = sp.tags[p.frameTag].from; // fx.leaf golden / russet (v1.2)
       drawSprite(ctx, sp, frame, Math.round(x - sp.frameW / 2), Math.round(p.y - sp.frameH / 2), { alpha });
     }
   }

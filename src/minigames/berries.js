@@ -34,8 +34,10 @@ export default {
     const fx = createParticles(host);
     const bird = createBird(host, { x: host.width / 2, y: B.birdFeetY });
     const spr = {};
+    // v1.2: in winter (December-February) the leaf is a snowflake (same role: nothing, it twirls)
+    const winter = !!(host.season && host.season.season === 'winter');
     for (const k of Object.keys(B.weights)) {
-      spr[k] = host.sprites.getSprite(`mg.${k}`);
+      spr[k] = host.sprites.getSprite(k === 'leaf' && winter ? 'mg.snowflake' : `mg.${k}`);
     }
 
     const s = {

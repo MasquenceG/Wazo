@@ -573,6 +573,17 @@ export const paintMg = {
     L.fill(c, (x, y) => ((x + y) % 2 === 0 ? (x < 6 ? '#d09060' : '#9a6038') : '#6a3e22'));
     return null;
   }),
+  // v1.2: the leaf of the berries game in winter (same role: nothing, it twirls), six arms
+  snowflake: sprite((L) => {
+    L.vline(6, 1, 11, '#e8f4fb');
+    L.line(2, 4, 10, 8, '#e8f4fb');
+    L.line(2, 8, 10, 4, '#e8f4fb');
+    L.plot([[5, 2], [7, 2], [5, 10], [7, 10], [3, 3], [3, 9], [9, 3], [9, 9]], '#cfe6f2');
+    L.plot([[6, 1], [6, 11], [2, 4], [10, 8], [2, 8], [10, 4]], '#ffffff');
+    L.fill(ellipse(6, 6, 1.2, 1.2), '#ffffff');
+    L.outline('#5a7aa8');
+    return null;
+  }, { outline: false }),
 };
 
 const KA = KEY_RAMPS.accent;

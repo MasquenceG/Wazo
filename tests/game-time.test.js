@@ -47,19 +47,22 @@ test('periods: dawn 7-9, day 9-19, dusk 19-22, night 22-7', () => {
   assert.equal(at(0), 'night');
 });
 
-test('seasons on fixed dates', () => {
-  const s = (m, d) => getSeason(local(2026, m, d, 12));
-  assert.equal(s(3, 19), 'winter');
-  assert.equal(s(3, 20), 'spring');
-  assert.equal(s(6, 20), 'spring');
-  assert.equal(s(6, 21), 'summer');
-  assert.equal(s(9, 21), 'summer');
-  assert.equal(s(9, 22), 'autumn');
-  assert.equal(s(12, 20), 'autumn');
-  assert.equal(s(12, 21), 'winter');
-  assert.equal(s(1, 15), 'winter');
-  // game day: 21/03 at 2 h is still the 20th... and 20/03 at 2 h still winter
-  assert.equal(getSeason(local(2026, 3, 20, 2)), 'winter');
+test('seasons on fixed dates (v1.2: meteorological calendar, GDD §4.9)', () => {
+  const s = (y, m, d) => getSeason(local(y, m, d, 12));
+  assert.equal(s(2026, 12, 1), 'winter');
+  assert.equal(s(2026, 12, 11), 'winter'); // the PO's acceptance date
+  assert.equal(s(2027, 1, 15), 'winter');
+  assert.equal(s(2027, 2, 28), 'winter');
+  assert.equal(s(2028, 2, 29), 'winter');
+  assert.equal(s(2027, 3, 1), 'spring');
+  assert.equal(s(2027, 5, 31), 'spring');
+  assert.equal(s(2027, 6, 1), 'summer');
+  assert.equal(s(2027, 8, 31), 'summer');
+  assert.equal(s(2027, 9, 1), 'autumn');
+  assert.equal(s(2026, 11, 30), 'autumn');
+  // game day: 01/03 at 3:59 is still 28/02 (winter); it switches at 4 h
+  assert.equal(getSeason(local(2027, 3, 1, 3, 59)), 'winter');
+  assert.equal(getSeason(local(2027, 3, 1, 4, 0)), 'spring');
 });
 
 test('date ranges spanning New Year, day arithmetic, hour windows', () => {

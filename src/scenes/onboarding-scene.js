@@ -7,7 +7,7 @@ import { ROBES } from '../data/colors.js';
 import { getSprite } from '../core/assets.js';
 import { Animator } from '../core/animator.js';
 import { audio } from '../core/audio.js';
-import { getBird, getVoice, getPeriod } from '../game/store.js';
+import { getBird, getVoice, getPeriod, snowCapLevel } from '../game/store.js';
 import { paletteToRamps } from '../game/catalog.js';
 import { BirdActor, anim, call, fly } from './bird-actor.js';
 import { Particles } from './particles.js';
@@ -37,6 +37,7 @@ export class OnboardingScene {
     this.fade = 1;
     this.bird = null;
     this.step = null;
+    this.nature = app.natureNow(); // v1.2: the Verger of the day
   }
 
   get state() {
@@ -47,7 +48,7 @@ export class OnboardingScene {
     const ui = this.app.ui;
     ui.showHud(false);
     ui.closeDrawer();
-    audio.ambience('orchard', { night: getPeriod(this.session.now()) === 'night' });
+    audio.ambience('orchard', { night: getPeriod(this.session.now()) === 'night', season: this.nature.season });
     const phase = this.state.phase;
     if (phase === 'egg') {
       this.goto('prologue');
@@ -68,6 +69,11 @@ export class OnboardingScene {
     this.timers.push({ at: this.time + ms, fn });
   }
 
+  /** v1.2: the egg fell into the snow when there is snow on the ground (GDD §4.9). */
+  prologueKey() {
+    return this.nature.p.snow >= TUNING.season.prologueSnow ? 'onboarding.prologueSnow' : 'onboarding.prologue';
+  }
+
   makeBird(x) {
     const look = getBird(this.state);
     this.bird = new BirdActor({ ramps: look.ramps, equip: look.equip, f0: getVoice(this.state).f0 });
@@ -83,8 +89,8 @@ export class OnboardingScene {
     const st = this.state;
     switch (step) {
       case 'prologue':
-        this.later(700, () => this.step === 'prologue' && ui.banner(tt('onboarding.prologue', { variant: 0 }, st)));
-        this.later(4300, () => this.step === 'prologue' && ui.banner(tt('onboarding.prologue', { variant: 1 }, st)));
+        this.later(700, () => this.step === 'prologue' && ui.banner(tt(this.prologueKey(), { variant: 0 }, st)));
+        this.later(4300, () => this.step === 'prologue' && ui.banner(tt(this.prologueKey(), { variant: 1 }, st)));
         this.later(7800, () => this.step === 'prologue' && this.goto('warm'));
         break;
       case 'warm':
@@ -171,7 +177,7 @@ export class OnboardingScene {
         if (this.stepTime < 3800) {
           this.timers = [];
           this.fade = 0;
-          this.app.ui.banner(tt('onboarding.prologue', { variant: 1 }, this.state));
+          this.app.ui.banner(tt(this.prologueKey(), { variant: 1 }, this.state));
           this.stepTime = 3800;
           this.later(2600, () => this.step === 'prologue' && this.goto('warm'));
         } else {
@@ -307,9 +313,10 @@ export class OnboardingScene {
   }
 
   render(ctx) {
-    drawDecor(ctx, this.decorId);
-    drawPerch(ctx, this.decorId, 'perch.branch', 0);
-    if (this.nest.placed) drawNest(ctx, this.decorId, false, this.time);
+    const cap = snowCapLevel(this.nature.p.snow);
+    drawDecor(ctx, this.decorId, this.nature);
+    drawPerch(ctx, this.decorId, 'perch.branch', 0, cap);
+    if (this.nest.placed) drawNest(ctx, this.decorId, false, this.time, null, cap);
     if (this.step === 'warm' || this.hatching) {
       const need = TUNING.onboarding.hatchHoldSec * 1000;
       const fadeOut = this.egg.visible ? 1 : 0;
@@ -317,7 +324,7 @@ export class OnboardingScene {
     }
     if (this.egg.visible) drawAt(ctx, getSprite('egg'), this.egg.anim.frame, EGG.x, EGG.y);
     if (this.bird) this.bird.render(ctx);
-    drawForeground(ctx, this.decorId);
+    drawForeground(ctx, this.decorId, this.nature);
     // the fallen nest stays in front of the grass so that it can be seen and grabbed
     if (!this.nest.placed) {
       if (this.nest.dragging || this.nestFall) drawAt(ctx, getSprite('prop.nest'), 0, this.nest.x, this.nest.y);

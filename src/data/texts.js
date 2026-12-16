@@ -42,6 +42,8 @@ export const TEXTS = {
 
   onboarding: {
     prologue: ['Cette nuit, le vent a soufflé fort sur le verger…', 'Un œuf est tombé. Il est encore tiède.'],
+    // v1.2: winter prologue (snow >= 0.3 on the day, GDD §4.9)
+    prologueSnow: ['Cette nuit, le vent a soufflé fort sur le verger…', 'Un œuf est tombé dans la neige. Il est encore tiède.'],
     warm: "Garde ton doigt sur l'œuf pour le réchauffer.",
     warmMore: 'Encore un peu…',
     hatched: 'Piou !',

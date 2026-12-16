@@ -8,6 +8,10 @@ import { ACCESSORIES, SPECIALS, SUPPLIES } from '../data/items.js';
 import { DECORS, PERCHES } from '../data/decors.js';
 import { createScreen, clear } from '../core/renderer.js';
 import { loadAssets } from '../core/assets.js';
+import { configureSeasonal, getSeasonalSprite, prepareSeasonal, seasonRegions } from '../core/seasonal.js';
+import { SEASON_KEY_COLORS, SEASON_LAYERS, SEASON_LAYER_ORDER } from '../data/seasons.js';
+import { seasonState, seasonLabel } from '../game/store.js';
+import { parseSeasonDate, doyToMmdd } from '../game/seasons.js';
 import { createGestures } from '../core/input.js';
 import { startLoop } from '../core/loop.js';
 import { audio } from '../core/audio.js';
@@ -62,6 +66,17 @@ export class GameApp {
       }
     }
     this.clock = createClock(() => Date.now(), offset);
+    // v1.2 debug: date of the season rendering only (never saved), `?cheats=1&season=…`
+    this.seasonOverride = null;
+    if (cheats) {
+      const forced = new URLSearchParams(typeof location !== 'undefined' ? location.search : '').get('season');
+      if (forced && parseSeasonDate(forced)) this.seasonOverride = forced;
+    }
+  }
+
+  /** SeasonState of the game day (or of the forced debug date). */
+  natureNow() {
+    return seasonState(this.clock.now(), { date: this.seasonOverride });
   }
 
   // -- boot -------------------------------------------------------------------
@@ -75,6 +90,7 @@ export class GameApp {
     this.ui.showLoading();
     clear(this.screen.ctx, '#2e1d26');
     await loadAssets(SPRITES, { base: './assets/' });
+    configureSeasonal({ keyColors: SEASON_KEY_COLORS, layers: SEASON_LAYERS, layerOrder: SEASON_LAYER_ORDER, regions: seasonRegions(DECORS) });
     audio.autoUnlock(window);
 
     this.gestures = createGestures(this.canvas, this.screen, TUNING.input, {
@@ -124,7 +140,48 @@ export class GameApp {
     }
     this.ui.hideScreen();
     if (this.cheats) this.installCheats();
+    this.prepareSeasons();
     this.showTitle();
+  }
+
+  /**
+   * v1.2: the version of the day of the decor shown first is painted now (≤ 120 ms), the
+   * other decors and foregrounds in background tasks (Walk thumbnails, decor changes).
+   */
+  prepareSeasons() {
+    const nature = this.natureNow();
+    const first = this.session && this.session.state.phase === 'play' ? this.session.state.decor : 'bg.orchard';
+    const firstDef = DECORS.find((d) => d.id === first) || DECORS[0];
+    getSeasonalSprite(firstDef.id, nature);
+    const rest = [firstDef.fg, ...DECORS.filter((d) => d.id !== firstDef.id).flatMap((d) => [d.id, d.fg])];
+    prepareSeasonal(rest, nature);
+    this.updateSeasonBadge();
+  }
+
+  /** Debug badge « Saison forcée : 15/01 » while a season date is forced. */
+  updateSeasonBadge() {
+    let el = document.getElementById('season-badge');
+    if (!this.seasonOverride) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'season-badge';
+      el.style.cssText = 'position:fixed;top:4px;left:4px;z-index:9999;padding:2px 6px;border-radius:4px;'
+        + 'background:rgba(46,29,38,.75);color:#fff6e6;font:11px/1.3 system-ui,sans-serif;pointer-events:none';
+      document.body.append(el);
+    }
+    el.textContent = `Saison forcée : ${seasonLabel(this.natureNow())}`;
+  }
+
+  /** Forces the season rendering date (null = real date) and refreshes the scene. */
+  setSeasonOverride(date) {
+    this.seasonOverride = date && parseSeasonDate(date) ? String(date) : null;
+    this.updateSeasonBadge();
+    if (this.scene && this.scene.refreshAmbience) this.scene.refreshAmbience(true);
+    else if (this.scene) this.scene.nature = this.natureNow();
+    return this.natureNow();
   }
 
   /** Mobile keyboard: no rescale while a text field is focused (renderer untouched). */
@@ -448,6 +505,25 @@ export class GameApp {
       /** The raw save text. */
       save() {
         return serialize(ensure().state);
+      },
+      /**
+       * v1.2: forces the date of the season rendering only ('01-15', '2027-01-15', 'winter'…;
+       * null = real date). Never saved; clock, visitors and events unchanged.
+       */
+      season(date = null) {
+        const n = app.setSeasonOverride(date);
+        return `${seasonLabel(n)} (${n.season})${n.forced ? ' forcée' : ''}`;
+      },
+      /** Scrolls the year from the date shown, `daysPerSec` days a second; seasonTour(0) stops (keeps the date). */
+      seasonTour(daysPerSec = 6) {
+        if (app.seasonTourTimer) clearInterval(app.seasonTourTimer);
+        app.seasonTourTimer = null;
+        const rate = Number(daysPerSec);
+        if (!(rate > 0)) return seasonLabel(app.natureNow());
+        app.seasonTourTimer = setInterval(() => {
+          app.setSeasonOverride(doyToMmdd(Math.floor(app.natureNow().doy) + 1));
+        }, Math.max(16, 1000 / rate));
+        return `tour : ${rate} jour(s) / s`;
       },
     };
     window.wazo = Object.assign(window.wazo || {}, { cheats, app });

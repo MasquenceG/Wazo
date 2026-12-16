@@ -7,7 +7,11 @@
  */
 import { SPRITES, SPRITE_GROUPS } from '../data/sprites.js';
 import { DECORS } from '../data/decors.js';
+import { SEASON_KEY_COLORS, SEASON_LAYERS, SEASON_LAYER_ORDER } from '../data/seasons.js';
 import { loadAssets, getSprite, getRecolored, getSpriteInfo, getAnchor } from '../core/assets.js';
+import { configureSeasonal, getSeasonalSprite, snowCapped, seasonRegions } from '../core/seasonal.js';
+import { seasonState, seasonLabel, doyToMmdd, parseSeasonDate } from '../game/seasons.js';
+import { snowCapLevel } from '../game/ambience.js';
 import { Animator } from '../core/animator.js';
 import { drawSprite, drawAnchored } from '../core/renderer.js';
 import { TINTS, ROBES, robeRamps } from './palettes.js';
@@ -28,7 +32,9 @@ function tagFrame(sprite, tag) {
 const GROUP_NAMES = {
   bird: 'Oiseau', egg: 'Œuf', visitors: 'Visiteurs', decors: 'Décors', perches: 'Perchoirs', props: 'Objets de scène',
   items: 'Aliments', accessories: 'Accessoires', treasures: 'Trésors', minigames: 'Mini-jeux', fx: 'Particules', ui: 'Interface',
+  seasons: 'Calques de saison (vrai pixel art)',
 };
+const SEASON_NAMES = { winter: 'hiver', spring: 'printemps', summer: 'été', autumn: 'automne' };
 const BIRD_PAD = 12; // room above the bird for hats
 const ZONES = ['body', 'wing', 'belly', 'accent'];
 const ZONE_NAMES = { body: 'Plumage', wing: 'Ailes', belly: 'Ventre', accent: 'Crête/joues' };
@@ -49,6 +55,10 @@ export async function startGallery(root = document.body) {
   document.documentElement.classList.add('debug');
   document.body.classList.add('debug');
   const summary = await loadAssets(SPRITES, { base: './assets/' });
+  configureSeasonal({ keyColors: SEASON_KEY_COLORS, layers: SEASON_LAYERS, layerOrder: SEASON_LAYER_ORDER, regions: seasonRegions(DECORS) });
+  // v1.2: day of the year of the seasonal sprites (slider; `&season=…`; default: today)
+  const forced = new URLSearchParams(location.search).get('season');
+  let nature = seasonState(Date.now(), { date: forced && parseSeasonDate(forced) ? forced : null });
 
   const state = {
     zoom: 2,
@@ -106,6 +116,14 @@ export async function startGallery(root = document.body) {
     h('option', { value: 'light' }, 'clair'), h('option', { value: 'dark' }, 'sombre'), h('option', { value: 'checker' }, 'damier'), h('option', { value: 'sky' }, 'ciel'));
   root.dataset.bg = 'light';
 
+  const dayLabel = h('span', { class: 'muted' });
+  const showDay = () => { dayLabel.textContent = `${seasonLabel(nature)} · ${SEASON_NAMES[nature.season]}${nature.forced ? '' : ' (aujourd’hui)'}`; };
+  const daySlider = h('input', {
+    type: 'range', min: 0, max: 364, step: 1, value: Math.floor(nature.doy),
+    oninput: (e) => { nature = seasonState(Date.now(), { date: doyToMmdd(Number(e.target.value)) }); showDay(); },
+    onchange: () => bump(), // repaint on release (a decor costs ~50-100 ms)
+  });
+  showDay();
   const real = summary.real.length;
   const total = Object.keys(SPRITES).length;
   const bar = h('header', { class: 'gallery-bar' },
@@ -115,6 +133,7 @@ export async function startGallery(root = document.body) {
     h('div', { class: 'row' }, h('span', {}, 'Robe'), robeSelect, ...ZONES.map((z) => h('label', {}, ZONE_NAMES[z], zoneSelects[z]))),
     h('div', { class: 'row' }, h('span', {}, 'Accessoires'), h('label', {}, 'tête', accSelect('head')), h('label', {}, 'cou', accSelect('neck')),
       h('span', {}, 'Décors'), check('Scène', 'scene'), h('label', {}, 'perchoir', perchSelect), h('a', { href: './' }, '← démo')),
+    h('div', { class: 'row' }, h('span', {}, 'Jour de l’année'), daySlider, dayLabel),
   );
   root.append(bar);
 
@@ -141,13 +160,21 @@ export async function startGallery(root = document.body) {
 
   function spriteFor(cell) {
     if (cell.accent) return getRecolored(cell.id, { accent: TINTS[cell.accent].ramp });
+    if (SPRITES[cell.id] && SPRITES[cell.id].seasonal) return getSeasonalSprite(cell.id, nature);
     return cell.recolor ? getRecolored(cell.id, ramps()) : getSprite(cell.id);
   }
 
-  /** "Scène" overlay on a decor cell: props, perch + bird, visitors, foreground, then the points. */
+  /** "Scène" overlay on a decor cell: props (snow caps of the day), perch + bird, visitors, foreground, then the points. */
   function drawScene(ctx, decor) {
     const P = decor.points;
-    const at = (id, tag, p, opts) => { if (SPRITES[id] && p) { const s = getSprite(id); drawAtOrigin(ctx, s, tagFrame(s, tag), p.x, p.y, opts); } };
+    const cap = snowCapLevel(nature.p.snow);
+    const capOf = (id) => (decor.indoor && id !== 'prop.feeder' ? 0 : cap);
+    const at = (id, tag, p, opts) => {
+      if (!SPRITES[id] || !p) return;
+      const lvl = id.startsWith('prop.') || id.startsWith('perch.') ? capOf(id) : 0;
+      const s = lvl ? snowCapped(id, lvl) : getSprite(id);
+      drawAtOrigin(ctx, s, tagFrame(s, tag), p.x, p.y, opts);
+    };
     for (const [key, id, tag] of SCENE_PROPS) at(id, tag, P[key]);
     at(state.perch, null, P.perch);
     const bird = getRecolored('bird', ramps());
@@ -155,7 +182,10 @@ export async function startGallery(root = document.body) {
     drawAtOrigin(ctx, bird, tagFrame(bird, 'happy'), (P.ground.xMin + P.ground.xMax) / 2, P.ground.y, { flip: true });
     const cast = ['robin', 'greattit', 'bullfinch', 'wren'];
     (P.visitors || []).forEach((p, i) => at(`visitor.${cast[i % cast.length]}`, 'idle', p, { flip: p.x > 90 }));
-    if (decor.fg && SPRITES[decor.fg]) drawSprite(ctx, getSprite(decor.fg), 0, 0, 320 - getSprite(decor.fg).frameH);
+    if (decor.fg && SPRITES[decor.fg]) {
+      const fg = getSeasonalSprite(decor.fg, nature);
+      drawSprite(ctx, fg, 0, 0, 320 - fg.frameH);
+    }
     // points: 3x3 crosses (magenta = props, cyan = visitors), ground line, particles limit
     const cross = (p, c) => { ctx.fillStyle = c; ctx.fillRect(p.x - 1, p.y, 3, 1); ctx.fillRect(p.x, p.y - 1, 1, 3); };
     for (const key of ['perch', 'nest', 'bath', 'feeder', 'planter', 'birdhouse', 'pumpkin']) if (P[key]) cross(P[key], '#ff00c8');
@@ -215,8 +245,8 @@ export async function startGallery(root = document.body) {
       const card = h('div', { class: `card${id === 'bird' ? ' wide' : ''}` },
         h('div', { class: 'card-title' },
           h('code', {}, id),
-          h('span', { class: `badge ${info.source}` }, info.source === 'real' ? 'réel' : 'placeholder'),
-          h('span', { class: 'muted' }, `${sprite.frameW}×${sprite.frameH} · ${sprite.frames.length} fr. · ${def.prio}${def.recolor ? ' · recolorable' : ''}`)),
+          h('span', { class: `badge ${info.source}` }, info.source === 'real' ? (def.layerOf ? 'présent' : 'réel') : info.source === 'absent' ? 'absent (repli)' : 'placeholder'),
+          h('span', { class: 'muted' }, `${sprite.frameW}×${sprite.frameH} · ${sprite.frames.length} fr. · ${def.prio}${def.recolor ? ' · recolorable' : ''}${def.seasonal ? ' · saisonnier' : ''}${def.layerOf ? ` · calque de ${def.layerOf}` : ''}`)),
         info.warnings.length ? h('div', { class: 'warn' }, info.warnings.join(' ; ')) : null);
       section.append(card);
       const tags = Object.keys(sprite.tags);
@@ -250,5 +280,13 @@ export async function startGallery(root = document.body) {
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
-  window.wazo = { ...(window.wazo || {}), gallery: { state, cells, getSprite, getRecolored } };
+  /** Debug: shows the seasonal sprites on a date ('MM-DD', 'YYYY-MM-DD', season name; null = today). */
+  const setDay = (date = null) => {
+    nature = seasonState(Date.now(), { date });
+    daySlider.value = String(Math.floor(nature.doy));
+    showDay();
+    bump();
+    return seasonLabel(nature);
+  };
+  window.wazo = { ...(window.wazo || {}), gallery: { state, cells, getSprite, getRecolored, setDay, nature: () => nature } };
 }

@@ -26,10 +26,11 @@ export const walkPanel = {
   title: (c) => tt('walk.title', {}, c.state),
   render(c) {
     const { state, app } = c;
+    const nature = app.natureNow ? app.natureNow() : null; // v1.2: crops of the decor of the day
     const cards = getWalk(state).map((d) => {
       const thumb = h('div', {
         class: 'decor-thumb',
-        style: { backgroundImage: `url(${spriteDataURL(d.id)})` },
+        style: { backgroundImage: `url(${spriteDataURL(d.id, 0, null, nature)})` },
       });
       thumb.style.setProperty('--tx', d.thumb.x);
       thumb.style.setProperty('--ty', d.thumb.y);

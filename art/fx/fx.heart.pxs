@@ -1,0 +1,15 @@
+# Wazo : particule coeur (fx.heart), 8x8. Dessine a la main.
+size 8 8
+scale 10
+
+include ../_palette_wazo.pxs
+
+frame heart 1000
+.KK..KK.
+KH6KK67K
+K566667K
+K666678K
+.K6678K.
+..K78K..
+...KK...
+........

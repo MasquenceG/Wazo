@@ -1,0 +1,13 @@
+{
+  "frameW": 32,
+  "frameH": 24,
+  "frames": [
+    { "name": "empty", "ms": 1000 },
+    { "name": "full1", "ms": 300 },
+    { "name": "full2", "ms": 300 }
+  ],
+  "tags": [
+    { "name": "empty", "from": 0, "to": 0, "dir": "forward" },
+    { "name": "full", "from": 1, "to": 2, "dir": "forward" }
+  ]
+}

@@ -104,3 +104,24 @@ h #8fb0c2    # coquille ombre, intérieur
 p #f7a1bf    # fleur rose
 Y #ffd84f    # fleur jaune, soleil
 L #a184d8    # fleur lavande
+
+# --- objets (perchoirs, props, nourriture, accessoires, trésors, fx, ui) ---
+# Chiffres et symboles : les lettres libres restent pour les décors et visiteurs.
+# Rampes (clair -> sombre) qui complètent les couleurs ci-dessus :
+#   rouge  5 6 7 8         or     9 Y 0 U      rose  % p &
+#   lilas  ( L ) [         gris   - = (puis K) paille + y ~ (puis t T d)
+5 #ffb4a2    # rouge : reflet (fruit, ruban)
+6 #f2584e    # rouge clair
+7 #c62f3f    # rouge
+8 #841d3a    # rouge sombre (ombre pourpre, contour des fruits rouges)
+9 #fff1a8    # or clair
+0 #e3a234    # or sombre (entre Y et U)
+% #ffd6e2    # rose clair
+& #d8668e    # rose sombre
+( #d2bef4    # lilas clair
+) #6b51a6    # violet sombre
+[ #3f2c6c    # violet très sombre (myrtille, sureau)
+- #77707f    # gris clair (chapeau, jumelles)
+= #4b4554    # gris foncé
++ #f9e8bd    # paille claire (nid, graines)
+~ #c89e5e    # paille sombre

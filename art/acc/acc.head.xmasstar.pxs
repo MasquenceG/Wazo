@@ -1,0 +1,25 @@
+# Wazo : etoile de Noel (acc.head.xmasstar), 16x16, milieu du bas (8,15)
+# sur l'ancre tete : etoile d'or a facettes sur un noeud rouge, etincelles.
+# Dessine a la main.
+size 16 16
+scale 10
+
+include ../_palette_wazo.pxs
+
+frame xmasstar 1000
+........K.....H.
+.......K9K...9H9
+.......K9K....H.
+......K99YK.....
+..KKKKK99YKKKKK.
+..K99999HYYYY0K.
+...KYYYYYY000K..
+....KYYYYY00K...
+.....KYYY00K....
+....KYY0K00UK...
+....KY0K.K0UK...
+...KY0KKKKK0UK..
+...KKKK787KKKK..
+..K667K878K778K.
+..K778K8K8K788K.
+...KKKK.K.KKKK..

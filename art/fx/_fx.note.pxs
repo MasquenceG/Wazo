@@ -1,0 +1,15 @@
+# Wazo : particule note de musique (fx.note), 8x8. Dessine a la main.
+size 8 8
+scale 10
+
+include ../_palette_wazo.pxs
+
+frame note 1000
+....KK..
+....K(K.
+....KL)K
+....K.)K
+.KKKK.K.
+K(LLK...
+KL))K...
+.KKK....

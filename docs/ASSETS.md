@@ -99,6 +99,22 @@ Chaque frame de `bird` porte au plus **un** pixel `^` (`#00ff00`, point « tête
 - Cadre 24×24, posé sur (12, 22) ; pas recoloré (couleurs fixes : coquille `e` `g` `h`, taches `T` `d`).
 - `art/egg/egg.pxs` est **généré** par `art/egg/egg.lua` (même principe). Éclosion : la calotte se soulève, un oisillon brun (comme la robe de départ, rouge-gorge) sort la tête.
 
+### Les visiteurs `visitor.*`
+
+- Cadre 24×24, profil tourné **vers la droite**, pieds sur (12, 22) ; tags `idle` 2 (400 ms, pingpong), `hop` 2 (100 ms), `fly` 2 (90 ms). Pas d'ombre (le jeu la dessine). Pas de couleur clé ni d'ancre.
+- Les 28 `art/visitors/visitor.<id>.pxs` sont **générés** : `& $ase lua art\visitors\visitors.lua --out art\visitors` (toutes) ou `only=robin,jay`. Moteur commun `art/visitors/base.lua` (volumes en champs de distance, lumière haut-gauche, 3-4 tons, contour coloré, poses de la table `POSES`) ; une fiche par espèce dans `art/visitors/species/<id>.lua` (silhouette, rampes de couleur, marques, bec, pattes, œil). La chouette (vue de face) a ses propres volumes (`build`), le grèbe est coupé par la ligne d'eau (`clip`). **Retoucher la fiche, pas le `.pxs`.**
+- Palette : chaque `.pxs` inclut `_palette_wazo.pxs` puis déclare sa palette **locale** (caractères libres, puis caractères partagés non utilisés par ce sprite redéfinis localement). Rien n'est ajouté à la palette partagée.
+- Revue : `& $ase lua art\visitors\_compare.lua --out art\preview ph=<png des placeholders> new=art\build ids=robin,jay k=4 frames=all|first` (placeholder à gauche, nouveau à droite).
+
+### Les objets (perchoirs, props, nourriture, accessoires, mini-jeux, fx, ui)
+
+- Un dossier par groupe : `art/perches`, `art/props`, `art/items`, `art/acc`, `art/mg`, `art/fx`, `art/ui` (et `art/treasures`, vide pour l'instant). Contrat (taille, origine, tags) : celui de `src/data/sprites.js`.
+- **Générés** (retoucher le script, pas le `.pxs`) : `& $ase lua art\perches\perches.lua --out art\perches` (`perch.branch`), `art\props\props.lua --out art\props` (`prop.nest`, `prop.bath`), `art\mg\mg.lua --out art\mg` (`mg.pinecone`). Les autres sont dessinés à la main dans leur `.pxs`.
+- `perch.branch` : à x = 0..4 le corps occupe les lignes 12 à 19 (contour K lignes 11 et 20, ton `t` en haut, deux lignes `d` en bas) pour prolonger la branche du pommier du Verger ; elle s'affine vers la droite (feuilles, pomme).
+- Accessoires (16×16, origine (8,15)) : la ligne 15 se pose **sur** l'ancre (haut du crâne ou poitrine) ; rien ne peut descendre plus bas, donc pas de bandeau qui entoure la tête. Vérifier sur toutes les poses (galerie, robe au choix).
+- Couleurs ajoutées à la palette partagée (chiffres et symboles) : rouge `5 6 7 8`, or `9 0` (avec `Y` et `U`), rose `% &`, lilas/violet `( ) [`, gris `- =`, paille `+ ~`.
+- Brouillons non retenus (préfixe `_`, ignorés par le build, le placeholder reste) : `_ui.seed`, `_ui.bubble`, `_ui.mood`, `_fx.note`, `_mg.goldseed` (pas assez meilleurs que le placeholder).
+
 ### Format `.pxs` : pièges
 
 - `#` ne peut pas être un caractère de couleur (il ouvre un commentaire).
@@ -187,5 +203,6 @@ Source de vérité : `src/data/sprites.js` (contenu cible : GDD §6). Le GD et l
 | --- | --- | --- | --- | --- |
 | `bird` | `art/bird/bird.pxs` (généré par `bird.lua`) | 48×48 | 19 tags du GDD §6 (72 frames, dont `wave`) | fait, dans `assets/` |
 | `egg` | `art/egg/egg.pxs` (généré par `egg.lua`) | 24×24 | idle 1, wobble 4, crack 2, hatch 5 | fait, dans `assets/` |
+| `visitor.*` (28 espèces) | `art/visitors/visitor.<id>.pxs` (générés par `visitors.lua` + `species/<id>.lua`) | 24×24 | idle 2, hop 2, fly 2 | fait, dans `assets/` |
 
-Les 146 autres sprites (dont les 53 de la v1.1) n'existent qu'en placeholders peints en code (`src/core/placeholders/`) ; leur taille, leurs tags et leur priorité (P1/P2/P3) sont dans `src/data/sprites.js` et la galerie `?debug=sprites`.
+Les 118 autres sprites (dont les 53 de la v1.1) n'existent qu'en placeholders peints en code (`src/core/placeholders/`) ; leur taille, leurs tags et leur priorité (P1/P2/P3) sont dans `src/data/sprites.js` et la galerie `?debug=sprites`.

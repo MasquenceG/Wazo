@@ -1,0 +1,22 @@
+# Wazo : mini-jeux, mg.pinecone 12x12.
+# GENERE par art/mg/mg.lua : ne pas retoucher ici.
+size 12 12
+scale 10
+
+include ../_palette_wazo.pxs
+
+frame pinecone 1000
+layer main
+....KKdK....
+...KdtddK...
+..KddTTddK..
+.KdtTTdtddK.
+.KdTTddTddK.
+.KTTdtTTdtK.
+.KTddTTdddK.
+..K+TTdtdK..
+..KTTddddK..
+...KdtddK...
+....KddK....
+.....KK.....
+

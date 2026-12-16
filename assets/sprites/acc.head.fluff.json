@@ -1,0 +1,8 @@
+{
+  "frameW": 16,
+  "frameH": 16,
+  "frames": [
+    { "name": "fluff", "ms": 1000 }
+  ],
+  "tags": []
+}

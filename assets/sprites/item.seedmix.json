@@ -1,0 +1,8 @@
+{
+  "frameW": 16,
+  "frameH": 16,
+  "frames": [
+    { "name": "seedmix", "ms": 1000 }
+  ],
+  "tags": []
+}

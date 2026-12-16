@@ -1,0 +1,20 @@
+{
+  "frameW": 16,
+  "frameH": 16,
+  "frames": [
+    { "name": "care", "ms": 1000 },
+    { "name": "play", "ms": 1000 },
+    { "name": "walk", "ms": 1000 },
+    { "name": "style", "ms": 1000 },
+    { "name": "shop", "ms": 1000 },
+    { "name": "book", "ms": 1000 }
+  ],
+  "tags": [
+    { "name": "care", "from": 0, "to": 0, "dir": "forward" },
+    { "name": "play", "from": 1, "to": 1, "dir": "forward" },
+    { "name": "walk", "from": 2, "to": 2, "dir": "forward" },
+    { "name": "style", "from": 3, "to": 3, "dir": "forward" },
+    { "name": "shop", "from": 4, "to": 4, "dir": "forward" },
+    { "name": "book", "from": 5, "to": 5, "dir": "forward" }
+  ]
+}

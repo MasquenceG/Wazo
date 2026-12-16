@@ -1,0 +1,19 @@
+# Wazo : coeur du HUD (ui.heart), 12x12. Dessine a la main.
+size 12 12
+scale 10
+
+include ../_palette_wazo.pxs
+
+frame heart 1000
+............
+..KKK..KKK..
+.K5H6KK667K.
+K5H56666667K
+K5666666677K
+K6666666778K
+.K66666778K.
+..K666778K..
+...K6678K...
+....K78K....
+.....KK.....
+............

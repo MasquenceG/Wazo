@@ -1,0 +1,8 @@
+{
+  "frameW": 64,
+  "frameH": 32,
+  "frames": [
+    { "name": "branch", "ms": 1000 }
+  ],
+  "tags": []
+}

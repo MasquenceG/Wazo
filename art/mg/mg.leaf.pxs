@@ -1,0 +1,19 @@
+# Wazo : mg.leaf, 12x12, dessine a la main.
+size 12 12
+scale 10
+
+include ../_palette_wazo.pxs
+
+frame leaf 1000
+.........KK.
+......KKKvK.
+.....KVVVvK.
+....KvVVvFK.
+...KvVVvVFK.
+...KvVvVFK..
+..KvVvVFFK..
+..KvvVFFK...
+..KvVFFK....
+..KFFKK.....
+.KdKK.......
+.KK.........

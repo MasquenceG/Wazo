@@ -1,0 +1,65 @@
+# Wazo : humeur du HUD (ui.mood), 12x12, une frame fixe par humeur
+# (radieux, content, ronchon, boudeur). Dessine a la main.
+size 12 12
+scale 10
+
+include ../_palette_wazo.pxs
+
+frame radiant 1000
+....KKKK....
+..KK999YKK..
+.K99YYYYYYK.
+.K9YYYYYY0K.
+K9YYEYYEYY0K
+K9YEYEEYEY0K
+KY5YYYYYY50K
+KYYE7777E00K
+.KYYEEEE00K.
+.KYYYYY000K.
+..KK0000KK..
+....KKKK....
+
+frame content 1000
+....KKKK....
+..KKvvvvKK..
+.KvHvvvvvvK.
+.KvvvvvvvVK.
+KvvvEvvEvvVK
+KvvvEvvEvvVK
+KvpvvvvvvpVK
+KvvEvvvvEVVK
+.KvvEEEEVVK.
+.KvvvvvVVVK.
+..KKVVVVKK..
+....KKKK....
+frame grumpy 1000
+....KKKK....
+..KKoooOKK..
+.KooOOOOOOK.
+.KoEOOOOEUK.
+KoOOEOOEOOUK
+KoOOEOOEOOUK
+KOOOOOOOOOUK
+KOOOOEEOOUUK
+.KOOEOOEUUK.
+.KOOOOOUUUK.
+..KKUUUUKK..
+....KKKK....
+
+frame sulky 1000
+....KKKK....
+..KKccccKK..
+.KcHccccccK.
+.KcCCCCCCCK.
+KcCEECCEECAK
+KcCCECCCECAK
+KCpCCCCCCpAK
+KCCCCEECCAAK
+.KCCECCEAAK.
+.KCCCCCAAAK.
+..KKAAAAKK..
+....KKKK....
+tag radiant 1 1
+tag content 2 2
+tag grumpy 3 3
+tag sulky 4 4

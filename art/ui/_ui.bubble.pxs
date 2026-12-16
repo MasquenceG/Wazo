@@ -1,0 +1,24 @@
+# Wazo : bulle de pensee (ui.bubble), 16x16. Le jeu dessine une icone 8x8
+# en (4,3) : la zone x 4-11, y 3-10 reste blanche. Dessine a la main.
+size 16 16
+scale 10
+
+include ../_palette_wazo.pxs
+
+frame bubble 1000
+.....KKK..KKK...
+...KKHHHKKHHHK..
+..KHHHHHHHHHHHK.
+.KHHHHHHHHHHHHK.
+.KHHHHHHHHHHHHHK
+KHHHHHHHHHHHHHHK
+KHHHHHHHHHHHHHHK
+KHHHHHHHHHHHHHHK
+.KHHHHHHHHHHHHwK
+.KHHHHHHHHHHHwK.
+..KwHHHHHHHHwwK.
+...KKwwKKwwwKK..
+.KK..KK..KKK....
+KHwK............
+.KK.............
+................

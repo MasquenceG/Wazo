@@ -1,0 +1,19 @@
+# Wazo : mg.goldseed, 12x12, dessine a la main.
+size 12 12
+scale 10
+
+include ../_palette_wazo.pxs
+
+frame goldseed 1000
+..........9.
+....KKKK.9H9
+...K99YYK.9.
+..K9HYYY0K..
+..K9YYYY0K..
+..KYYYY00K..
+..KYYY00UK..
+...KY00UK...
+...KY0UUK...
+....K0UK....
+.....KK.....
+............

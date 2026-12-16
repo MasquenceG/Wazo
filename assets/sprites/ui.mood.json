@@ -1,0 +1,16 @@
+{
+  "frameW": 12,
+  "frameH": 12,
+  "frames": [
+    { "name": "radiant", "ms": 1000 },
+    { "name": "content", "ms": 1000 },
+    { "name": "grumpy", "ms": 1000 },
+    { "name": "sulky", "ms": 1000 }
+  ],
+  "tags": [
+    { "name": "radiant", "from": 0, "to": 0, "dir": "forward" },
+    { "name": "content", "from": 1, "to": 1, "dir": "forward" },
+    { "name": "grumpy", "from": 2, "to": 2, "dir": "forward" },
+    { "name": "sulky", "from": 3, "to": 3, "dir": "forward" }
+  ]
+}

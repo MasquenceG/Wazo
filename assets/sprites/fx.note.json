@@ -1,8 +1,0 @@
-{
-  "frameW": 8,
-  "frameH": 8,
-  "frames": [
-    { "name": "note", "ms": 1000 }
-  ],
-  "tags": []
-}

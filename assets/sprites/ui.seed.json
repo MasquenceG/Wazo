@@ -1,8 +1,0 @@
-{
-  "frameW": 12,
-  "frameH": 12,
-  "frames": [
-    { "name": "seed", "ms": 1000 }
-  ],
-  "tags": []
-}

@@ -5,7 +5,7 @@
  *   otherwise        the game (src/scenes/game-app.js)
  *   ?cheats=1        QA helpers: window.wazo.cheats
  *   ?nosw            never register the service worker
- * Service worker: registered with a relative path (site served under /Wazo/),
+ * Service worker: registered with a relative path (site at the root of wazo.masquence.fr, or under /Wazo/ without the custom domain),
  * except with ?nosw and on localhost / 127.0.0.1 (dev: plain reload always shows
  * the latest files; force it with ?sw=1).
  */

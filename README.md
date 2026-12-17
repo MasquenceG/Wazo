@@ -8,7 +8,7 @@ Un petit jeu cosy en pixel art : un matin de vent, un œuf tombe du vieux pommie
 - Session de 10 à 15 min par jour, sans aucune punition : l'oiseau ne meurt pas et ne part pas.
 - Une progression pensée pour 90 jours (v1.1) : 20 niveaux, défi de la semaine, modes Défi et médailles, jardinière et herbier, nichoir, mode photo, boîte à musique, et un Grand Concert pour les 90 jours.
 
-**Jouer : https://masquenceg.github.io/Wazo/** (sur téléphone : « Ajouter à l'écran d'accueil » pour l'installer).
+**Jouer : https://wazo.masquence.fr/** (sur téléphone : « Ajouter à l'écran d'accueil » pour l'installer).
 
 ## Jouer en local
 

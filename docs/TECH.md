@@ -7,7 +7,7 @@ Document de référence pour tous les agents. Toute évolution d'un contrat ci-d
 - **100 % front-end**, servi tel quel par **GitHub Pages**. Aucun serveur, aucune API distante.
 - **Aucune étape de build, aucune dépendance** : HTML + CSS + JavaScript natif (modules ES `import`/`export`), Canvas 2D. Pas de npm, pas de bundler, pas de CDN.
 - La machine de dev n'a **ni Node, ni Python** : tout outil s'exécute dans **Docker**.
-- Chemins **relatifs** partout (le site est servi sous `https://<user>.github.io/Wazo/`).
+- Chemins **relatifs** partout : le site est servi à la racine de `https://wazo.masquence.fr/` (domaine personnalisé de GitHub Pages, réglé dans Settings → Pages, CNAME DNS `wazo` → `masquenceg.github.io`), mais doit aussi marcher sous un sous-chemin (`https://<user>.github.io/Wazo/`, ou un fork sans domaine).
 - Joué surtout **sur téléphone** (navigateur mobile, ajout à l'écran d'accueil), aussi sur PC. Tactile **et** souris.
 - Textes du jeu en **français**.
 

@@ -17,7 +17,7 @@ Tout le jeu jouable avec des sprites provisoires générés en code (voir [docs/
 - [ ] Équilibrage : visiteurs un peu plus fréquents les premiers jours
 - [x] Popup de niveau qui masquait la mue (la mue se joue après, puis son popup)
 - [x] Cosmétique : HUD de l'écho en double, icône d'entrain, pots sur le tronc (zone de pots par décor), « Bonsoir » à 4 h
-- [x] Mise en ligne : https://masquenceg.github.io/Wazo/ (déployé par GitHub Actions à chaque push sur `main`)
+- [x] Mise en ligne : https://wazo.masquence.fr/ (GitHub Pages, domaine personnalisé ; déployé par GitHub Actions à chaque push sur `main`)
 - [ ] Test sur le vrai téléphone (installation sur l'écran d'accueil, son, sauvegarde persistante sur iOS)
 
 ## En cours : v1.2 — saisons réelles

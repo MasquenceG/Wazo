@@ -5,7 +5,8 @@
 // - assets/manifest.json and assets/sprites/*: network-first (new pixel art shows
 //   up without a version bump), cache as fallback offline.
 // - Any other same-origin GET is cached on the fly (cache-first).
-// All paths are relative to the worker's location (site served under /Wazo/).
+// All paths are relative to the worker's location (site at the root of
+// wazo.masquence.fr, or under /Wazo/ without the custom domain).
 // Not registered on localhost or with ?nosw (see src/main.js).
 
 const CACHE_VERSION = 'wazo-v6';

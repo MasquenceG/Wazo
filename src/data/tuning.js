@@ -111,7 +111,7 @@ export const TUNING = {
     reducedMin: 1,
     reward: { fun: 25, satiety: -5, friendship: 5 },
     backgroundDarken: 0.25,
-    hardMaxSeeds: 35, // Challenge modes (v1.1) cap at 35 instead of 25
+    hardMaxSeeds: 24, // Challenge modes cap at 24 instead of 16 (v1.2.1: economy -35 %)
   },
 
   berries: {
@@ -127,7 +127,7 @@ export const TUNING = {
     catchBox: { w: 20, h: 12 },
     spawnY: -12,
     spawnX: { min: 12, max: 168 },
-    seeds: { divisor: 5, max: 25 }, // min(25, floor(score / 5))
+    seeds: { divisor: 7, max: 16 }, // min(16, floor(score / 7))
   },
 
   // Challenge mode "Averse" (level 11): overrides of `berries`.
@@ -138,7 +138,7 @@ export const TUNING = {
     weights: { raspberry: 36, blueberry: 26, cherry: 6, goldseed: 4, leaf: 10, pinecone: 18 },
     points: { fruit: 1, cherry: 3, goldseed: 5, streakEvery: 10, streakBonus: 5 }, // the cherry counts as a fruit for the streak
     stunSec: 1.0,
-    seeds: { divisor: 6, max: 35 },
+    seeds: { divisor: 8, max: 24 },
   },
 
   echo: {
@@ -157,11 +157,11 @@ export const TUNING = {
     litRatio: 0.7,
     maxRounds: 12,
     jokers: 1,
-    seeds: { perRound: 2.5, max: 25 }, // min(25, floor(2.5 * rounds))
+    seeds: { perRound: 1.6, max: 16 }, // min(16, floor(1.6 * rounds))
   },
 
   // Challenge mode "Chœur" (level 13): sequence r + 2, faster notes, 14 rounds.
-  echoHard: { extraNotes: 2, noteMs: { base: 480, step: 20, min: 260 }, maxRounds: 14, jokers: 1, seeds: { perRound: 2.5, max: 35 } },
+  echoHard: { extraNotes: 2, noteMs: { base: 480, step: 20, min: 260 }, maxRounds: 14, jokers: 1, seeds: { perRound: 1.7, max: 24 } },
 
   hide: {
     rounds: 8,
@@ -171,11 +171,11 @@ export const TUNING = {
     swapsBase: 3, // 3 + r
     swapMs: { base: 450, step: 30, min: 220 }, // max(220, 450 - 30*r)
     jumpInSec: 0.8,
-    seeds: { perFind: 3, perfectBonus: 6, max: 25 },
+    seeds: { perFind: 1.5, perfectBonus: 4, max: 16 }, // floor(1.5 x found) + 4 if 8/8
   },
 
   // Challenge mode "Grand cache-cache" (level 14).
-  hideHard: { rounds: 10, pots: [4, 4, 4, 5, 5, 5, 5, 5, 5, 5], swapsBase: 4, swapMs: { base: 420, step: 25, min: 200 }, seeds: { perFind: 3, perfectBonus: 5, max: 35 } },
+  hideHard: { rounds: 10, pots: [4, 4, 4, 5, 5, 5, 5, 5, 5, 5], swapsBase: 4, swapMs: { base: 420, step: 25, min: 200 }, seeds: { perFind: 2, perfectBonus: 4, max: 24 } },
 
   // Memory pairs (level 8, v1.1). Seeds = clamp(base - perMove * (moves - par), min, max).
   pairs: {
@@ -185,10 +185,10 @@ export const TUNING = {
     card: { w: 36, h: 44 },
     mismatchSec: 0.8,
     birdFeetY: 290,
-    seeds: { base: 25, par: 8, perMove: 2, min: 8, max: 25 },
+    seeds: { base: 16, par: 8, perMove: 1, min: 5, max: 16 },
   },
   // Challenge mode "Grand jeu" (level 15).
-  pairsHard: { pairs: 8, colsX: [9, 51, 93, 135], rowsY: [60, 110, 160, 210], seeds: { base: 35, par: 11, perMove: 2, min: 10, max: 35 } },
+  pairsHard: { pairs: 8, colsX: [9, 51, 93, 135], rowsY: [60, 110, 160, 210], seeds: { base: 24, par: 11, perMove: 1, min: 7, max: 24 } },
 
   medals: {
     // threshold without `mode`: reached in any mode ; `mode: 'hard'`: in Challenge mode only
@@ -199,11 +199,11 @@ export const TUNING = {
       pairs: { bronze: { maxMoves: 14 }, silver: { maxMoves: 10 }, gold: { maxMoves: 14, mode: 'hard' } },
     },
     rewards: {
-      bronze: [{ kind: 'seeds', amount: 20 }],
-      silver: [{ kind: 'seeds', amount: 40 }],
-      gold: [{ kind: 'seeds', amount: 80 }, { kind: 'treasure' }],
+      bronze: [{ kind: 'seeds', amount: 15 }],
+      silver: [{ kind: 'seeds', amount: 30 }],
+      gold: [{ kind: 'seeds', amount: 60 }, { kind: 'treasure' }],
     },
-    allGold: [{ kind: 'seeds', amount: 150 }, { kind: 'title', id: 'ace' }],
+    allGold: [{ kind: 'seeds', amount: 120 }, { kind: 'title', id: 'ace' }],
   },
 
   visitor: {
@@ -216,7 +216,7 @@ export const TUNING = {
     unseenMult: 2.5, // 5 during the weekly challenge 'meetings'
     nightChance: 0.08, // 0.2 during 'meetings'
     points: 4,
-    seeds: { first: 20, third: 10, next: 3, nextMaxPerDay: 5 },
+    seeds: { first: 15, third: 8, next: 2, nextMaxPerDay: 5 },
     newcomer: { days: 14, checkSec: 30, chance: 0.45 }, // days together 1-14 (welcome bonus)
     feast: { chance: 0.6, rareMult: 2 },
     decorWeekChance: 0.6, // weekly challenges Mare / Sous-bois / Prairie (value read from weekly.js)
@@ -244,7 +244,7 @@ export const TUNING = {
 
   nest: {
     weights: { seeds: 50, treasure: 40, food: 10 }, // 30/60/10 during the weekly challenge 'treasures'
-    seedRange: { min: 10, max: 25 },
+    seedRange: { min: 8, max: 18 },
     treasureRarity: { C: 60, PC: 30, R: 10 },
     treasureRarityBoosted: { C: 60, PC: 30, R: 15 },
     boostLevel: 6,
@@ -279,8 +279,8 @@ export const TUNING = {
   quests: {
     perDay: 3,
     maxMinigame: 1,
-    reward: [{ kind: 'seeds', amount: 10 }], // + friendship 'quest' (10, capped 3/day)
-    allBonus: [{ kind: 'seeds', amount: 20 }, { kind: 'treat' }],
+    reward: [{ kind: 'seeds', amount: 7 }], // + friendship 'quest' (10, capped 3/day)
+    allBonus: [{ kind: 'seeds', amount: 14 }, { kind: 'treat' }],
   },
 
   duplicateItemSeeds: 50,

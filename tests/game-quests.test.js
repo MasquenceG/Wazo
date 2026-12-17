@@ -68,7 +68,7 @@ test('wishes stay the same after a reload on the same day, and are renewed (no d
   assert.ok(now < day2);
 });
 
-test('progress, rewards (10 seeds + 10 friendship), bonus of the 3 wishes', () => {
+test('progress, rewards (7 seeds + 10 friendship), bonus of the 3 wishes', () => {
   const { state, now } = newGame();
   setNeeds(state, 30, 30, 30);
   state.daily.quests = [
@@ -83,8 +83,8 @@ test('progress, rewards (10 seeds + 10 friendship), bonus of the 3 wishes', () =
   const done = find(act(state, { type: 'pet' }, now), 'questDone');
   assert.equal(done.index, 0);
   assert.equal(done.quest.text, 'Des câlins !');
-  assert.deepEqual(done.rewards, [{ kind: 'seeds', amount: 10 }, { kind: 'friendship', amount: 10 }]);
-  assert.equal(state.seeds - seeds0, 10);
+  assert.deepEqual(done.rewards, [{ kind: 'seeds', amount: 7 }, { kind: 'friendship', amount: 10 }]);
+  assert.equal(state.seeds - seeds0, 7);
   act(state, { type: 'bath' }, now);
   state.foods['item.apple'] = 1;
   const last = act(state, { type: 'feed', food: 'item.apple' }, now);
@@ -92,9 +92,9 @@ test('progress, rewards (10 seeds + 10 friendship), bonus of the 3 wishes', () =
   assert.equal(state.daily.questBonus, 'ready');
   const seeds1 = state.seeds;
   const bonus = find(act(state, { type: 'claimQuestBonus' }, now), 'questBonus');
-  assert.equal(bonus.rewards[0].amount, 20);
+  assert.equal(bonus.rewards[0].amount, 14);
   assert.equal(bonus.rewards[1].kind, 'food');
-  assert.equal(state.seeds - seeds1, 20);
+  assert.equal(state.seeds - seeds1, 14);
   assert.equal(find(act(state, { type: 'claimQuestBonus' }, now), 'refused').reason, 'claimed');
 });
 

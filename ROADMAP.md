@@ -26,6 +26,7 @@ Tout le jeu jouable avec des sprites provisoires générés en code (voir [docs/
 - [x] Revue visuelle (mobile) des 5 décors aux 8 dates de référence
 - [ ] Vrai pixel art des calques saisonniers (`bg.*.snow`, `bare`, `ice`, `flowers`, `fruit`, `autumn`, `frost`, `fg.*.snow`)
 - [ ] Recette sur le vrai téléphone en décembre
+- [x] Retours du PO sur téléphone (v1.2.1) : économie des graines resserrée (≈ −28 %), Boutique en tiroir haut, cartes de Balade sans débordement, ouverture des tiroirs fluide, zone de toucher de la mangeoire agrandie
 
 ## En cours : v1.1 — une progression sur 90 jours
 

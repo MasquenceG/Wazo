@@ -137,18 +137,18 @@ test('v1.1 weights: plant in bloom (x3, goldfinch x4), feast (rare x2), weekly v
   delete state.carnet['visitor.wren'];
   assert.equal(w('bg.woods')['visitor.wren'], 60 * 5);
 });
-test('observation rewards: 1st 20, 3rd stamp 10, then 3 (max 5 per day)', () => {
+test('observation rewards: 1st 15, 3rd stamp 8, then 2 (max 5 per day)', () => {
   const { state, now } = newGame();
   const seedsOf = () => {
     const ev = act(state, { type: 'observe', species: 'visitor.bluetit' }, now);
     return find(ev, 'observed').seeds;
   };
   const e1 = act(state, { type: 'observe', species: 'visitor.bluetit' }, now);
-  assert.equal(find(e1, 'newSpecies').seeds, 20);
-  assert.equal(seedsOf(), 3);
+  assert.equal(find(e1, 'newSpecies').seeds, 15);
+  assert.equal(seedsOf(), 2);
   const e3 = act(state, { type: 'observe', species: 'visitor.bluetit' }, now);
-  assert.equal(find(e3, 'stamp').seeds, 10);
-  assert.deepEqual([seedsOf(), seedsOf(), seedsOf(), seedsOf(), seedsOf()], [3, 3, 3, 3, 0]);
+  assert.equal(find(e3, 'stamp').seeds, 8);
+  assert.deepEqual([seedsOf(), seedsOf(), seedsOf(), seedsOf(), seedsOf()], [2, 2, 2, 2, 0]);
   assert.equal(state.carnet['visitor.bluetit'].count, 8);
   assert.equal(state.carnet['visitor.bluetit'].firstSeen, now);
   assert.equal(find(act(state, { type: 'observe', species: 'visitor.dodo' }, now), 'refused').reason, 'unknown');

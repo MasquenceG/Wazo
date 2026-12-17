@@ -75,7 +75,7 @@ test('days together milestones table (v1.1: one milestone every 4-8 days up to 9
   const days = [1, ...Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => daysMilestone(n).length)];
   for (let i = 1; i < days.length; i++) assert.ok(days[i] - days[i - 1] <= 8, `${days[i - 1]} -> ${days[i]}`);
 });
-test('daily find: seeded by day (reload-proof), 50/40/10, seeds 10-25', () => {
+test('daily find: seeded by day (reload-proof), 50/40/10, seeds 8-18', () => {
   const { state } = newGame();
   assert.deepEqual(drawNest(state, '2027-01-05'), drawNest(state, '2027-01-05'));
   const counts = { seeds: 0, treasure: 0, food: 0 };
@@ -85,7 +85,7 @@ test('daily find: seeded by day (reload-proof), 50/40/10, seeds 10-25', () => {
     const key = d.toISOString().slice(0, 10);
     const f = drawNest(state, key);
     counts[f.kind] += 1;
-    if (f.kind === 'seeds') assert.ok(f.amount >= 10 && f.amount <= 25);
+    if (f.kind === 'seeds') assert.ok(f.amount >= 8 && f.amount <= 18);
   }
   assert.ok(Math.abs(counts.seeds / N - 0.5) < 0.04, JSON.stringify(counts));
   assert.ok(Math.abs(counts.treasure / N - 0.4) < 0.04, JSON.stringify(counts));

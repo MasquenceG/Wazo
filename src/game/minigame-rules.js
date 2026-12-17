@@ -158,7 +158,7 @@ export function hideSwapMs(r, mode) {
 // ---------------------------------------------------------------------------
 // Seeds (before the daily reduction)
 
-/** Berry rain seeds: Normal min(25, floor(score / 5)) ; Averse min(35, floor(score / 6)). */
+/** Berry rain seeds: Normal min(16, floor(score / 7)) ; Averse min(24, floor(score / 8)). */
 export function berriesSeeds(score, mode) {
   const s = (isHard(mode) ? TUNING.berriesHard : B).seeds;
   return Math.min(s.max, Math.floor(Math.max(0, score) / s.divisor));
@@ -166,7 +166,7 @@ export function berriesSeeds(score, mode) {
 
 export const berriesHardSeeds = (score) => berriesSeeds(score, 'hard');
 
-/** Echo seeds: min(25, floor(2.5 x rounds)) ; Chœur max 35. */
+/** Echo seeds: min(16, floor(1.6 x rounds)) ; Chœur 1.7, max 24. */
 export function echoSeeds(rounds, mode) {
   const s = (isHard(mode) ? TUNING.echoHard : E).seeds;
   return Math.min(s.max, Math.floor(s.perRound * Math.max(0, rounds)));
@@ -174,18 +174,18 @@ export function echoSeeds(rounds, mode) {
 
 export const echoHardSeeds = (rounds) => echoSeeds(rounds, 'hard');
 
-/** Hide-and-seek seeds: 3 per pot found + bonus if perfect (6 ; 5 in Défi), max 25 (35). */
+/** Hide-and-seek seeds: floor(1.5 x pots found) + 4 if perfect, max 16 ; Défi 2 per pot + 4, max 24. */
 export function hideSeeds(found, mode) {
   const p = hideParams(mode);
   const f = clamp(found, 0, p.rounds);
-  return Math.min(p.seeds.max, p.seeds.perFind * f + (f >= p.rounds ? p.seeds.perfectBonus : 0));
+  return Math.min(p.seeds.max, Math.floor(p.seeds.perFind * f) + (f >= p.rounds ? p.seeds.perfectBonus : 0));
 }
 
 export const hideHardSeeds = (found) => hideSeeds(found, 'hard');
 
 /**
  * Memory pairs seeds: clamp(base - perMove x (moves - par), min, max).
- * Normal: clamp(25 - 2 (moves - 8), 8, 25) ; Grand jeu: clamp(35 - 2 (moves - 11), 10, 35).
+ * Normal: clamp(16 - (moves - 8), 5, 16) ; Grand jeu: clamp(24 - (moves - 11), 7, 24).
  * @param {number} moves
  * @param {boolean|'normal'|'hard'|'challenge'} [hard]
  */

@@ -278,7 +278,7 @@ Communs aux quatre : fond = **décor courant assombri de 25 %** (aucun décor d�
 
 - **Difficulté** (t en s) : vitesse de chute `50 + 60·t/60` px/s, soit 50 → **110** (v1.0 : 45 → 100), ±10 % ; intervalle d'apparition `0,9 − 0,45·t/60` s (inchangé).
 - **Série** : tous les 10 fruits d'affilée, +5 bonus. Un fruit raté remet la série à 0 (rien d'autre).
-- **Graines** = `min(25, floor(score / 5))` (v1.0 : `min(30, floor(score / 3))`). Score correct 75-100 → 15-20 graines ; excellent 115+ → 23 ; le plafond (125) demande une partie presque parfaite.
+- **Graines** = `min(16, floor(score / 7))` (v1.2.1 ; v1.1 : `min(25, floor(score / 5))`). Score correct 75-100 → 10-14 graines ; le plafond (112) demande une très bonne partie. Averse : `min(24, floor(score / 8))`.
 
 **Mode Défi « Averse »** (niv. 11) : **75 s** ; chute `60 + 80·t/75` px/s (60 → 140) ; apparition `0,8 − 0,45·t/75` s (0,8 → 0,35) ; nouvel objet **cerise** (`mg.cherry`, +3, compte comme un fruit pour la série). Probas : framboise 36, myrtille 26, cerise 6, graine dorée 4, feuille 10, pomme de pin 18. Étourdi 1,0 s. **Graines** = `min(35, floor(score / 6))` : score correct 120-150 → 20-25 ; ≈ 138 objets, maximum théorique ≈ 185.
 
@@ -289,9 +289,9 @@ Communs aux quatre : fond = **décor courant assombri de 25 %** (aucun décor d�
 - **Déroulé** : manche r = séquence de r + 1 notes (on rejoue la précédente + 1 note). L'oiseau chante (`sing`), chaque fleur s'illumine 70 % de la durée de note. Puis elle tape. **Pas de limite de temps.**
 - **Tempo** : durée de note `max(300, 600 − 25·(r − 1))` ms. Fin victorieuse à la manche 12.
 - **Erreur** : la 1re est un **joker** (« Oups ! On la refait ensemble ? », même séquence rejouée). La 2e termine la partie gentiment : « On a chanté {n} notes ensemble ! »
-- **Graines** = `min(25, floor(2,5 × manches réussies))` (v1.0 : plafond 30). Manche 6 typique → 15.
+- **Graines** = `min(16, floor(1,6 × manches réussies))` (v1.2.1 ; v1.1 : 2,5, plafond 25). Manche 6 typique → 9.
 
-**Mode Défi « Chœur »** (niv. 13) : la manche r est une séquence de **r + 2** notes (on démarre à 3) ; durée de note `max(260, 480 − 20·(r − 1))` ms ; **14 manches** max (fin victorieuse) ; toujours 1 joker. **Graines** = `min(35, floor(2,5 × manches réussies))`.
+**Mode Défi « Chœur »** (niv. 13) : la manche r est une séquence de **r + 2** notes (on démarre à 3) ; durée de note `max(260, 480 − 20·(r − 1))` ms ; **14 manches** max (fin victorieuse) ; toujours 1 joker. **Graines** = `min(24, floor(1,7 × manches réussies))` (v1.2.1).
 
 #### C. Cache-cache (niv. 5) — attention, tap
 
@@ -305,7 +305,7 @@ Communs aux quatre : fond = **décor courant assombri de 25 %** (aucun décor d�
 | 7-8 | 5 | 3 + r | idem |
 
 - **Bon pot** : il jaillit (`happy`, « piou ! »). **Mauvais pot** : il y a un escargot ou une feuille dessous, et l'oiseau sort du bon pot en riant (trille). Jamais d'échec bloquant, la manche suivante démarre.
-- **Graines** = `min(25, 3 par pot trouvé + 6 si 8/8)` (v1.0 : max 30). 6/8 typique → 18 ; 8/8 → 25.
+- **Graines** = `min(16, floor(1,5 × pots trouvés) + 4 si 8/8)` (v1.2.1 ; v1.1 : 3 par pot + 6, max 25). 6/8 typique → 9 ; 8/8 → 16. Grand cache-cache : 2 par pot + 4 si 10/10, max 24.
 
 **Mode Défi « Grand cache-cache »** (niv. 14) : **10 manches** ; pots par manche 4, 4, 4, 5, 5, 5, 5, 5, 5, 5 (5 pots × 32 px tiennent dans 180 px ; pas de 6e pot) ; échanges `4 + r` ; durée d'un échange `max(200, 420 − 25·r)` ms. **Graines** = `min(35, 3 par pot trouvé + 5 si 10/10)`.
 
@@ -317,8 +317,8 @@ Nouveau mini-jeu v1.1 (`pairs`). Il réutilise les sprites existants et relie le
 - **Écran** : cartes `mg.card` 36×44 (dos / retournement / face). Mode Normal : **6 paires**, grille 4 × 3, colonnes x = 9, 51, 93, 135 (bord gauche), lignes y = 70, 120, 170 (bord haut). L'oiseau est au sol en bas (pieds à y = 290) et réagit.
 - **Contenu des faces** (tirage seedé par partie) : des espèces **déjà observées** (frame 0 de `idle` du visiteur 24×24, centrée sur la carte) ; s'il en manque, des trésors possédés (16×16), puis des aliments (16×16). Jamais deux paires identiques.
 - **Déroulé** : tap sur une carte → elle se retourne (`flip` 2 frames, puis `front`) ; 2e carte : si paire, les cartes restent visibles, l'oiseau fait `happy` et **la signature sonore de l'espèce** est jouée (ou le clic « trésor ») ; sinon, elles se retournent après 0,8 s et l'oiseau penche la tête (`blink`). Un **coup** = deux cartes retournées.
-- **Graines** (Normal) = `clamp(25 − 2 × (coups − 8), 8, 25)` : 8 coups → 25, 12 → 17, 16 et plus → 8 (jamais moins de 8). Record = **moins de coups** (0 = pas encore de record).
-- **Mode Défi « Grand jeu »** (niv. 15) : **8 paires**, grille 4 × 4, lignes y = 60, 110, 160, 210. **Graines** = `clamp(35 − 2 × (coups − 11), 10, 35)`.
+- **Graines** (Normal) = `clamp(16 − (coups − 8), 5, 16)` (v1.2.1) : 8 coups → 16, 12 → 12, 19 et plus → 5 (jamais moins de 5). Record = **moins de coups** (0 = pas encore de record).
+- **Mode Défi « Grand jeu »** (niv. 15) : **8 paires**, grille 4 × 4, lignes y = 60, 110, 160, 210. **Graines** = `clamp(24 − (coups − 11), 7, 24)` (v1.2.1).
 
 #### E. Médailles de mini-jeux (v1.1)
 
@@ -339,15 +339,17 @@ Une seule monnaie, les **graines** (icône `ui.seed`). Départ : 50 graines + 2 
 
 | Source | Gain | Fréquence |
 |---|---|---|
-| Trouvaille du jour (50 % des cas) | 10-25 | 1/jour |
-| Envie accomplie | 10 | 3/jour |
-| Les 3 envies faites | 20 + 1 friandise | 1/jour |
-| Mini-jeu | Normal ≈ 15-20 (max 25), Défi ≈ 20-28 (max 35) | 4 parties pleines/jour |
-| Visiteur : 1re observation d'une espèce | 20 | 28 fois en tout |
-| Visiteur : 3e observation (tampon) | 10 | 28 fois en tout |
-| Visiteur : observation suivante | 3 | max 5/jour |
+| Trouvaille du jour (50 % des cas) | 8-18 | 1/jour |
+| Envie accomplie | 7 | 3/jour |
+| Les 3 envies faites | 14 + 1 friandise | 1/jour |
+| Mini-jeu | Normal ≈ 9-14 (max 16), Défi ≈ 14-20 (max 24) | 4 parties pleines/jour |
+| Visiteur : 1re observation d'une espèce | 15 | 28 fois en tout |
+| Visiteur : 3e observation (tampon) | 8 | 28 fois en tout |
+| Visiteur : observation suivante | 2 | max 5/jour |
 | Défi de la semaine réussi | 30 + objet unique (1re fois) ; 50 + 1 trésor ensuite | 1/semaine |
-| Médailles de mini-jeux | 20 / 40 / 80 + trésor ; 150 pour les 4 ors | 12 + 1 en tout |
+| Médailles de mini-jeux | 15 / 30 / 60 + trésor ; 120 pour les 4 ors | 12 + 1 en tout |
+
+**v1.2.1 (retour du PO : « on devient vite riche »)** : revenus récurrents ≈ −35 %, ponctuels un peu réduits, soit ≈ −28 % sur 90 jours (simulation : ≈ 10 700 graines au lieu de ≈ 15 400 pour la joueuse assidue ; banque jamais au-dessus de ≈ 500 avant le jour 80 ; 2 à 4 achats restants au jour 90, qui arrivent dans les semaines suivantes). Les chiffres de l'équilibre v1.1 ci-dessous restent la référence de forme ; les montants sont dans `src/data/tuning.js` et `tests/game-sim90.test.js`.
 | Herbier (1re floraison d'une plante / herbier complet) | 30 / 100 | 4 + 1 en tout |
 | Paliers jours ensemble, carnet, niveaux, lettres, retrouvailles | variable | ponctuel |
 
@@ -629,7 +631,7 @@ Pendant la Semaine des trésors (§4.14) : graines 30 / trésor 60 / friandise 1
 
 #### Envies du jour
 
-3 envies par jour de jeu, tirées par un RNG seedé par `hash(graineSauvegarde + jourDeJeu)` (recharger la page ne les change pas). 3 types distincts parmi les éligibles, au plus une envie de mini-jeu. Récompense : **10 graines + 10 amitié** chacune ; les 3 → **20 graines + 1 friandise**. Elles ne s'accumulent pas d'un jour à l'autre (pas de dette).
+3 envies par jour de jeu, tirées par un RNG seedé par `hash(graineSauvegarde + jourDeJeu)` (recharger la page ne les change pas). 3 types distincts parmi les éligibles, au plus une envie de mini-jeu. Récompense : **7 graines + 10 amitié** chacune ; les 3 → **14 graines + 1 friandise** (v1.2.1 ; v1.1 : 10 et 20). Elles ne s'accumulent pas d'un jour à l'autre (pas de dette).
 
 | id | Texte (bulle de l'oiseau) | Condition | Niv. min |
 |---|---|---|---|
@@ -1367,20 +1369,20 @@ Ordre de livraison **dans l'ordre du calendrier**, chaque lot jouable seul :
 | `berries.weights` | framboise **42**, myrtille **28**, dorée 5, feuille 10, pomme de pin **15** | |
 | `berries.points` | fruit 1, dorée 5, série de 10 → +5 (cerise 3 en Averse) | |
 | `berries.stunSec` / `followLerp` / `maxSpeed` | **1,0** / 12 / 240 | |
-| `berries.seeds` | **min(25, floor(score / 5))** (v1.0 : min(30, floor(score / 3))) | |
+| `berries.seeds` | **min(16, floor(score / 7))** (v1.2.1 ; v1.1 : min(25, floor(score / 5))) | |
 | `berriesHard` (Averse) | 75 s ; chute 60 → 140 ; apparition 0,8 → 0,35 ; poids 36/26/cerise 6/4/10/18 ; étourdi 1,0 ; graines min(35, floor(score / 6)) | v1.1, niv. 11 |
 | `echo.notesHz` | 523, 587, 659, 784 | |
 | `echo.noteMs` | max(300, 600 − 25 × (r − 1)) | |
 | `echo.maxRounds` / `jokers` | 12 / 1 | |
-| `echo.seeds` | **min(25**, floor(2,5 × manches)) | |
-| `echoHard` (Chœur) | séquence r + 2 ; note max(260, 480 − 20 × (r − 1)) ms ; 14 manches ; 1 joker ; graines min(35, floor(2,5 × manches)) | v1.1, niv. 13 |
+| `echo.seeds` | **min(16**, floor(1,6 × manches)) (v1.2.1) | |
+| `echoHard` (Chœur) | séquence r + 2 ; note max(260, 480 − 20 × (r − 1)) ms ; 14 manches ; 1 joker ; graines min(24, floor(1,7 × manches)) (v1.2.1) | v1.1, niv. 13 |
 | `hide.rounds` | 8 | |
 | `hide.pots` | 3 (r1-3), 4 (r4-6), 5 (r7-8) | |
 | `hide.swaps` / `swapMs` | 3 + r / max(220, 450 − 30 × r) | |
-| `hide.seeds` | 3 par trouvaille, +6 si 8/8, **max 25** | |
-| `hideHard` (Grand) | 10 manches ; pots 4,4,4,5,5,5,5,5,5,5 ; échanges 4 + r ; max(200, 420 − 25 × r) ms ; 3 par trouvaille + 5 si 10/10, max 35 | v1.1, niv. 14 |
-| `pairs` | 6 paires (grille 4×3) ; retournement raté visible 0,8 s ; graines clamp(25 − 2 × (coups − 8), 8, 25) | v1.1, niv. 8 |
-| `pairsHard` (Grand jeu) | 8 paires (4×4) ; graines clamp(35 − 2 × (coups − 11), 10, 35) | v1.1, niv. 15 |
+| `hide.seeds` | floor(1,5 par trouvaille), +4 si 8/8, **max 16** (v1.2.1) | |
+| `hideHard` (Grand) | 10 manches ; pots 4,4,4,5,5,5,5,5,5,5 ; échanges 4 + r ; max(200, 420 − 25 × r) ms ; 2 par trouvaille + 4 si 10/10, max 24 (v1.2.1) | v1.1, niv. 14 |
+| `pairs` | 6 paires (grille 4×3) ; retournement raté visible 0,8 s ; graines clamp(16 − (coups − 8), 5, 16) (v1.2.1) | v1.1, niv. 8 |
+| `pairsHard` (Grand jeu) | 8 paires (4×4) ; graines clamp(24 − (coups − 11), 7, 24) (v1.2.1) | v1.1, niv. 15 |
 | `medals` | seuils §4.4 E ; bronze 20, argent 40, or 80 + trésor ; 4 ors → 150 + titre | v1.1 |
 | `visitor.checkSec` / `chance` / `feederChance` | 45 / **0,30** / **0,60** | v1.0 : 0,25 / 0,50 |
 | `visitor.newcomer` | 14 premiers jours : checkSec 30, chance 0,45 | v1.1 |
@@ -1405,7 +1407,7 @@ Ordre de livraison **dans l'ordre du calendrier**, chaque lot jouable seul :
 | `weekly` | période 7 jours dès niv. 6 ; 1re réussite objet + 30 ; suivantes 50 + trésor | v1.1 |
 | `display.slots` | 1 (niv. 11), 2 (niv. 17) ; décalage ±18 px du nid | v1.1 |
 | `bubbles.fun` | +10 | v1.1 |
-| `quests.perDay` / `reward` / `allBonus` | 3 / 10 graines + 10 amitié / 20 graines + 1 friandise | |
+| `quests.perDay` / `reward` / `allBonus` | 3 / 7 graines + 10 amitié / 14 graines + 1 friandise (v1.2.1) | |
 | `duplicateItemSeeds` | 50 | objet gagné en double |
 | `audio.sfx` / `audio.ambience` / `audio.music` | 0,7 / 0,3 / **0,25** | volumes par défaut (musique : v1.1, si boîte à musique) |
 | `audio.voiceBaseHz` | 2200 + hash(nom) % 800 | |
@@ -1942,7 +1944,7 @@ settings: { sfx: 0.7, ambience: 0.3, music: 0.25, vibrate: true },
 | `game/calendar.js` | Occurrence `secret` : `gift` = lettre + `giftAccessory` + `s.gifts` ; `describe()` prend `fx` dans `occ.secret.fx` quand il existe. Sélecteur `getHello(state, now)` : `format(s.hello)` du secret actif, sinon `null` (l'UI remplace l'accueil). Ordre des popups d'événement : `secret` toujours en dernier. Événements `candlemas` et `spring` : données seulement. |
 | `game/shop.js` | Onglets (ids inchangés, libellés au §10.5) : `treats` = `FOODS` + `SUPPLIES` ; `colors` ; `accessories` ; `decors` = `DECORS` + `PERCHES` + `SPECIALS`. `isForSale` : `supply` (`price > 0`), `special` (`price > 0`, non possédé, `requires` possédé — sinon masqué). Achat d'une provision : quantité 1-99 comme les aliments, `state.supplies`. Défi `treats` : prix des `TREATS` = `ceil(price × 0,5)` + étiquette. Le libellé « Seulement pendant… » prend le nom de l'événement. |
 | `game/quests.js` | `targetFor` : rien de neuf (`mg_berries` garde la formule `perLevel`). `mg_pairs` : `params.moves = max(10, 16 − floor(niv / 4))`, cible 1. `matches` : `observe_species` (`kind 'observe'` et `data.visitor === params.species`), `mg_pairs` (`minigame` complète, `game 'pairs'`, `data.moves ≤ params.moves`), `water`, `cuddle`, `display`, `photo` (`kind === id`). Les envies de mini-jeu acceptent les deux modes (les événements `minigame` portent `game` = id de base + `mode` = `'normal'` ou `'hard'`). `mg_play` peut tirer `pairs`. |
-| `game/minigame-rules.js` | `berriesSeeds` (divisor 5, max 25) ; `berriesHardSeeds` (6, 35) ; `echoSeeds` max 25, `echoHardSeeds` max 35 (+ `echoBonusSeeds` du défi `song`, ajoutés après le plafond) ; `hideSeeds` max 25, `hideHardSeeds` ; `pairsSeeds(moves, hard)` = `clamp(base − perMove × (moves − par), min, max)`. Plafond de parties pleines : `weeklyEffect.fullRewardsPerDay ?? 4`. Records par mode (`berriesHard`…, paires : `record = record === 0 ? moves : min(record, moves)`). |
+| `game/minigame-rules.js` | `berriesSeeds` (divisor 7, max 16) ; `berriesHardSeeds` (8, 24) ; `echoSeeds` max 16, `echoHardSeeds` max 24 (+ `echoBonusSeeds` du défi `song`, ajoutés après le plafond) ; `hideSeeds` max 16, `hideHardSeeds` max 24 ; `pairsSeeds(moves, hard)` = `clamp(base − perMove × (moves − par), min, max)`. Plafond de parties pleines : `weeklyEffect.fullRewardsPerDay ?? 4`. Records par mode (`berriesHard`…, paires : `record = record === 0 ? moves : min(record, moves)`). |
 | nid (trouvaille) | Poids : `weeklyEffect.nestWeights ?? nest.weights`. Trésor via `drawTreasure` (non possédés ×2). |
 | humeur | Seuil Radieux = `weeklyEffect.radiantThreshold ?? 75`. |
 | bain | Si `supplies['item.bubbles'] > 0` et que le bain a lieu (propreté < 90) : en consommer 1, +`bubbles.fun` entrain, événement `{ type: 'bath', bubbles: true }` (particules `fx.bubble`). Pastille « ×n » sur le bouton Bain. |

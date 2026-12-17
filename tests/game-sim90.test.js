@@ -236,8 +236,9 @@ test('90-day simulation, assiduous player (~100 friendship/day): N10 ≈ day 21,
   assert.ok(r.maxGap <= 4, `max gap ${r.maxGap}`);
   const dormantBefore80 = r.dormant.filter(([d]) => d < 80).map(([, v]) => v);
   assert.ok(dormantBefore80.every((v) => v <= 1000), `dormant seeds before day 80: ${Math.max(0, ...dormantBefore80)}`);
-  assert.ok(Math.max(...r.seedsByDay.slice(0, 79)) <= 1000, 'balance under ~1 000 before day 80 (cheapest-first buying)');
-  assert.ok(r.left.length <= 2, `1-2 purchases left at day 90: ${r.left}`);
+  // v1.2.1 (PO feedback "on devient vite riche"): income -28 %, never more than ~600 in the bank before day 80
+  assert.ok(Math.max(...r.seedsByDay.slice(0, 79)) <= 600, 'balance under ~600 before day 80 (cheapest-first buying)');
+  assert.ok(r.left.length >= 2 && r.left.length <= 4, `2-4 purchases left at day 90 (they come in the following weeks): ${r.left}`);
   assert.equal(r.state.days.count, 90);
   assert.ok(r.state.flags.v11Intro);
 });

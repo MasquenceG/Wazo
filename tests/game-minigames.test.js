@@ -12,19 +12,19 @@ import { medalReached } from '../src/game/medals.js';
 const end = (state, now, game, result, mode) => find(act(state, { type: 'minigameEnd', game, mode, result }, now), 'minigameResult');
 
 test('seed formulas of the 8 modes (GDD §10.1)', () => {
-  // Pluie de baies: min(25, floor(score / 5)) ; Averse: min(35, floor(score / 6))
-  assert.deepEqual([0, 45, 55, 124, 125, 200].map((s) => berriesSeeds(s)), [0, 9, 11, 24, 25, 25]);
-  assert.deepEqual([0, 60, 119, 210, 400].map((s) => berriesSeeds(s, 'hard')), [0, 10, 19, 35, 35]);
-  // Chant en écho: min(25, floor(2.5 r)) ; Chœur: max 35
-  assert.deepEqual([5, 6, 10, 12].map((r) => echoSeeds(r)), [12, 15, 25, 25]);
-  assert.deepEqual([6, 12, 14].map((r) => echoSeeds(r, 'challenge')), [15, 30, 35]);
-  // Cache-cache: 3 per pot + 6 if perfect, max 25 ; Grand cache-cache: 3 per pot + 5 if 10/10, max 35
-  assert.deepEqual([6, 7, 8].map((f) => hideSeeds(f)), [18, 21, 25]);
-  assert.deepEqual([8, 9, 10].map((f) => hideSeeds(f, 'hard')), [24, 27, 35]);
-  // Jeu des paires: clamp(25 - 2 (moves - 8), 8, 25) ; Grand jeu: clamp(35 - 2 (moves - 11), 10, 35)
-  assert.deepEqual([6, 8, 10, 14, 20, 40].map((m) => pairsSeeds(m)), [25, 25, 21, 13, 8, 8]);
-  assert.deepEqual([8, 11, 14, 20, 40].map((m) => pairsSeeds(m, true)), [35, 35, 29, 17, 10]);
-  assert.equal(pairsSeeds(14, 'hard'), 29);
+  // Pluie de baies: min(16, floor(score / 7)) ; Averse: min(24, floor(score / 8))
+  assert.deepEqual([0, 45, 55, 124, 125, 200].map((s) => berriesSeeds(s)), [0, 6, 7, 16, 16, 16]);
+  assert.deepEqual([0, 60, 119, 210, 400].map((s) => berriesSeeds(s, 'hard')), [0, 7, 14, 24, 24]);
+  // Chant en écho: min(16, floor(1.6 r)) ; Chœur: floor(1.7 r), max 24
+  assert.deepEqual([5, 6, 10, 12].map((r) => echoSeeds(r)), [8, 9, 16, 16]);
+  assert.deepEqual([6, 12, 14].map((r) => echoSeeds(r, 'challenge')), [10, 20, 23]);
+  // Cache-cache: floor(1.5 per pot) + 4 if perfect, max 16 ; Grand cache-cache: 2 per pot + 4 if 10/10, max 24
+  assert.deepEqual([6, 7, 8].map((f) => hideSeeds(f)), [9, 10, 16]);
+  assert.deepEqual([8, 9, 10].map((f) => hideSeeds(f, 'hard')), [16, 18, 24]);
+  // Jeu des paires: clamp(16 - (moves - 8), 5, 16) ; Grand jeu: clamp(24 - (moves - 11), 7, 24)
+  assert.deepEqual([6, 8, 10, 14, 20, 40].map((m) => pairsSeeds(m)), [16, 16, 14, 10, 5, 5]);
+  assert.deepEqual([8, 11, 14, 20, 40].map((m) => pairsSeeds(m, true)), [24, 24, 21, 15, 7]);
+  assert.equal(pairsSeeds(14, 'hard'), 21);
   assert.equal(normalizeMode('challenge'), 'hard');
   assert.equal(normalizeMode(undefined), 'normal');
 });
@@ -68,14 +68,14 @@ test('4 full games per day at 100 %, then 25 % (floor, min 1), all games togethe
     end(state, now, 'hide', { completed: true, found: 5 }),
     end(state, now, 'pairs', { completed: true, moves: 16 }),
   ];
-  assert.deepEqual(r.map((x) => x.seeds), [9, 12, 15, 9]);
+  assert.deepEqual(r.map((x) => x.seeds), [6, 8, 7, 8]);
   assert.ok(r.every((x) => !x.reduced && x.medals.length === 0));
-  assert.equal(state.seeds - seeds0, 45);
+  assert.equal(state.seeds - seeds0, 29);
   const fifth = end(state, now, 'berries', { completed: true, score: 45 });
-  assert.equal(fifth.seeds, 2);
+  assert.equal(fifth.seeds, 1);
   assert.equal(fifth.reduced, true);
   assert.match(fifth.tiredText, /fatigue un peu/);
-  assert.equal(end(state, now, 'berries', { completed: true, score: 5 }).seeds, 1);
+  assert.equal(end(state, now, 'berries', { completed: true, score: 14 }).seeds, 1);
   assert.equal(end(state, now, 'berries', { completed: true, score: 0 }).seeds, 0);
   assert.equal(reducedSeeds(10, 3), 10);
   assert.equal(reducedSeeds(10, 4), 2);
@@ -142,10 +142,10 @@ test('locked or unknown games and locked Défi modes are refused', () => {
 test('full rewards come back on the next game day', () => {
   const { state, now } = newGame();
   for (let i = 0; i < 5; i++) end(state, now, 'berries', { completed: true, score: 45 });
-  assert.equal(end(state, now, 'berries', { completed: true, score: 45 }).seeds, 2);
+  assert.equal(end(state, now, 'berries', { completed: true, score: 45 }).seeds, 1);
   const next = local(2026, 12, 11, 4, 0);
   tick(state, next);
-  assert.equal(end(state, next, 'berries', { completed: true, score: 45 }).seeds, 9);
+  assert.equal(end(state, next, 'berries', { completed: true, score: 45 }).seeds, 6);
 });
 
 test('medals: thresholds, gold only in Défi, a direct gold gives the 3 medals, the 4 golds give the title', () => {
@@ -166,7 +166,7 @@ test('medals: thresholds, gold only in Défi, a direct gold gives the 3 medals, 
   assert.deepEqual(find(ev, 'minigameResult').medals, ['bronze', 'silver', 'gold']);
   assert.ok(medals[2].rewards.some((r) => r.kind === 'treasure'));
   assert.ok(medals.every((m) => m.text.length > 10));
-  assert.equal(state.seeds - seeds0, berriesSeeds(130, 'hard') + 20 + 40 + 80 + (medals[2].rewards.find((r) => r.kind === 'treasure').seeds || 0));
+  assert.equal(state.seeds - seeds0, berriesSeeds(130, 'hard') + 15 + 30 + 60 + (medals[2].rewards.find((r) => r.kind === 'treasure').seeds || 0));
   assert.equal(state.medals.berries, 'gold');
   // no medal twice
   assert.equal(findAll(act(state, { type: 'minigameEnd', game: 'berries', mode: 'hard', result: { completed: true, score: 130 } }, now), 'medal').length, 0);

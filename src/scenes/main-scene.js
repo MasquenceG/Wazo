@@ -1083,9 +1083,10 @@ export class MainScene {
     return x >= n.x - 18 && x <= n.x + 18 && y >= n.y - 24 && y <= n.y + 6;
   }
 
+  /** The whole sprite (24x32 on its base) with a finger's margin, roof and timer label included. */
   hitFeeder(x, y) {
     const f = this.decor.points.feeder;
-    return x >= f.x - 14 && x <= f.x + 14 && y >= f.y - 34 && y <= f.y + 4;
+    return x >= f.x - 17 && x <= f.x + 17 && y >= f.y - 46 && y <= f.y + 4;
   }
 
   // -- update -----------------------------------------------------------------

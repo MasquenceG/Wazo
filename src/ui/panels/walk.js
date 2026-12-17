@@ -52,7 +52,7 @@ export const walkPanel = {
     if (state.owned.feeder) {
       const f = getFeeder(state, app.session.now());
       cards.push(h('div', { class: 'decor-card feeder-card' },
-        h('div', { class: 'decor-thumb icon' }, spriteImg('prop.feeder', { frame: f.active ? 'full' : 'empty', size: 24, cls: 'big2' })),
+        h('div', { class: 'decor-thumb icon' }, spriteImg('prop.feeder', { frame: f.active ? 'full' : 'empty', size: 24 })),
         h('b', {}, tt('walk.feederTitle')),
         h('small', {}, f.active ? tt('feeder.active', { min: f.remainingMin }, state) : tt('feeder.empty', {}, state)),
         feederAction(c, f)));

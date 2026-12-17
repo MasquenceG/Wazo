@@ -3,6 +3,11 @@
 ## [Non publié]
 
 ### Modifié
+- **Économie des graines resserrée** (retour du PO « on devient vite riche ») : revenus ≈ −28 % sur 90 jours. Mini-jeux plafonnés à 16 graines (Défi 24) au lieu de 25 (35) ; envie 7 (bonus des 3 : 14) au lieu de 10 (20) ; trouvaille du nid 8-18 au lieu de 10-25 ; visiteurs 15 / 8 / 2 au lieu de 20 / 10 / 3 ; médailles 15 / 30 / 60 (+ 120 pour les 4 ors). Les prix ne changent pas. Simulation : la joueuse assidue garde au plus ≈ 500 graines en banque avant le jour 80, et il lui reste 2 à 4 achats au jour 90.
+- **Boutique** en tiroir haut (comme le Carnet), pour lire et acheter confortablement.
+- **Tiroirs** : ouverture en glissement fluide (plus de défilement saccadé en 4 images ni de transparence). Le tiroir passe derrière la barre d'outils.
+- **Balade** : cartes plus larges et plus compactes (vignette 74×34, titre sur une ligne) ; plus rien ne déborde (bouton « Acheter », cadenas, mangeoire), y compris sur un petit écran. Cache `wazo-v6`.
+- **Mangeoire** : la zone de toucher couvre toute la mangeoire avec une marge pour le doigt, toit et minuteur compris (on pouvait rater le toit).
 - **Plein écran sur téléphone** (navigateur et application installée) : plus de bandes noires. Le décor remplit la largeur et se prolonge en haut (ciel) et en bas (sol) ; HUD collé en haut de l'écran et barre d'outils en bas, sous l'encoche et au-dessus de la barre d'accueil. Sur PC, bandes sombres sur les côtés comme avant. La photo reste le décor seul en 720×1280. Cache du service worker `wazo-v3`.
 - **Perchoir de départ (Branche de pommier)** : redessiné en vraie branche (écorce, s'affine vers une pointe feuillue, petite pomme) au lieu d'une planche, et rattaché au décor : au Verger, la branche basse du pommier part du tronc et la prolonge ; à la Mare et à la Prairie, elle est attachée à un vieux poteau ; au Rebord, à un pied de perchoir posé sur l'appui ; au Sous-bois, elle sort déjà du chêne. Le rouge-gorge du Verger se pose sur la branche. Cache `wazo-v4`.
 

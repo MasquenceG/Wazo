@@ -8,7 +8,7 @@
 // All paths are relative to the worker's location (site served under /Wazo/).
 // Not registered on localhost or with ?nosw (see src/main.js).
 
-const CACHE_VERSION = 'wazo-v5';
+const CACHE_VERSION = 'wazo-v6';
 const ASSETS_CACHE = 'wazo-assets';
 
 const SHELL = [

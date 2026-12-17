@@ -48,6 +48,7 @@ function qtyStepper(c, it) {
 
 export const shopPanel = {
   id: 'shop',
+  cls: 'tall',
   title: (c) => tt('shop.title', {}, c.state),
   render(c) {
     const { state, app } = c;

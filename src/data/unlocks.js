@@ -2,10 +2,10 @@
 //
 // Unlock keys (isUnlocked(state, key)) — labels in texts.js -> unlocks.<key>:
 //   pet, feed, bath, whistle, feather, decor.bg.orchard   (level 1, the basics)
-//   minigame.berries | minigame.echo | minigame.hide | minigame.pairs
+//   minigame.berries | minigame.echo | minigame.hide | minigame.pairs | minigame.quiz | minigame.cozy | minigame.voyage
 //   mode.berries | mode.echo | mode.hide | mode.pairs     (Challenge modes, v1.1)
 //   workshop (color workshop), shop, accessories, callToFinger
-//   molt, feeder, decor.bg.pond | decor.bg.woods | decor.bg.meadow | decor.bg.window (buyable)
+//   molt, feeder, decor.bg.pond | decor.bg.woods | decor.bg.meadow | decor.bg.window | decor.bg.shore | decor.bg.mountain (buyable)
 //   trick.dance | trick.bow | trick.spin | trick.concert | trick.wave | trick.finale
 //   rareTreasures, song, cuddle, friendForLife (certificate)
 //   weekly (Défi de la semaine), feast (Festin in the shop), planter (+ seed packets),
@@ -28,17 +28,17 @@ export const LEVELS = [
   { level: 1, unlocks: ['pet', 'feed', 'bath', 'whistle', 'feather', 'minigame.berries', 'decor.bg.orchard'], gifts: [] },
   { level: 2, unlocks: ['workshop', 'shop', 'accessories', 'callToFinger'], gifts: [] },
   { level: 3, unlocks: ['molt', 'minigame.echo', 'decor.bg.pond', 'feeder'], gifts: [{ kind: 'feeder' }] },
-  { level: 4, unlocks: ['trick.dance'], gifts: [] },
+  { level: 4, unlocks: ['trick.dance', 'minigame.quiz'], gifts: [] },
   { level: 5, unlocks: ['minigame.hide', 'decor.bg.woods'], gifts: [] },
-  { level: 6, unlocks: ['trick.bow', 'rareTreasures', 'weekly'], gifts: [] },
+  { level: 6, unlocks: ['trick.bow', 'minigame.cozy', 'rareTreasures', 'weekly'], gifts: [] },
   { level: 7, unlocks: ['song', 'decor.bg.meadow', 'feast'], gifts: [] },
   { level: 8, unlocks: ['trick.spin', 'minigame.pairs'], gifts: [] },
-  { level: 9, unlocks: ['cuddle', 'planter'], gifts: [] },
-  { level: 10, unlocks: ['friendForLife'], gifts: [{ kind: 'acc', id: 'acc.neck.medal' }, { kind: 'color', id: 'gold' }] },
+  { level: 9, unlocks: ['cuddle', 'planter', 'decor.bg.shore'], gifts: [] },
+  { level: 10, unlocks: ['friendForLife', 'minigame.voyage'], gifts: [{ kind: 'acc', id: 'acc.neck.medal' }, { kind: 'color', id: 'gold' }] },
   { level: 11, unlocks: ['display', 'mode.berries'], gifts: [{ kind: 'letter', id: 'level', level: 11 }, { kind: 'seeds', amount: 50 }] },
   { level: 12, unlocks: ['decor.bg.window'], gifts: [{ kind: 'letter', id: 'level', level: 12 }, { kind: 'seeds', amount: 50 }] },
   { level: 13, unlocks: ['trick.concert', 'mode.echo'], gifts: [{ kind: 'letter', id: 'level', level: 13 }, { kind: 'color', id: 'mint' }] },
-  { level: 14, unlocks: ['photo', 'mode.hide'], gifts: [{ kind: 'letter', id: 'level', level: 14 }, { kind: 'seeds', amount: 50 }, { kind: 'treasure' }] },
+  { level: 14, unlocks: ['photo', 'mode.hide', 'decor.bg.mountain'], gifts: [{ kind: 'letter', id: 'level', level: 14 }, { kind: 'seeds', amount: 50 }, { kind: 'treasure' }] },
   { level: 15, unlocks: ['mode.pairs', 'birdhouse'], gifts: [{ kind: 'letter', id: 'level', level: 15 }, { kind: 'color', id: 'sunset' }] },
   { level: 16, unlocks: ['trick.wave', 'musicbox'], gifts: [{ kind: 'letter', id: 'level', level: 16 }, { kind: 'seeds', amount: 60 }] },
   { level: 17, unlocks: ['display2'], gifts: [{ kind: 'letter', id: 'level', level: 17 }, { kind: 'color', id: 'emerald' }] },
@@ -46,7 +46,7 @@ export const LEVELS = [
   { level: 19, unlocks: ['trick.finale'], gifts: [{ kind: 'letter', id: 'level', level: 19 }, { kind: 'color', id: 'amethyst' }] },
   {
     level: 20,
-    unlocks: ['inseparable'],
+    unlocks: ['inseparable', 'partner'],
     gifts: [{ kind: 'letter', id: 'level', level: 20 }, { kind: 'acc', id: 'acc.head.crown' }, { kind: 'color', id: 'moonlight' }, { kind: 'title', id: 'inseparable' }],
   },
 ];

@@ -3,14 +3,20 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { SPRITES } from '../src/data/sprites.js';
 import { MINIGAMES } from '../src/minigames/index.js';
+import { MINIGAMES as GAMES } from '../src/data/quests.js';
 import { createTimeline, createHud, makeText, clampDt, tagFrame } from '../src/minigames/common.js';
 import { fakeHost, runUntil, stubCtx } from './minigames-helpers.js';
 
 const METHODS = ['update', 'render', 'pointer', 'pause', 'resume', 'destroy'];
 const snapshot = (game) => JSON.stringify(game.debug());
 
-test('registry: MINIGAMES = { berries, echo, hide, pairs }, each with its id and create(host)', () => {
-  assert.deepEqual(Object.keys(MINIGAMES), ['berries', 'echo', 'hide', 'pairs']);
+const HAS_HARD = new Set(['berries', 'echo', 'hide', 'pairs']); // v1.3 games: Normal only
+const INTRO = { pairs: 'deal', quiz: 'intro', cozy: 'intro' }; // the others: 3-2-1 countdown
+
+test('registry: MINIGAMES = the 4 games of v1.1 + quiz, cozy, voyage, each with its id and create(host)', () => {
+  assert.deepEqual(Object.keys(MINIGAMES), ['berries', 'echo', 'hide', 'pairs', 'quiz', 'cozy', 'voyage']);
+  assert.deepEqual(GAMES.map((g) => g.id), Object.keys(MINIGAMES));
+  assert.deepEqual(GAMES.filter((g) => g.hard).map((g) => g.id), [...HAS_HARD]);
   for (const [id, mg] of Object.entries(MINIGAMES)) {
     assert.equal(mg.id, id);
     assert.equal(typeof mg.create, 'function');
@@ -18,7 +24,7 @@ test('registry: MINIGAMES = { berries, echo, hide, pairs }, each with its id and
       const { host } = fakeHost({ mode });
       const game = mg.create(host);
       for (const m of METHODS) assert.equal(typeof game[m], 'function', `${id}.${m}`);
-      assert.equal(game.debug().mode, mode === 'challenge' ? 'hard' : 'normal');
+      assert.equal(game.debug().mode, mode === 'challenge' && HAS_HARD.has(id) ? 'hard' : 'normal');
       game.destroy();
     }
   }
@@ -30,7 +36,7 @@ test('host.mode: "challenge" and its synonym "hard" → Défi (debug mode "hard"
       const { host } = fakeHost();
       host.mode = mode;
       const game = mg.create(host);
-      assert.equal(game.debug().mode, want, `${id} ${mode}`);
+      assert.equal(game.debug().mode, HAS_HARD.has(id) ? want : 'normal', `${id} ${mode}`);
       game.destroy();
     }
   }
@@ -40,8 +46,8 @@ for (const [id, mg] of Object.entries(MINIGAMES)) for (const mode of ['normal', 
   test(`${id} (${mode}): dt is clamped (a 10 s frame does not skip the intro), bad dt is ignored`, () => {
     const { host } = fakeHost({ mode });
     const game = mg.create(host);
-    const intro = game.debug().phase; // 3-2-1 countdown (pairs: the deal)
-    assert.ok(intro === 'countdown' || (id === 'pairs' && intro === 'deal'), intro);
+    const intro = game.debug().phase;
+    assert.equal(intro, INTRO[id] || 'countdown');
     game.update(10000);
     game.update(NaN);
     game.update(-50);
@@ -98,7 +104,7 @@ for (const [id, mg] of Object.entries(MINIGAMES)) for (const mode of ['normal', 
       },
     });
     runUntil(game, () => false, { maxMs: 8000, each: (t) => { if (t % 160 === 0) game.render(ctx); } });
-    assert.ok(log.bg > 0);
+    if (id !== 'voyage') assert.ok(log.bg > 0); // Le Grand Voyage draws its own landscapes
     assert.ok(log.birdDraws > 0);
     assert.ok(!used.has('fillText') && !used.has('strokeText'), 'no text drawn in the canvas');
     for (const s of log.sprites) assert.ok(SPRITES[s], `sprite ${s} is in the registry`);

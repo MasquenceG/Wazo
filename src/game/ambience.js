@@ -8,6 +8,7 @@ import { getPeriod, dayKey, inHourWindow, localHour } from './time.js';
 import { hashString } from './rng.js';
 import { getActiveEvents } from './calendar.js';
 import { seasonState } from './seasons.js';
+import { localSnow } from './climate.js';
 
 /**
  * Snow day (flakes falling): every day during the winter event (fx snowAlways), otherwise
@@ -87,6 +88,9 @@ export function getAmbience(state, now, { seasonDate = null } = {}) {
     const fh = TUNING.time.fireflyHours;
     if (inHourWindow(now, fh.from, fh.to)) particles = 'fireflies';
   }
+  // v1.3: no petals nor leaves where no tree grows (the petal shower of an event still falls)
+  const showered = events.some((e) => e.fx.includes('petalShower'));
+  if (particles && decor && decor.noParticles && decor.noParticles.includes(particles) && !(particles === 'petals' && showered)) particles = null;
   const fx = [...new Set(events.flatMap((e) => e.fx).filter((f) => f !== 'snowAlways'))];
   const hour = localHour(now);
   const B = S.breath;
@@ -104,7 +108,7 @@ export function getAmbience(state, now, { seasonDate = null } = {}) {
     particleEverySec: particles === 'petals' || particles === 'leaves' ? Math.round(every * 1000) / 1000 : null,
     fireflyMax: Math.round(S.particles.fireflyMax * p.fireflies),
     leafStage: leafStage(nature),
-    snowCap: snowCapLevel(p.snow),
+    snowCap: snowCapLevel(localSnow(p, decor && decor.climate)),
     breath,
     puff: !indoor && p.cold >= S.puff.cold,
     steam: p.cold >= S.steam.cold,

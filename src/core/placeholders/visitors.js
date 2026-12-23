@@ -1,8 +1,8 @@
 /**
- * Placeholder painters of the 28 wild visitors (24x24, facing right, feet on
- * row 22): 16 of v1.0 + 12 of v1.1 (GDD §4.7 / §10.2). Real plumage colours
+ * Placeholder painters of the 44 wild visitors (24x24, facing right, feet on
+ * row 22): 16 of v1.0 + 12 of v1.1 + 16 of v1.3 (GDD §4.7 / §10.2). Real plumage colours
  * (never key colours), one shared small-bird geometry + per-species details;
- * the owl (front view) and the grebe (floating, bottom cut by the water) have
+ * the owls (front view) and the grebe (floating, bottom cut by the water) have
  * their own painters. Tags: idle 2@400 pingpong, hop 2@100, fly 2@90.
  */
 import { Raster, ellipse, polygon, and, or, ellipseTone, bevelTone } from '../raster.js';
@@ -658,6 +658,112 @@ const SPECIES = {
     beak: ['#2e2a32', '#1c1a20'],
     legs: '#2e2a30',
   },
+
+  // ---- v1.3 -------------------------------------------------------------
+  herringgull: {
+    size: 1.1, legLen: 3, dx: -1, tailLen: 0.8, headScale: 0.9,
+    back: WHITE, head: WHITE, belly: WHITE, tail: BLACK,
+    wing: ['#bcc6d4', '#a6b2c2', '#8e9aac'],
+    beak: ['#f6c52e', '#dc2c1e'], beakLen: 3, legs: '#e89aa2',
+  },
+  oystercatcher: {
+    size: 1.05, legLen: 3, dx: -2, tailLen: 0.7, headScale: 0.85,
+    back: BLACK, belly: WHITE, wing: BLACK, tail: BLACK, breast: BLACK,
+    beak: ['#ff7a34', '#e0481e'], beakLen: 6, eye: '#f0361e', legs: '#eca2a4',
+  },
+  cormorant: {
+    size: 1.05, tall: 1.3, long: 0.85, legLen: 2, dx: -1, tailLen: 1.1, tailUp: -3, headScale: 0.75,
+    back: ['#3c465c', '#1e222e', '#14161e'], wing: ['#5a4a36', '#443829', '#2e261e'], tail: BLACK,
+    pre(L, g) { within(L, ellipse(g.hx + 1.5, g.hy + 1.6, 2, 1.6), '#eeeeea'); },
+    beak: ['#a8acb0', '#7c8088'], beakLen: 4, eye: '#2ec08a', legs: '#1a181e',
+  },
+  turnstone: {
+    size: 0.95, legLen: 2, tailLen: 0.7, headScale: 0.85,
+    back: ['#da7e40', '#c2622c', '#a04a20'], head: WHITE, belly: WHITE, breast: BLACK,
+    wing: ['#da7e40', '#c2622c', '#a04a20'], tail: BLACK,
+    wingDetail(L, g, wing) { within(L, and(wing, (x, y) => (x + y * 2) % 4 === 0), '#24222a'); },
+    beak: ['#2e2a32', '#1e1a22'], legs: '#f27a24',
+  },
+  egret: {
+    size: 0.85, legLen: 7, dx: -2, tailLen: 0.6, headScale: 0.7,
+    back: ['#ffffff', '#e0e5ee', '#b2bccf'],
+    beak: ['#1a181e', '#2c2a32'], beakLen: 5, legs: '#1a181e',
+    post(L, g, p) { if (!p.air) for (const x of [-2, -1, 1, 2]) L.set(Math.floor(g.bx) + x, 22, '#f0c81e'); },
+  },
+  puffin: {
+    size: 1.05, tall: 1.2, long: 0.8, legLen: 2, tailLen: 0.5, headScale: 1,
+    back: BLACK, belly: WHITE, wing: BLACK, tail: BLACK,
+    pre(L, g) { within(L, and(g.head, ellipse(g.hx + 1.2, g.hy + 0.6, 3, 2.6)), '#e8eaef'); },
+    beak: ['#f6d25a', '#e84a22'], beakLen: 3, thickBeak: true, legs: '#f27a24',
+  },
+  chough: {
+    size: 1.1, legLen: 2, tailLen: 1.4, headScale: 0.9,
+    back: BLACK, wing: ['#363948', '#272832', '#1a1a22'], tail: BLACK,
+    eyeShine: true, beak: ['#ffe04a', '#dca420'], legs: '#e2402a',
+  },
+  nutcracker: {
+    size: 1.1, legLen: 2, dx: -1,
+    back: ['#7e5437', '#69432a', '#54341f'], wing: ['#363c4e', '#262a38', '#1a1c26'], tail: BLACK,
+    pre(L, g) {
+      within(L, and(or(g.body, g.head), (x, y) => (x + y * 2) % 4 === 0 && y > g.hy), '#f4efe6');
+      within(L, and(g.head, (x, y) => y + 0.5 < g.hy - 1.5), '#3c271c');
+      within(L, and(g.body, ellipse(g.bx - g.brx + 1, g.by + 2, 2.4, 2)), '#eeeef0');
+    },
+    beak: ['#3a3640', '#1a181e'], beakLen: 4, legs: '#2a2428',
+  },
+  snowfinch: {
+    back: ['#a88664', '#92704f', '#7a5840'], head: ['#b0b7c3', '#98a0ae', '#7e8694'],
+    belly: ['#ffffff', '#e8e4de', '#cfcac4'], wing: WHITE, tail: WHITE,
+    pre(L, g) { within(L, ellipse(g.hx + 2, g.hy + 3, 1.6, 1.8), '#242228'); },
+    beak: ['#3a3640', '#18161c'], legs: '#2a2428',
+  },
+  accentor: {
+    back: ['#a69783', '#91826f', '#7a6c5c'], head: ['#a9aeb9', '#9297a4', '#7a7f8c'],
+    breast: ['#a9aeb9', '#9297a4', '#7a7f8c'], belly: ['#d2743e', '#be5c2a', '#a4481e'],
+    wing: ['#967052', '#805c42', '#6a4a34'],
+    pre(L, g) { within(L, and(ellipse(g.hx + 1.5, g.hy + 2.6, 2, 1.4), (x, y) => (x + y) % 2 === 0), '#ffffff'); },
+    wingDetail(L, g, wing) { within(L, and(wing, (x, y) => y === Math.floor(g.by - 1) && x % 2 === 0), '#ffffff'); },
+    beak: ['#4a4048', '#f4c430'], legs: '#b0685a',
+  },
+  ringouzel: {
+    size: 1.08, tailLen: 1.2,
+    back: ['#4a4446', '#292527', '#1c191b'], wing: ['#8a868e', '#5e5a60', '#322d2f'], tail: BLACK,
+    pre(L, g) { within(L, ellipse(g.hx, g.hy + 5, 3.4, 1.6), '#f4f3f1'); },
+    eyeShine: true, beak: ['#f4c43a', '#d8a02a'], legs: '#5e483c',
+  },
+  wallcreeper: {
+    size: 0.92, dx: -1.5, tailLen: 0.6, beakLen: 5,
+    back: ['#adb2bd', '#959aa7', '#7c808e'], breast: BLACK, belly: ['#7e808c', '#6c6e7a', '#5a5c68'],
+    wing: ['#e84866', '#d0244a', '#b01638'], tail: BLACK,
+    beak: ['#1a161c', '#1a161c'], legs: '#1e1a20',
+  },
+  heron: {
+    size: 0.95, legLen: 6, dx: -2, tailLen: 0.6, headScale: 0.75,
+    back: ['#a7b3c5', '#8f9cb0', '#76839a'], head: WHITE, breast: WHITE, belly: WHITE,
+    pre(L, g) { stripe(L, g.hx + 1, g.hy - 1.5, g.hx - 4, g.hy - 0.5, '#18161e'); },
+    beak: ['#f0a030', '#d07820'], beakLen: 5, eye: '#f6d640', legs: '#8a7450',
+  },
+  hoopoe: {
+    dx: -1.5, beakLen: 5, headScale: 0.85,
+    back: ['#f8c296', '#dc9460', '#c87a48'], wing: BLACK, tail: BLACK,
+    wingDetail(L, g, wing) { within(L, and(wing, (x) => x % 3 === 0), '#f6f2ec'); },
+    post(L, g) {
+      const x = Math.floor(g.hx - g.hr);
+      const y = Math.floor(g.hy - 2);
+      L.plot([[x, y, '#dc9460'], [x - 1, y - 1, '#dc9460'], [x, y - 1, '#dc9460'], [x - 2, y - 1, '#18141a'], [x - 3, y - 2, '#18141a'], [x - 1, y - 2, '#18141a']]);
+    },
+    beak: ['#4a4046', '#4a4046'], legs: '#7a7078',
+  },
+  treecreeper: {
+    size: 0.8, tailLen: 1.1, tailUp: -2, beakLen: 3,
+    back: ['#b28e6a', '#866446', '#6e5036'], belly: WHITE, breast: WHITE,
+    wing: ['#967454', '#806044', '#6a4c34'],
+    pre(L, g) {
+      within(L, and(g.body, (x, y) => y < g.by && (x * 2 + y) % 4 === 0), '#dec8a4');
+      stripe(L, g.hx + 2, g.hy - 2, g.hx - 3, g.hy - 1, '#fbf9f6');
+    },
+    beak: ['#3a2c28', '#3a2c28'], legs: '#a8897a',
+  },
 };
 
 // Little grebe (v1.1): round dark-brown diver with chestnut cheeks and a yellow
@@ -732,7 +838,23 @@ const GREBE_POSES = {
 const OWL = ['#c8946a', '#9a6a44', '#6a4428'];
 const OWL_PALE = ['#f0d4ac', '#dcb486', '#b0865a'];
 
-function drawOwl(L, p) {
+// Colours of the front-view owls; the barn owl (v1.3) has a white face and front.
+const TAWNY_OWL = {
+  back: OWL,
+  pale: OWL_PALE,
+  dots: '#8a5a38',
+  side: ['#a87a54', '#7a5032', '#5a3820'],
+  disc: ['#f6e2c0', '#ecd2aa', '#c49a6a'],
+};
+const BARN_OWL = {
+  back: ['#e2b26c', '#d09a52', '#b87e3a'],
+  pale: WHITE,
+  dots: '#aa9480',
+  side: ['#dcaa62', '#c89048', '#b0762e'],
+  disc: WHITE,
+};
+
+function drawOwl(L, p, c = TAWNY_OWL) {
   const oy = p.oy || 0;
   const sq = p.oy > 0 ? 1 : 0;
   const bx = 12;
@@ -744,19 +866,19 @@ function drawOwl(L, p) {
     const up = p.wing === 'up';
     for (const s of [-1, 1]) {
       const w = ellipse(bx + s * 8, by + (up ? -3 : 2), 4.5, 2.6, s * (up ? -0.5 : 0.4));
-      L.fillTone(w, OWL, bevelTone(w));
+      L.fillTone(w, c.back, bevelTone(w));
     }
   }
-  L.fillTone(body, OWL, ellipseTone(bx, by, brx, bry));
+  L.fillTone(body, c.back, ellipseTone(bx, by, brx, bry));
   const belly = ellipse(bx, by + 3.5, 5, 4.2);
-  L.fillTone(and(body, belly), OWL_PALE, ellipseTone(bx, by + 3.5, 5, 4.2), belly.box);
-  L.fill(and(body, belly, (x, y) => (x + Math.floor(y / 2)) % 3 === 0 && y % 2 === 0), '#8a5a38', belly.box);
+  L.fillTone(and(body, belly), c.pale, ellipseTone(bx, by + 3.5, 5, 4.2), belly.box);
+  L.fill(and(body, belly, (x, y) => (x + Math.floor(y / 2)) % 3 === 0 && y % 2 === 0), c.dots, belly.box);
   for (const s of [-1, 1]) {
     const side = ellipse(bx + s * 6, by + 1, 2.2, 5.5, s * -0.15);
-    L.fillTone(and(body, side), ['#a87a54', '#7a5032', '#5a3820'], bevelTone(side), side.box);
+    L.fillTone(and(body, side), c.side, bevelTone(side), side.box);
   }
   const disc = or(ellipse(bx - 2.5, by - 2.6, 3.2, 3), ellipse(bx + 2.5, by - 2.6, 3.2, 3));
-  L.fillTone(disc, ['#f6e2c0', '#ecd2aa', '#c49a6a'], bevelTone(disc));
+  L.fillTone(disc, c.disc, bevelTone(disc));
   L.set(bx, Math.floor(by - 6), '#e8c8a0');
   L.set(bx - 1, Math.floor(by - 6), '#e8c8a0');
   L.outline(K);
@@ -794,12 +916,20 @@ export const VISITOR_IDS_V11 = [
 ];
 export const VISITOR_P3 = ['grebe', 'greenwoodpecker', 'blackcap', 'redstart'];
 
-/** Carnet order: the 15 v1.0 day species, the 12 v1.1 species, the owl last. */
+/** v1.3 species (docs/V1.3.md): shore, mountain and newcomers. */
+export const VISITOR_IDS_V13 = [
+  'herringgull', 'oystercatcher', 'cormorant', 'turnstone', 'egret', 'puffin',
+  'chough', 'nutcracker', 'snowfinch', 'accentor', 'ringouzel', 'wallcreeper',
+  'heron', 'hoopoe', 'treecreeper', 'barnowl',
+];
+
+/** The 15 v1.0 day species, the 12 v1.1 species, the owl, then the 16 v1.3 species. */
 export const VISITOR_IDS = [
   'robin', 'bluetit', 'sparrow', 'blackbird', 'nuthatch', 'chaffinch', 'wagtail', 'moorhen',
   'goldfinch', 'skylark', 'swallow', 'jay', 'woodpecker', 'kingfisher', 'goldcrest',
   ...VISITOR_IDS_V11,
   'owl',
+  ...VISITOR_IDS_V13,
 ];
 
 /** Returns the painter of `visitor.<species>`. */
@@ -808,6 +938,8 @@ export function visitorPainter(species) {
     const L = new Raster(VISITOR_FRAME, VISITOR_FRAME);
     if (species === 'owl') {
       drawOwl(L, (OWL_POSES[tag] || OWL_POSES.idle)[i] || {});
+    } else if (species === 'barnowl') {
+      drawOwl(L, (OWL_POSES[tag] || OWL_POSES.idle)[i] || {}, BARN_OWL);
     } else if (species === 'grebe') {
       drawGrebe(L, (GREBE_POSES[tag] || GREBE_POSES.idle)[i] || {});
     } else {

@@ -16,7 +16,7 @@ import { findItem } from '../src/game/catalog.js';
 
 const HEX = /^#[0-9a-f]{6}$/;
 const unique = (list) => new Set(list.map((x) => x.id)).size === list.length;
-const GDD = readFileSync('docs/GDD.md', 'utf8').replace(/\*/g, '');
+const GDD = (readFileSync('docs/GDD.md', 'utf8') + readFileSync('docs/V1.3.md', 'utf8')).replace(/\*/g, '');
 
 test('colors: 42 swatches (3 tones), 8 at start, 4 robes ; v1.1 sources', () => {
   assert.equal(COLORS.length, 42);
@@ -82,8 +82,8 @@ test('items: 8 foods (4 treats), 6 supplies, 4 plants, 4 specials, 32 accessorie
   for (const x of TREASURES) assert.ok(x.phrase.length > 10, x.id);
 });
 
-test('decors: 5 decors with every scene point inside 180x320, planter everywhere, birdhouse in the orchard ; 7 perches', () => {
-  assert.deepEqual(DECORS.map((d) => d.id), ['bg.orchard', 'bg.pond', 'bg.woods', 'bg.meadow', 'bg.window']);
+test('decors: 7 decors with every scene point inside 180x320, planter everywhere, birdhouse in the orchard ; 7 perches', () => {
+  assert.deepEqual(DECORS.map((d) => d.id), ['bg.orchard', 'bg.pond', 'bg.woods', 'bg.meadow', 'bg.window', 'bg.shore', 'bg.mountain']);
   const inside = (p, what) => assert.ok(p && p.x >= 0 && p.x <= 180 && p.y >= 20 && p.y <= 292, what);
   for (const d of DECORS) {
     const p = d.points;
@@ -106,18 +106,21 @@ test('decors: 5 decors with every scene point inside 180x320, planter everywhere
   assert.equal(DECORS.filter((d) => d.points.birdhouseRoof).length, 1);
   assert.equal(orchard.birdhouseRoof.x, orchard.birdhouse.x);
   assert.ok(orchard.birdhouseRoof.y < orchard.birdhouse.y && orchard.birdhouseRoof.y > orchard.birdhouse.y - 32);
-  assert.deepEqual(DECORS.map((d) => [d.level, d.price]), [[1, 0], [3, 250], [5, 450], [7, 700], [12, 2000]]);
+  assert.deepEqual(DECORS.map((d) => [d.level, d.price]), [[1, 0], [3, 250], [5, 450], [7, 700], [12, 2000], [9, 900], [14, 1500]]);
   assert.equal(DECORS[4].particlesMaxY, 200);
   assert.deepEqual(PERCHES.map((p) => p.id), ['perch.branch', 'perch.log', 'perch.ring', 'perch.swing', 'perch.teacup', 'perch.cherry', 'perch.moon']);
 });
 
-test('visitors: 28 species of the GDD (owl last), verbatim anecdotes, valid sound signatures', () => {
+test('visitors: 44 species (the 28 of the GDD, 16 of V1.3.md, owl last), verbatim anecdotes, valid sound signatures', () => {
   assert.deepEqual(VISITORS.map((v) => v.id), [
     'visitor.robin', 'visitor.bluetit', 'visitor.sparrow', 'visitor.blackbird', 'visitor.nuthatch', 'visitor.chaffinch',
     'visitor.wagtail', 'visitor.moorhen', 'visitor.goldfinch', 'visitor.skylark', 'visitor.swallow', 'visitor.jay',
     'visitor.woodpecker', 'visitor.kingfisher', 'visitor.goldcrest',
     'visitor.greattit', 'visitor.wren', 'visitor.longtailedtit', 'visitor.bullfinch', 'visitor.starling', 'visitor.brambling',
     'visitor.fieldfare', 'visitor.siskin', 'visitor.grebe', 'visitor.greenwoodpecker', 'visitor.blackcap', 'visitor.redstart',
+    'visitor.herringgull', 'visitor.oystercatcher', 'visitor.cormorant', 'visitor.turnstone', 'visitor.egret', 'visitor.heron',
+    'visitor.puffin', 'visitor.chough', 'visitor.nutcracker', 'visitor.snowfinch', 'visitor.accentor', 'visitor.ringouzel',
+    'visitor.wallcreeper', 'visitor.hoopoe', 'visitor.treecreeper', 'visitor.barnowl',
     'visitor.owl',
   ]);
   const decorIds = new Set([...DECORS.map((d) => d.id), '*']);
@@ -143,7 +146,7 @@ test('visitors: 28 species of the GDD (owl last), verbatim anecdotes, valid soun
   const k = VISITORS.find((v) => v.id === 'visitor.kingfisher');
   assert.equal(k.anecdote, "Le bleu éclatant de son dos ne vient pas d'un pigment : c'est la structure microscopique de ses plumes qui joue avec la lumière.");
   const count = (decor) => VISITORS.filter((v) => !v.night && v.decors[decor]).length;
-  assert.deepEqual(DECORS.map((d) => count(d.id)), [16, 6, 13, 12, 11]);
+  assert.deepEqual(DECORS.map((d) => count(d.id)), [18, 9, 14, 13, 11, 9, 9]);
   assert.deepEqual(VISITORS.find((v) => v.id === 'visitor.swallow').months, [4, 5, 6, 7, 8, 9]);
   assert.deepEqual(VISITORS.find((v) => v.id === 'visitor.grebe').signature, { wave: 'sine', notes: [[3200, 3000, 40, 10]], repeat: 12, vibratoHz: 20 });
   // drumming: 15 knocks / s during 1 s
@@ -152,8 +155,14 @@ test('visitors: 28 species of the GDD (owl last), verbatim anecdotes, valid soun
 });
 
 test('quests, events, unlocks, tuning, weekly: complete and consistent', () => {
-  assert.equal(QUEST_TYPES.length, 21);
-  assert.deepEqual(MINIGAMES.map((g) => [g.id, g.level, g.hard.name, g.hard.level]), [
+  assert.equal(QUEST_TYPES.length, 23);
+  assert.deepEqual(MINIGAMES.filter((g) => g.since).map((g) => [g.id, g.since, g.level, g.hard]), [
+    ['quiz', '1.3', 4, undefined],
+    ['cozy', '1.3', 6, undefined],
+    ['voyage', '1.3', 10, undefined],
+  ]);
+  assert.ok(MINIGAMES.every((g) => g.durationSec > 0 && (!g.hard || g.hard.durationSec >= g.durationSec)));
+  assert.deepEqual(MINIGAMES.filter((g) => !g.since).map((g) => [g.id, g.level, g.hard.name, g.hard.level]), [
     ['berries', 1, 'Averse', 11],
     ['echo', 3, 'Chœur', 13],
     ['hide', 5, 'Grand cache-cache', 14],

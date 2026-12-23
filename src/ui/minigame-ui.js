@@ -1,9 +1,10 @@
 // Wazo — HTML layer of the mini-games (Contract 3): HUD, pause, result card.
 
 import { audio } from '../core/audio.js';
-import { hideParams } from '../game/store.js';
+import { hideParams, quizParams } from '../game/store.js';
 import { h, fill, button, pixelImg, spriteImg, medalChip, frenchSpacing } from './dom.js';
 import { tt } from './texts-ui.js';
+import { createMinigamePanel } from './minigame-panel.js';
 
 /**
  * Lines of the result card (pure): score of the game, record of the played mode
@@ -15,8 +16,11 @@ export function resultLines(ev, state) {
   if (ev.game === 'echo') lines.push(tt('minigames.scoreRounds', { n: ev.rounds ?? ev.score }, state));
   else if (ev.game === 'hide') lines.push(tt('minigames.scoreFound', { n: ev.found ?? ev.score, max: hideParams(ev.mode).rounds }, state));
   else if (ev.game === 'pairs') lines.push(ev.completed ? tt('minigames.pairs.end', { moves: ev.moves }, state) : tt('minigames.moves', { n: ev.moves }, state));
+  else if (ev.game === 'quiz') lines.push(tt('minigames.quizResult', { n: ev.found, max: quizParams().questions }, state));
+  else if (ev.game === 'cozy') lines.push(tt('minigames.cozyResult', { n: ev.rounds }, state), ev.moves ? tt('minigames.cozyHints', { n: ev.moves }, state) : tt('minigames.cozyNoHint', {}, state));
   else lines.push(tt('minigames.score', { score: ev.score }, state));
   if (ev.newRecord) lines.push(tt('minigames.newRecord', {}, state));
+  else if (ev.record && ev.game === 'cozy') lines.push(tt('play.recordCozy', { record: ev.record }, state));
   else if (ev.record) lines.push(ev.game === 'pairs' ? tt('minigames.recordMoves', { record: ev.record }, state) : tt('minigames.record', { record: ev.record }, state));
   if (ev.bonusSeeds) lines.push(tt('minigames.bonusSeeds', { n: ev.bonusSeeds }, state));
   return lines;
@@ -39,6 +43,9 @@ export function createMinigameUI(layer, getState) {
   const hud = h('div', { class: 'mg-hud' }, h('div', { class: 'hud-chip' }, left), h('div', { class: 'hud-chip' }, right), pauseBtn);
   const message = h('div', { class: 'mg-message', hidden: true, 'aria-live': 'polite' });
 
+  const panelLayer = h('div', { class: 'mg-panel-layer' });
+  const panels = createMinigamePanel(panelLayer);
+
   function card(...children) {
     fill(overlay, h('div', { class: 'modal-backdrop' }, h('div', { class: 'popup card' }, ...children)));
     overlay.hidden = false;
@@ -53,7 +60,8 @@ export function createMinigameUI(layer, getState) {
       fill(overlay);
       message.hidden = true;
       message.textContent = '';
-      fill(layer, hud, message, overlay);
+      panels.set(null);
+      fill(layer, panelLayer, hud, message, overlay);
       hud.hidden = false;
       layer.hidden = false;
     },
@@ -68,6 +76,10 @@ export function createMinigameUI(layer, getState) {
       right.parentNode.hidden = !rs;
       if (message.textContent !== ms) message.textContent = ms;
       message.hidden = !ms;
+    },
+    /** v1.3 (Contract 3 host.setPanel): choices, clue card, button ; null = none. */
+    setPanel(spec) {
+      panels.set(spec);
     },
     showPause() {
       const state = getState();
@@ -86,6 +98,7 @@ export function createMinigameUI(layer, getState) {
       const state = getState();
       hud.hidden = true;
       message.hidden = true;
+      panels.set(null);
       const lines = resultLines(ev, state);
       const medals = ev && ev.medals && ev.medals.length ? ev.medals : [];
       if (ev && (ev.newRecord || medals.length)) audio.sfx('levelUp');
@@ -103,6 +116,7 @@ export function createMinigameUI(layer, getState) {
     },
     hide() {
       handlers = {};
+      panels.set(null);
       fill(layer);
       layer.hidden = true;
     },

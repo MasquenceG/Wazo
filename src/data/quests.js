@@ -42,15 +42,23 @@ export const QUEST_TYPES = [
   { id: 'cuddle', minLevel: 9, target: 1 },
   { id: 'display', minLevel: 11, target: 1, requires: { treasures: 2 } },
   { id: 'photo', minLevel: 14, target: 1 },
+  // v1.3 (at the end of the table: the order feeds the seeded draw)
+  { id: 'mg_quiz', minLevel: 4, minigame: true, game: 'quiz', target: { base: 6, from7: 7 } }, // N birds named
+  { id: 'mg_cozy', minLevel: 6, minigame: true, game: 'cozy', target: 1, param: 'hints' }, // 3 nests, <= params.moves helping hands
 ];
 
 // Mini-games and tricks (ids shared with src/minigames/ and the bird animation tags).
-// toPlay: "On joue {toPlay} ?" ; hard: Challenge mode (name, unlock level -> key mode.<id>).
+// toPlay: "On joue {toPlay} ?" ; hard: Challenge mode (name, unlock level -> key mode.<id>), absent
+// for the games of v1.3: their three medals are won in Normal. durationSec: usual length of a
+// game (the longer, the more seeds: maximum = seeds.max in tuning.js) ; since: version of the game.
 export const MINIGAMES = [
-  { id: 'berries', name: 'Pluie de baies', toPlay: 'à la Pluie de baies', level: 1, hard: { name: 'Averse', level: 11 } },
-  { id: 'echo', name: 'Chant en écho', toPlay: 'au Chant en écho', level: 3, hard: { name: 'Chœur', level: 13 } },
-  { id: 'hide', name: 'Cache-cache', toPlay: 'à Cache-cache', level: 5, hard: { name: 'Grand cache-cache', level: 14 } },
-  { id: 'pairs', name: 'Jeu des paires', toPlay: 'au Jeu des paires', level: 8, hard: { name: 'Grand jeu', level: 15 } },
+  { id: 'berries', name: 'Pluie de baies', toPlay: 'à la Pluie de baies', level: 1, durationSec: 60, hard: { name: 'Averse', level: 11, durationSec: 75 } },
+  { id: 'echo', name: 'Chant en écho', toPlay: 'au Chant en écho', level: 3, durationSec: 100, hard: { name: 'Chœur', level: 13, durationSec: 130 } },
+  { id: 'hide', name: 'Cache-cache', toPlay: 'à Cache-cache', level: 5, durationSec: 60, hard: { name: 'Grand cache-cache', level: 14, durationSec: 75 } },
+  { id: 'pairs', name: 'Jeu des paires', toPlay: 'au Jeu des paires', level: 8, durationSec: 35, hard: { name: 'Grand jeu', level: 15, durationSec: 50 } },
+  { id: 'quiz', since: '1.3', name: "L'œil du naturaliste", toPlay: "à L'œil du naturaliste", level: 4, durationSec: 80 },
+  { id: 'cozy', since: '1.3', name: 'Nid douillet', toPlay: 'à Nid douillet', level: 6, durationSec: 120 },
+  { id: 'voyage', since: '1.3', name: 'Le Grand Voyage', toPlay: 'au Grand Voyage', level: 10, durationSec: 150 },
 ];
 
 // combo: sequence of bird animation tags played instead of the tag `id` (no own sprite).

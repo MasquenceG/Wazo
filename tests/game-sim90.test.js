@@ -41,9 +41,12 @@ function simulate(p, days = 90) {
     if (game === 'berries') return { score: ri(70, 110) };
     if (game === 'echo') return { rounds: ri(6, 8) };
     if (game === 'hide') return { found: ri(5, 7) };
+    if (game === 'quiz') return { found: ri(6, 9) };
+    if (game === 'cozy') return { rounds: 3, moves: ri(0, 4) };
+    if (game === 'voyage') return { score: ri(110, 200) };
     return { moves: ri(10, 14) };
   };
-  const unlockedGames = () => ['berries', 'echo', 'hide', 'pairs'].filter((g) => isUnlocked(s, `minigame.${g}`));
+  const unlockedGames = () => ['berries', 'echo', 'hide', 'pairs', 'quiz', 'cozy', 'voyage'].filter((g) => isUnlocked(s, `minigame.${g}`));
 
   const doWishes = (t, max) => {
     let done = 0;
@@ -87,6 +90,12 @@ function simulate(p, days = 90) {
           break;
         case 'mg_pairs':
           play('pairs', t, { moves: Math.min(q.params.moves, typical('pairs').moves) });
+          break;
+        case 'mg_quiz':
+          play('quiz', t, { found: Math.max(q.target, typical('quiz').found) });
+          break;
+        case 'mg_cozy':
+          play('cozy', t, typical('cozy'));
           break;
         case 'walk':
           run({ type: 'setDecor', decor: q.params.decor }, t);
@@ -237,7 +246,8 @@ test('90-day simulation, assiduous player (~100 friendship/day): N10 ≈ day 21,
   const dormantBefore80 = r.dormant.filter(([d]) => d < 80).map(([, v]) => v);
   assert.ok(dormantBefore80.every((v) => v <= 1000), `dormant seeds before day 80: ${Math.max(0, ...dormantBefore80)}`);
   // v1.2.1 (PO feedback "on devient vite riche"): income -28 %, never more than ~600 in the bank before day 80
-  assert.ok(Math.max(...r.seedsByDay.slice(0, 79)) <= 600, 'balance under ~600 before day 80 (cheapest-first buying)');
+  // v1.3: two decors at 900 and 1 500 seeds, so she saves a little longer (income +25 %, still never dormant)
+  assert.ok(Math.max(...r.seedsByDay.slice(0, 79)) <= 800, 'balance under ~800 before day 80 (cheapest-first buying)');
   assert.ok(r.left.length >= 2 && r.left.length <= 4, `2-4 purchases left at day 90 (they come in the following weeks): ${r.left}`);
   assert.equal(r.state.days.count, 90);
   assert.ok(r.state.flags.v11Intro);

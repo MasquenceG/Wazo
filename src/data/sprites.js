@@ -20,6 +20,8 @@ import { paintBird, BIRD_ANIMS, BIRD_FEET } from '../core/placeholders/bird.js';
 import { visitorPainter, VISITOR_IDS, VISITOR_P3, VISITOR_ANIMS, VISITOR_FEET } from '../core/placeholders/visitors.js';
 import { DECOR_PAINTERS, paintForeground } from '../core/placeholders/decors.js';
 import { paintWindow, paintWindowForeground } from '../core/placeholders/decor-window.js';
+import { paintShore, paintShoreForeground } from '../core/placeholders/decor-shore.js';
+import { paintMountain, paintMountainForeground } from '../core/placeholders/decor-mountain.js';
 import {
   paintEgg, paintPerch, PERCH_ORIGINS, paintNest, paintBath, paintFeeder, paintFeather, paintPumpkin,
   paintItem, paintAccessory, paintTreasure, TREASURE_IDS, paintMg, paintFlower, paintPot,
@@ -80,6 +82,11 @@ for (const id of ['orchard', 'pond', 'woods', 'meadow']) {
   S[`fg.${id}`] = single(180, 64, paintForeground(id), { group: 'decors', prio: 'P3', seasonal: true });
 }
 S['fg.window'] = single(180, 64, paintWindowForeground, { group: 'decors', prio: 'P3', seasonal: true });
+// v1.3: the sea shore (level 9) and the mountain (level 14)
+S['bg.shore'] = single(180, 320, paintShore, { group: 'decors', prio: 'P2', seasonal: true });
+S['bg.mountain'] = single(180, 320, paintMountain, { group: 'decors', prio: 'P2', seasonal: true });
+S['fg.shore'] = single(180, 64, paintShoreForeground, { group: 'decors', prio: 'P3', seasonal: true });
+S['fg.mountain'] = single(180, 64, paintMountainForeground, { group: 'decors', prio: 'P3', seasonal: true });
 
 /**
  * Seasonal layer of the real pixel art (v1.2, GDD §6, TECH.md): no placeholder painter;

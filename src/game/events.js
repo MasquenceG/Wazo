@@ -17,6 +17,7 @@ export const EVENTS = {
   // --- Time / session --------------------------------------------------------
   welcome: { fields: ['awayMs', 'period', 'reunion', 'hello', 'text', 'secretHello'], doc: 'loadGame only (phase play): opening banner ("Bonjour ! Pendant ton absence..."). secretHello: hello replaced by the secret date greeting (first opening of that day).' },
   v11Intro: { fields: ['title', 'text', 'rewards'], doc: 'First load of a v1.0 save: popup "Du nouveau !" (before the level popups); rewards = unique objects of the days milestones caught up.' },
+  v13Intro: { fields: ['title', 'text', 'lines'], doc: 'First load of a v1.2 save: popup "Du nouveau !" (lines: new games already unlocked, new birds, new decors).' },
   reunion: { fields: ['awayMs', 'rewards', 'text', 'partyAfterSec'], doc: 'Absence >= 48 h: he starts sulking, party at the first pet or after partyAfterSec; 30 seeds + 1 treasure already granted.' },
   clockBack: { fields: ['byMs'], doc: 'The clock went back: no decay, lastTick reset to now.' },
   newDay: { fields: ['dayKey', 'prevDayKey', 'daysTogether'], doc: 'New game day (4 h rollover): caps reset, nest refilled.' },
@@ -114,6 +115,10 @@ export const EVENTS = {
   pronounChanged: { fields: ['pronoun', 'prev'], doc: "Pronoun changed ('il' | 'elle')." },
   settingChanged: { fields: ['key', 'value', 'settings'], doc: 'Option changed.' },
 
+  // --- Partner (v1.3) ----------------------------------------------------------
+  partnerVisit: { fields: ['stage', 'settled', 'text'], doc: 'The partner visits (stage 1, 2) or settles (stage 3, settled: naming popup after the scene).' },
+  partnerNamed: { fields: ['name', 'prev', 'first', 'text'], doc: 'The partner was named or renamed.' },
+
   // --- Refusals --------------------------------------------------------------
   refused: {
     fields: ['action', 'reason', 'level', 'missing', 'price', 'id', 'food', 'detail', 'text', 'phase', 'until', 'key', 'requires'],
@@ -121,7 +126,7 @@ export const EVENTS = {
       "Action refused, state unchanged. reason: 'phase' | 'unknownAction' | 'unknown' | 'locked' (level) | 'notOwned' | 'seeds' (missing, price) | " +
       "'full' (satiety >= 95: food given back) | 'clean' (cleanliness >= 90: dips a foot) | 'noFood' | 'featherMax' | 'invalidName' (detail) | " +
       "'nestEmpty' | 'notActive' | 'noGift' | 'claimed' | 'notReady' | 'cap' | 'owned' | 'unavailable' | 'notForSale' | 'feederFull' | 'invalid' | " +
-      "'requires' (previous birdhouse step) | 'noFeast' | 'noSeeds' | 'watered' (already today) | 'empty' (no plant).",
+      "'requires' (previous birdhouse step) | 'noFeast' | 'noSeeds' | 'sameName' | 'watered' (already today) | 'empty' (no plant).",
   },
 };
 

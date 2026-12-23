@@ -4,7 +4,7 @@
  * beyond what configureSeasonal() gives it; imports neither src/data nor src/game.
  *
  *   configureSeasonal({ keyColors, layers, layerOrder, regions })   once at boot
- *   getSeasonalSprite(id, season)   version of the day (LRU 12 by id@key); non seasonal / null → getSprite(id)
+ *   getSeasonalSprite(id, season)   version of the day (LRU 18 by id@key); non seasonal / null → getSprite(id)
  *   prepareSeasonal(ids, season)    paints the missing versions in background tasks → Promise
  *   isSeasonalReady(id, season)     already in the cache?
  *   snowCapped(id, level)           props / perches / pots with a generated snow cap (cache id@level)
@@ -17,7 +17,7 @@ import {
   FROST, skyColors, tone, hash2, seedOf, snowGround, snowCap, iceSheet, windowFrost, snowCapPixels,
 } from './placeholders/season-kit.js';
 
-const MAX_SEASONAL = 12;
+const MAX_SEASONAL = 18; // the 7 decors and their foregrounds of the day (14) + 2 of another day
 const config = { keyColors: {}, layers: {}, layerOrder: [], regions: {} };
 const lru = new Map(); // `${id}@${key}` -> sprite
 const capped = new Map(); // `${id}@${level}` -> sprite

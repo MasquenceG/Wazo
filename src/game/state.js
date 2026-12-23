@@ -5,7 +5,7 @@ import { ROBE_BY_ID, START_COLORS, VISITOR_BY_ID } from './catalog.js';
 import { hashString } from './rng.js';
 import { dayKey } from './time.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /**
  * Daily block, reset at each new game day.
@@ -66,7 +66,7 @@ export function createState({ now, seed }) {
     days: { count: 0, lastDayKey: null, played: [] },
     daily: newDaily(dayKey(now)),
     // pairs: fewest moves (0 = no record yet) ; the others: highest value
-    records: { berries: 0, echo: 0, hide: 0, berriesHard: 0, echoHard: 0, hideHard: 0, pairs: 0, pairsHard: 0 },
+    records: { berries: 0, echo: 0, hide: 0, berriesHard: 0, echoHard: 0, hideHard: 0, pairs: 0, pairsHard: 0, quiz: 0, cozy: 0, voyage: 0 },
     medals: {}, // game -> 'bronze' | 'silver' | 'gold' (the best)
     feederUntil: 0,
     feederKind: 'seed', // 'seed' | 'feast' (for the current feederUntil)
@@ -84,7 +84,10 @@ export function createState({ now, seed }) {
     feather: { catches: 0 },
     // v11Intro: true = nothing to show (new game) ; false = popup "Du nouveau !" pending (migrated save)
     // secretHello: game day key whose welcome already used the secret date greeting
-    flags: { notFavoriteHint: false, reconciled: false, swallowGuarantee: null, concertSeen: false, v11Intro: true, secretHello: null },
+    // v13Intro: same as v11Intro, for the v1.3 update
+    flags: { notFavoriteHint: false, reconciled: false, swallowGuarantee: null, concertSeen: false, v11Intro: true, v13Intro: true, secretHello: null },
+    // v1.3: the partner of the endgame (src/game/partner.js)
+    partner: { stage: 0, lastDay: null, name: '', since: null },
     settings: { ...TUNING.settings },
   };
 }

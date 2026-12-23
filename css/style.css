@@ -667,6 +667,8 @@ body {
 
 /* -- popups ------------------------------------------------------------------------------- */
 .modal { inset: 0; z-index: 60; }
+#ui.typing .modal-backdrop { align-items: flex-start; padding-top: calc(var(--px) * 12 + var(--sat)); }
+.partner-name { width: 100%; display: flex; flex-direction: column; gap: calc(var(--px) * 2); }
 .modal-backdrop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(29, 20, 24, 0.55); pointer-events: auto; animation: fadein 0.15s steps(2); }
 #ui .popup {
   width: calc(var(--px) * 156);
@@ -718,6 +720,18 @@ body {
   pointer-events: none;
 }
 .mg-overlay { position: absolute; inset: 0; z-index: 30; }
+.mg-gain { font-weight: 700; }
+/* v1.3: names, clues and buttons of the quiz and the nests (src/ui/minigame-panel.js) */
+.mg-panel-layer, .mg-panels { position: absolute; inset: 0; pointer-events: none; }
+.mg-panel { position: absolute; display: flex; flex-direction: column; gap: max(6px, calc(var(--px) * 3)); }
+.mg-panel-title { text-align: center; font-weight: 800; font-size: 1.1em; color: var(--paper); text-shadow: var(--px) var(--px) 0 var(--ink), calc(var(--px) * -1) var(--px) 0 var(--ink), var(--px) calc(var(--px) * -1) 0 var(--ink), calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--ink); }
+.mg-panel-title.good { color: var(--sun); }
+#ui .mg-choice { min-height: max(44px, calc(var(--px) * 24)); width: 100%; white-space: normal; line-height: 1.15; }
+.mg-panel div.mg-choice { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 calc(var(--px) * 4); font-weight: 800; text-align: center; color: var(--ink); border: var(--b) solid var(--ink); background: var(--leaf-l); }
+.mg-panel div.mg-choice.bad { background: #ecdcc8; color: var(--ink-soft); font-weight: 600; }
+.mg-panel-note { padding: calc(var(--px) * 4); background: var(--paper); color: var(--ink); border: var(--b) solid var(--wood-l); line-height: 1.35; }
+.mg-clues { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: var(--px); padding: 0 calc(var(--px) * 2); overflow: hidden; color: var(--ink); font-size: 1em; line-height: 1.12; }
+.mg-clues small { display: block; color: var(--wood-d); font-weight: 700; font-size: 0.85em; }
 
 /* -- full screens (loading, save error) ---------------------------------------------------------- */
 .screen-layer { inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: var(--bands); }

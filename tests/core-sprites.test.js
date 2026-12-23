@@ -16,7 +16,8 @@ const BIRD = [
 const VISITORS_V10 = ['robin', 'bluetit', 'sparrow', 'blackbird', 'nuthatch', 'chaffinch', 'wagtail', 'moorhen', 'goldfinch', 'skylark', 'swallow', 'jay', 'woodpecker', 'kingfisher', 'goldcrest', 'owl'];
 const VISITORS_V11_P2 = ['greattit', 'wren', 'longtailedtit', 'bullfinch', 'starling', 'brambling', 'fieldfare', 'siskin'];
 const VISITORS_V11_P3 = ['grebe', 'greenwoodpecker', 'blackcap', 'redstart'];
-const VISITORS = [...VISITORS_V10, ...VISITORS_V11_P2, ...VISITORS_V11_P3];
+const VISITORS_V13 = ['herringgull', 'oystercatcher', 'cormorant', 'turnstone', 'egret', 'puffin', 'chough', 'nutcracker', 'snowfinch', 'accentor', 'ringouzel', 'wallcreeper', 'heron', 'hoopoe', 'treecreeper', 'barnowl'];
+const VISITORS = [...VISITORS_V10, ...VISITORS_V11_P2, ...VISITORS_V11_P3, ...VISITORS_V13];
 const ACC_HEAD_V11 = ['earmuffs', 'tophat', 'tiara', 'note', 'lilypad', 'mushroom', 'poppy', 'catears', 'xmasstar', 'crown'];
 const ACC_NECK_V11 = ['pearls', 'cape', 'clover', 'locket'];
 const TREASURES_V11 = ['hazelnut', 'leaf', 'bead', 'bottlecap', 'eggshell', 'ammonite', 'amber', 'compass', 'owlfeather', 'snowglobe'];
@@ -47,7 +48,7 @@ const OTHERS = {
   'fx.bubble': [6, 6, 1],
 };
 for (const v of VISITORS) OTHERS[`visitor.${v}`] = [24, 24, { idle: [2, 400, 'pingpong'], hop: [2, 100], fly: [2, 90] }];
-for (const d of ['orchard', 'pond', 'woods', 'meadow', 'window']) {
+for (const d of ['orchard', 'pond', 'woods', 'meadow', 'window', 'shore', 'mountain']) {
   OTHERS[`bg.${d}`] = [180, 320, 1];
   OTHERS[`fg.${d}`] = [180, 64, 1];
 }
@@ -168,7 +169,7 @@ test('other sprites match the GDD table (sizes, tags, frames, ms)', () => {
 });
 
 test('v1.2: seasonal decors and the 32 ids of the seasons (2 P1, 11 P2, 19 P3)', () => {
-  for (const d of ['orchard', 'pond', 'woods', 'meadow', 'window']) {
+  for (const d of ['orchard', 'pond', 'woods', 'meadow', 'window', 'shore', 'mountain']) {
     assert.equal(SPRITES[`bg.${d}`].seasonal, true, `bg.${d}`);
     assert.equal(SPRITES[`fg.${d}`].seasonal, true, `fg.${d}`);
   }

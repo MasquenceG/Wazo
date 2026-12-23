@@ -22,7 +22,7 @@ Complète [TECH.md](TECH.md) (contraintes, formats) et [GDD.md](GDD.md) (règles
 | `src/data/` (sauf sprites.js) | Dev Systèmes | `tuning.js`, `colors.js`, `items.js`, `decors.js`, `visitors.js`, `quests.js`, `events.js`, `unlocks.js`, `texts.js`, `secrets.js`, `seasons.js` (v1.2) |
 | `tests/` | Dev Systèmes (puis tous) | `node --test` |
 | `src/scenes/`, `src/ui/`, `src/main.js`, `index.html`, `css/`, `sw.js`, `manifest.webmanifest`, `icons/` | Dev Jeu & UI (phase 2) | intégration, scènes, panneaux HTML, onboarding, PWA |
-| `src/minigames/` | Dev Mini-jeux (phase 2) | Pluie de baies, Chant en écho, Cache-cache, Jeu des paires (v1.1) ; modes Normal et Défi |
+| `src/minigames/` | Dev Mini-jeux (phase 2) | Pluie de baies, Chant en écho, Cache-cache, Jeu des paires (v1.1) ; modes Normal et Défi ; L'œil du naturaliste, Nid douillet, Le Grand Voyage (v1.3, Normal seul) |
 | `tools/`, `art/`, `assets/`, `docs/ASSETS.md` | Tech-Art | pipeline Aseprite |
 
 ## Contrat 1 — logique de jeu (`src/game/`)
@@ -42,7 +42,9 @@ tick(state, now)                     // → events[] ; appelé ~toutes les 10 s 
 // getPlayMenu (modes Défi, médailles), getTreasures (2 étagères, trésors exposés), getSouvenirs, getCarnet.
 ```
 
-Modules v1.1 : `weekly.js` (défi de la semaine, thèmes dans `src/data/weekly.js`), `garden.js` (jardinière, herbier), `medals.js` (médailles des mini-jeux) ; formules des mini-jeux par mode dans `minigame-rules.js` (`berriesParams(mode, weeklyEffect)`, `echoParams`, `hideParams`, `pairsParams`, `minigameBaseSeeds`). Simulation de 90 jours : `tests/game-sim90.test.js`.
+Modules v1.1 : `weekly.js` (défi de la semaine, thèmes dans `src/data/weekly.js`), `garden.js` (jardinière, herbier), `medals.js` (médailles des mini-jeux) ; formules des mini-jeux par mode dans `minigame-rules.js` (`berriesParams(mode, weeklyEffect)`, `echoParams`, `hideParams`, `pairsParams`, v1.3 : `quizParams`, `cozyParams`, `voyageParams` ; `minigameBaseSeeds`, `minigameMaxSeeds(game, mode)`). Simulation de 90 jours : `tests/game-sim90.test.js`.
+
+Modules v1.3 : `src/game/partner.js` (règles pures du partenaire : `partnerVisitDue`, `getPartner`, actions `partnerVisit` et `namePartner`) et `src/scenes/partner-life.js` (`PartnerLife`, sa vie dans la scène principale : visites, moments à deux, sieste ; il lit la scène, ne bloque jamais une action et cède toujours la place). Sauvegarde v3 : `state.partner`, records `quiz` / `cozy` / `voyage`.
 
 - `action` = `{ type, ...params }`. Types attendus (liste à tenir à jour dans `src/game/actions.js`, avec JSDoc) : onboarding (`hatch`, `chooseRobe`, `setName`, `placeNest`, `finishOnboarding`), soins (`pet`, `feed`, `bath`, `whistle`, `featherCatch`, `featherEnd`, `trick`, `cuddle`), progression (`claimNest`, `observe`, `minigameEnd`, `claimEvent`, `claimQuestBonus`), boutique/style (`buy`, `setColor`, `equip`, `setDecor`, `setPerch`, `fillFeeder`), options (`rename`, `setSetting`, `setPronoun`).
 - `event` = `{ type, ...data }` que scènes/UI traduisent en animations, sons, popups. Exemples : `friendship`, `levelUp {level, unlocks}`, `seeds {amount, reason}`, `refused {reason}` (ex. rassasié), `favoriteFood`, `questProgress`, `questDone`, `allQuestsDone`, `newSpecies`, `stamp`, `item {kind,id}`, `molt`, `letter`, `reunion`, `daysTogether {count, gift}`, `newDay`, `eventStart {id}`, `capReached`. Liste exhaustive tenue dans `src/game/events.js`.
@@ -132,7 +134,11 @@ export default {
 
 Les gains (graines, plafonds journaliers, amitié, besoins) sont calculés **uniquement** par `src/game/` à partir de `result`.
 
-- Registre : `src/minigames/index.js` exporte `MINIGAMES = { berries, echo, hide, pairs }`.
+- Registre : `src/minigames/index.js` exporte `MINIGAMES = { berries, echo, hide, pairs, quiz, cozy, voyage }`.
+- v1.3 — jeux sans mode Défi (`quiz`, `cozy`, `voyage`) : pas de `hard` dans `MINIGAMES` (`src/data/quests.js`) ; la scène, `minigameEnd` et le jeu ramènent tout mode à `normal`, `getPlayMenu` renvoie `hard: null`, les trois médailles se gagnent en Normal, et le bonus « 4 ors » ne regarde que les jeux sans `since`. `durationSec` (données) et `maxSeeds` (tuning) alimentent les cartes du panneau Jouer.
+- v1.3 — résultats : `quiz` → `found` (0-10) ; `cozy` → `rounds` (nids garnis), `moves` (coups de pouce), `score` (nids sans coup de pouce, le record) ; `voyage` → `score`, `found` (compagnons rencontrés).
+- v1.3 — `host.setPanel(spec | null)` : texte et boutons HTML par-dessus le canvas (noms à choisir, carte d'indices, bouton) ; format dans `src/ui/minigame-panel.js`, partagé par la scène et le banc. `host.vibrate(ms)` : vibration courte, si le réglage l'autorise. Un jeu doit tolérer leur absence.
+- v1.3 — `voyage` dessine ses propres paysages (`voyage-art.js`) et n'appelle `host.drawBackground` qu'en secours.
 - La scène envoie `act(state, { type: 'minigameEnd', game, mode, result })` ; gains, médailles et records par mode sont calculés dans `src/game/`.
 - Banc d'essai : `index.html?debug=minigame&game=berries` → `src/main.js` fait `import('./debug/minigame-harness.js')` puis appelle son export par défaut `run({ canvas, ui })` ; le banc crée lui-même écran, boucle, gestes et un host factice.
 
@@ -179,7 +185,7 @@ isSnowDay(state, now, nature)     // (ambience.js) Fêtes d'hiver (fx snowAlways
   - entrée non saisonnière ou `season` nul → `getSprite(id)` ;
   - base **placeholder** → le peintre est rappelé avec `season` ;
   - base **réelle** → copie de la base, remappage des couleurs clés vers `season.ramps` (TECH.md), puis calques présents dans l'ordre `layerOrder`, couverture par tag d'après `season.p` ; replis des calques absents (neige, givre, glace générés ; `regions` pour les carreaux et l'eau libre) ;
-  - cache LRU de 12 entrées par `id@key` (+ `!` si `forced`) ; les sprites renvoyés ont la forme de `getSprite` (une frame).
+  - cache LRU de 18 entrées (7 décors et leurs premiers plans, marge) par `id@key` (+ `!` si `forced`) ; les sprites renvoyés ont la forme de `getSprite` (une frame).
 - `prepareSeasonal(ids, season)` : prépare les versions manquantes une par une dans des tâches de fond (`requestIdleCallback`, sinon `setTimeout(…, 50)`) ; résout quand tout est prêt. Cible ≤ 120 ms par décor.
 - `snowCapped(id, level)` : règle des props (GDD §4.9, TECH.md) ; cache par `id@level`.
 - `season-kit.js` (utilisé par les peintres **et** par les replis, pour un rendu identique) : `stableU(R)` (tirage seedé par élément), `rampAt(ramp, x, y)` (trame Bayer 2×2 entre `from` et `to`), `skyRamp(ramp)` (mélange continu), `valueNoise(seed)`, `cellKeep(x, y, p)` (cellules 4×4 du feuillage), `snowGround(view, mask, snow, seed)`, `snowCap(view, shapeTest, snow)`, `frostTufts`, `frostSpeckle`, `iceSheet(view, waterTest, ice, open)`, `windowFrost(view, pane, frost)`, `bareBranches(view, skeleton, ramp)`.

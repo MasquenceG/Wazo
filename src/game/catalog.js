@@ -94,3 +94,5 @@ export function shopNewAt(level) {
 
 export const START_COLORS = COLORS.filter((c) => c.source === 'start').map((c) => c.id);
 export const DAY_VISITORS = VISITORS.filter((v) => !v.night).map((v) => v.id);
+/** The 27 day species of v1.1: the milestone 'daySpecies' never asks for the later ones. */
+export const DAY_VISITORS_V11 = VISITORS.filter((v) => !v.night && !v.since).map((v) => v.id);

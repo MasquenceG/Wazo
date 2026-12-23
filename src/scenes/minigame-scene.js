@@ -9,7 +9,8 @@ import { getSprite, getRecolored } from '../core/assets.js';
 import { snowCapped } from '../core/seasonal.js';
 import { audio } from '../core/audio.js';
 import { getBird, getVoice, weeklyEffect, snowCapLevel, windowWarmAlpha } from '../game/store.js';
-import { VISITOR_BY_ID } from '../game/catalog.js';
+import { VISITOR_BY_ID, MINIGAME_BY_ID } from '../game/catalog.js';
+import { localSnow } from '../game/climate.js';
 import { drawDecor, drawBird, darken, decorDef, W, H } from './world.js';
 
 /**
@@ -34,7 +35,8 @@ export class MinigameScene {
   constructor(app, { id, mode = 'normal', game, onExit }) {
     this.app = app;
     this.id = id;
-    this.mode = mode === 'hard' || mode === 'challenge' ? 'hard' : 'normal';
+    const hasHard = !!(MINIGAME_BY_ID.get(id) || {}).hard; // v1.3 games: Normal only
+    this.mode = hasHard && (mode === 'hard' || mode === 'challenge') ? 'hard' : 'normal';
     this.game = game;
     this.onExit = onExit;
     this.instance = null;
@@ -53,7 +55,7 @@ export class MinigameScene {
     // v1.2: the season of the day (background, snowy pots, winter snowflake), fixed for the game
     const season = this.app.natureNow();
     this.season = season;
-    const snowCap = snowCapLevel(season.p.snow);
+    const snowCap = snowCapLevel(localSnow(season.p, decorDef(this.state.decor).climate));
     const indoor = !!decorDef(this.state.decor).indoor;
     return {
       id: this.id,
@@ -85,6 +87,14 @@ export class MinigameScene {
       state: this.state,
       setHud({ left = '', right = '', message = '' } = {}) {
         scene.app.ui.minigame.setHud(left, right, message);
+      },
+      // v1.3: HTML choices / buttons under the HUD (src/ui/minigame-panel.js), null = none
+      setPanel(spec) {
+        scene.app.ui.minigame.setPanel(spec);
+      },
+      // v1.3: short vibration, if the player's setting allows it
+      vibrate(ms) {
+        if (scene.state.settings.vibrate) audio.vibrate(ms);
       },
       end(result = {}) {
         scene.finish(result);

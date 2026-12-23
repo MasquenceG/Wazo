@@ -3,7 +3,7 @@
 
 import { audio } from '../../core/audio.js';
 import { TUNING } from '../../data/tuning.js';
-import { serialize, getProps, isUnlocked } from '../../game/store.js';
+import { serialize, getProps, isUnlocked, getPartner, partnerText } from '../../game/store.js';
 import { h, button } from '../dom.js';
 import { tt } from '../texts-ui.js';
 import { detectPlatform, isStandalone, homeTipKey } from '../platform.js';
@@ -138,6 +138,30 @@ function renameBlock(c) {
       }, { cls: `small ${pronoun === p ? 'on' : ''}` }))));
 }
 
+/** v1.3: rename the partner once it has settled. */
+function partnerBlock(c) {
+  const { state, app } = c;
+  const p = getPartner(state);
+  if (!p.here || !p.named) return null;
+  const input = h('input', { type: 'text', class: 'name-input small', maxlength: String(TUNING.name.maxLen), value: p.name, autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: 'done' });
+  input.addEventListener('focus', () => app.ui.setTyping(true));
+  input.addEventListener('blur', () => app.ui.setTyping(false));
+  const submit = () => {
+    if (input.value.trim() === p.name) return;
+    const refused = app.act({ type: 'namePartner', name: input.value }).find((e) => e.type === 'refused');
+    c.local.partnerMsg = refused ? refused.text || tt('names.invalid', {}, state) : null;
+    input.blur();
+    c.rerender();
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submit();
+  });
+  return h('section', { class: 'opt-section' },
+    h('h3', {}, partnerText('partner.rename', state)),
+    h('div', { class: 'opt-inline' }, input, button(tt('options.renameValidate'), submit, { cls: 'small' })),
+    c.local.partnerMsg ? h('p', { class: 'msg warn' }, c.local.partnerMsg) : null);
+}
+
 export const optionsPanel = {
   id: 'options',
   cls: 'tall',
@@ -167,6 +191,7 @@ export const optionsPanel = {
     if (playing) {
       parts.push(saveBlock(c));
       if (state.bird.name) parts.push(renameBlock(c));
+      if (state.phase === 'play') parts.push(partnerBlock(c));
     } else {
       parts.push(h('p', { class: 'help' }, tt('options.noGame')));
     }

@@ -105,13 +105,12 @@ export const TUNING = {
   },
 
   minigame: {
-    ids: ['berries', 'echo', 'hide', 'pairs'],
+    ids: ['berries', 'echo', 'hide', 'pairs', 'quiz', 'cozy', 'voyage'],
     fullRewardsPerDay: 4, // 5 during the weekly challenge 'games'
     reducedMult: 0.25,
     reducedMin: 1,
     reward: { fun: 25, satiety: -5, friendship: 5 },
     backgroundDarken: 0.25,
-    hardMaxSeeds: 24, // Challenge modes cap at 24 instead of 16 (v1.2.1: economy -35 %)
   },
 
   berries: {
@@ -127,7 +126,7 @@ export const TUNING = {
     catchBox: { w: 20, h: 12 },
     spawnY: -12,
     spawnX: { min: 12, max: 168 },
-    seeds: { divisor: 7, max: 16 }, // min(16, floor(score / 7))
+    seeds: { divisor: 6, max: 20 }, // min(20, floor(score / 6)) ; v1.3: the longer the game, the more seeds
   },
 
   // Challenge mode "Averse" (level 11): overrides of `berries`.
@@ -138,7 +137,7 @@ export const TUNING = {
     weights: { raspberry: 36, blueberry: 26, cherry: 6, goldseed: 4, leaf: 10, pinecone: 18 },
     points: { fruit: 1, cherry: 3, goldseed: 5, streakEvery: 10, streakBonus: 5 }, // the cherry counts as a fruit for the streak
     stunSec: 1.0,
-    seeds: { divisor: 8, max: 24 },
+    seeds: { divisor: 7, max: 28 },
   },
 
   echo: {
@@ -157,11 +156,11 @@ export const TUNING = {
     litRatio: 0.7,
     maxRounds: 12,
     jokers: 1,
-    seeds: { perRound: 1.6, max: 16 }, // min(16, floor(1.6 * rounds))
+    seeds: { perRound: 2.4, max: 28 }, // min(28, floor(2.4 * rounds))
   },
 
   // Challenge mode "Chœur" (level 13): sequence r + 2, faster notes, 14 rounds.
-  echoHard: { extraNotes: 2, noteMs: { base: 480, step: 20, min: 260 }, maxRounds: 14, jokers: 1, seeds: { perRound: 1.7, max: 24 } },
+  echoHard: { extraNotes: 2, noteMs: { base: 480, step: 20, min: 260 }, maxRounds: 14, jokers: 1, seeds: { perRound: 2.6, max: 36 } },
 
   hide: {
     rounds: 8,
@@ -171,11 +170,11 @@ export const TUNING = {
     swapsBase: 3, // 3 + r
     swapMs: { base: 450, step: 30, min: 220 }, // max(220, 450 - 30*r)
     jumpInSec: 0.8,
-    seeds: { perFind: 1.5, perfectBonus: 4, max: 16 }, // floor(1.5 x found) + 4 if 8/8
+    seeds: { perFind: 2, perfectBonus: 4, max: 20 }, // 2 x found + 4 if 8/8
   },
 
   // Challenge mode "Grand cache-cache" (level 14).
-  hideHard: { rounds: 10, pots: [4, 4, 4, 5, 5, 5, 5, 5, 5, 5], swapsBase: 4, swapMs: { base: 420, step: 25, min: 200 }, seeds: { perFind: 2, perfectBonus: 4, max: 24 } },
+  hideHard: { rounds: 10, pots: [4, 4, 4, 5, 5, 5, 5, 5, 5, 5], swapsBase: 4, swapMs: { base: 420, step: 25, min: 200 }, seeds: { perFind: 2.4, perfectBonus: 4, max: 28 } },
 
   // Memory pairs (level 8, v1.1). Seeds = clamp(base - perMove * (moves - par), min, max).
   pairs: {
@@ -190,6 +189,48 @@ export const TUNING = {
   // Challenge mode "Grand jeu" (level 15).
   pairsHard: { pairs: 8, colsX: [9, 51, 93, 135], rowsY: [60, 110, 160, 210], seeds: { base: 24, par: 11, perMove: 1, min: 7, max: 24 } },
 
+  // L'œil du naturaliste (level 4, v1.3, docs/V1.3.md §1). No Challenge mode, no timer.
+  quiz: {
+    questions: 10,
+    choices: 4,
+    mix: { silhouette: 4, glimpse: 3, clues: 3 }, // fewer known birds: more clues
+    minPictures: 6, // under 6 species seen, the most common ones complete the pictures
+    maxSilhouetteIoU: 0.74, // two outlines more alike than this never meet in a silhouette question
+    minGlimpseDiff: 0.16, // least colour difference (0-1) between the glimpse and the same spot of a decoy
+    glimpseRadius: 5, // px of the 24 px sprite
+    seeds: { perFind: 2, perfectBonus: 4, max: 24 }, // 2 x found + 4 if 10/10
+  },
+
+  // Nid douillet (level 6, v1.3). No timer, no failure.
+  cozy: {
+    grids: [{ cols: 4, rows: 4 }, { cols: 5, rows: 4 }, { cols: 5, rows: 5 }],
+    piece: { min: 2, max: 5 }, // cells
+    cell: 22, // px of a cell in the nest
+    trayCell: 9, // px of a cell in the reserve
+    liftPx: 14, // free space between the finger and the piece held
+    snapCells: 0.85, // magnet radius, in cells
+    seeds: { perRound: 10, perMove: 2, minPerRound: 5, max: 30 }, // 10 x nests - 2 x helping hands, at least 5 per nest
+  },
+
+  // Le Grand Voyage (level 10, v1.3): 5 stages of 30 s, always completed.
+  voyage: {
+    stageSec: 30,
+    stages: ['country', 'river', 'mountains', 'sea', 'sunset'],
+    birdX: 92,
+    minY: 62, // height of the bird's body
+    maxY: 262,
+    follow: 7, // smoothing (1/s) towards the finger
+    maxSpeed: 230, // px/s
+    speed: 62, // px/s without breath
+    breathBoost: 0.45, // + 45 % with full breath
+    breath: { start: 40, max: 100, thermal: 60, perSec: 5, storm: 35 }, // perSec: gently lost ; thermal: gained per second inside
+    slow: { sec: 1.6, mult: 0.55 }, // after a storm or a gust
+    safeSec: 2.5, // no second bump during this time
+    points: { seed: 1, feather: 5, thermal: 3, companion: 4, stagePerCompanion: 1 },
+    maxCompanions: 6,
+    seeds: { base: 12, divisor: 10, max: 36 }, // min(36, 12 + floor(score / 10))
+  },
+
   medals: {
     // threshold without `mode`: reached in any mode ; `mode: 'hard'`: in Challenge mode only
     thresholds: {
@@ -197,13 +238,17 @@ export const TUNING = {
       echo: { bronze: { rounds: 6 }, silver: { rounds: 10 }, gold: { rounds: 10, mode: 'hard' } },
       hide: { bronze: { found: 6 }, silver: { found: 8 }, gold: { found: 9, mode: 'hard' } },
       pairs: { bronze: { maxMoves: 14 }, silver: { maxMoves: 10 }, gold: { maxMoves: 14, mode: 'hard' } },
+      // v1.3: games without a Challenge mode, three medals in Normal
+      quiz: { bronze: { found: 6 }, silver: { found: 8 }, gold: { found: 10 } },
+      cozy: { bronze: { rounds: 3, maxMoves: 4 }, silver: { rounds: 3, maxMoves: 2 }, gold: { rounds: 3, maxMoves: 0 } },
+      voyage: { bronze: { score: 100 }, silver: { score: 170 }, gold: { score: 240 } },
     },
     rewards: {
       bronze: [{ kind: 'seeds', amount: 15 }],
       silver: [{ kind: 'seeds', amount: 30 }],
       gold: [{ kind: 'seeds', amount: 60 }, { kind: 'treasure' }],
     },
-    allGold: [{ kind: 'seeds', amount: 120 }, { kind: 'title', id: 'ace' }],
+    allGold: [{ kind: 'seeds', amount: 120 }, { kind: 'title', id: 'ace' }], // the 4 games of v1.1 only
   },
 
   visitor: {
@@ -234,10 +279,26 @@ export const TUNING = {
       { id: 'species25', count: 25, rewards: [{ kind: 'seeds', amount: 200 }, { kind: 'supply', id: 'item.feast', qty: 2 }] },
       {
         id: 'daySpecies',
-        dayOnly: true, // all day species (27): the owl is not required
+        dayOnly: true, // the 27 day species of v1.1: the owl is not required
         rewards: [{ kind: 'seeds', amount: 150 }, { kind: 'title', id: 'ornithologist' }],
       },
+      // v1.3 (44 species): 'daySpecies' stays on the 27 species it always asked for
+      { id: 'species32', count: 32, rewards: [{ kind: 'seeds', amount: 250 }, { kind: 'treasure', rarity: 'R' }] },
+      { id: 'species38', count: 38, rewards: [{ kind: 'seeds', amount: 300 }, { kind: 'supply', id: 'item.feast', qty: 3 }] },
+      { id: 'speciesAll', all: true, rewards: [{ kind: 'seeds', amount: 400 }, { kind: 'title', id: 'naturalist' }] },
     ],
+  },
+
+  // Partner of the endgame (level 20, docs/V1.3.md §4): scene timings and look.
+  partner: {
+    soften: { color: '#e6dccb', mix: 0.24 }, // plumage = starting robe mixed with this color
+    voiceMult: 0.84,
+    visitAfterSec: 14, // calm time in the main scene before the visit of the day
+    stagesSec: [0, 14, 18], // length of the visits 1 and 2
+    interactSec: { min: 40, max: 90 }, // between two moments with the main bird
+    idleSec: { min: 4, max: 9 },
+    besidePx: 25, // distance between the two birds side by side
+    widePerches: ['perch.branch', 'perch.log', 'perch.cherry'], // wide enough for two
   },
 
   feeder: { cost: 20, durationMin: 30, feastDurationMin: 30 },

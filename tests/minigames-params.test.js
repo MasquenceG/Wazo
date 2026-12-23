@@ -2,7 +2,7 @@
 // read them from src/game/minigame-rules.js: the games must see exactly these numbers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { berriesParams, echoParams, hideParams, pairsParams, normalizeMode } from '../src/game/minigame-rules.js';
+import { berriesParams, echoParams, hideParams, pairsParams, quizParams, cozyParams, voyageParams, normalizeMode } from '../src/game/minigame-rules.js';
 
 const close = (a, b) => Math.abs(a - b) < 1e-9;
 
@@ -10,6 +10,7 @@ test('modes: host.mode "challenge" (Contract 3) and "hard" → hard, the rest �
   assert.equal(normalizeMode('challenge'), 'hard');
   assert.equal(normalizeMode('hard'), 'hard');
   for (const m of ['normal', undefined, null, '', 'Défi']) assert.equal(normalizeMode(m), 'normal');
+  for (const fn of [quizParams, cozyParams, voyageParams]) assert.equal(fn('hard').mode, 'normal'); // v1.3: no Défi
   for (const fn of [berriesParams, echoParams, hideParams, pairsParams]) {
     assert.equal(fn().mode, 'normal');
     assert.equal(fn('challenge').mode, 'hard');

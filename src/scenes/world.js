@@ -6,6 +6,8 @@ import { getSeasonalSprite, snowCapped } from '../core/seasonal.js';
 import { drawSprite, drawAnchored, drawShadow } from '../core/renderer.js';
 import { TUNING } from '../data/tuning.js';
 import { DECORS, PERCHES } from '../data/decors.js';
+import { localSnow } from '../game/climate.js';
+import { snowCapLevel } from '../game/ambience.js';
 
 export const W = 180;
 export const H = 320;
@@ -44,6 +46,7 @@ export function perchSway(perchId, t) {
  * `warm` (Rebord, GDD §4.9): alpha of the warm #ffd8a0 veil over the inside, never the glass.
  */
 export function drawDecor(ctx, decorId, nature = null, warm = 0) {
+  shownNature = nature;
   drawSprite(ctx, getSeasonalSprite(decorId, nature), 0, 0, 0);
   if (warm > 0) drawWarmVeil(ctx, decorId, warm);
 }
@@ -57,8 +60,16 @@ export function drawForeground(ctx, decorId, nature = null, warm = 0) {
   drawSprite(ctx, warmedSprite(fg, warm), 0, 0, H - fg.frameH);
 }
 
-/** Snow cap level of the props of a decor (Rebord: inside, nothing but the feeder). */
+/** Season of the decor drawn last: the props of a decor with its own climate follow it (v1.3). */
+let shownNature = null;
+
+/**
+ * Snow cap level of the props of a decor (Rebord: inside, nothing but the feeder ; Bord de mer
+ * and Montagne: their own snow cover, src/game/climate.js, whatever the lowland `level`).
+ */
 export function propCap(decorId, level, id) {
+  const { climate } = decorDef(decorId);
+  if (climate && shownNature) return snowCapLevel(localSnow(shownNature.p, climate));
   if (!(level > 0)) return 0;
   return decorDef(decorId).indoor && id !== 'prop.feeder' ? 0 : level;
 }

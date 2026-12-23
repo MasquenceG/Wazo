@@ -20,6 +20,18 @@ Tout le jeu jouable avec des sprites provisoires générés en code (voir [docs/
 - [x] Mise en ligne : https://wazo.masquence.fr/ (GitHub Pages, domaine personnalisé ; déployé par GitHub Actions à chaque push sur `main`)
 - [ ] Test sur le vrai téléphone (installation sur l'écran d'accueil, son, sauvegarde persistante sur iOS)
 
+## En cours : v1.3 — nouveaux horizons
+
+Spécification : [docs/V1.3.md](docs/V1.3.md).
+
+- [x] Sauvegarde v3 et migration testée sur une vraie sauvegarde v1.2.1
+- [x] Partenaire de fin de jeu (niveau 20)
+- [x] Trois mini-jeux : L'œil du naturaliste, Nid douillet, Le Grand Voyage ; graines selon la durée
+- [x] Décors Bord de mer et Montagne
+- [x] Pixel art des 16 nouveaux oiseaux (un plumage par espèce, le plus typique ; idée pour plus tard : plumages d'hiver du tournepierre, du tichodrome, de la niverolle et du goéland)
+- [x] Équilibrage sur 90 jours et recette dans le navigateur en taille mobile
+- [ ] Sur le vrai téléphone : fluidité et difficulté du Grand Voyage (or à 240 points), sons des deux décors
+
 ## En cours : v1.2 — saisons réelles
 
 - [x] Calendrier de la nature (`seasonState`, saisons météorologiques), décors et premiers plans de saison, neige, givre, glace, props enneigés, buée, vapeur, mini-jeux et vignettes de saison, outils de débogage
@@ -54,10 +66,10 @@ Dessin des sprites avec Aseprite (Docker local), par priorité du GDD §6 :
 ## Plus tard (idées du GDD)
 
 1. Météo du jour seedée
-2. Nouveaux décors : bord de mer, jardin d'hiver ; variantes saisonnières
+2. Nouveau décor : jardin d'hiver
 3. Nouvelles espèces et chants plus fidèles
 4. Il imite ton sifflement (micro), plus de tours, mini-jeu « Vol plané »
-5. Un compagnon pour l'oiseau, décoration du nid
+5. Décoration du nid
 
 (Mode photo, Rebord de fenêtre, jardinage et musique générative : faits en v1.1.)
 

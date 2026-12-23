@@ -413,6 +413,40 @@ export function pixelSprite(rows, palette, id = 'code') {
   return { id, frameW: w, frameH: h, frames: [{ ms: 1000 }], tags: {}, image };
 }
 
+/**
+ * Off-screen drawing kept as a one-frame sprite: paint(ctx) runs once. Under node
+ * (no document) nothing is painted and drawSprite draws nothing.
+ */
+export function paintedSprite(w, h, paint, id = 'code') {
+  let image = null;
+  if (typeof document !== 'undefined' && document.createElement) {
+    image = document.createElement('canvas');
+    image.width = w;
+    image.height = h;
+    const cx = image.getContext('2d');
+    cx.imageSmoothingEnabled = false;
+    paint(cx);
+  }
+  return { id, frameW: w, frameH: h, frames: [{ ms: 1000 }], tags: {}, image };
+}
+
+/** One frame of a sprite as RGBA pixels { w, h, data }, or null (no image, node). */
+export function spritePixels(sprite, frame = 0) {
+  if (!sprite || !sprite.image) return null;
+  const { frameW: w, frameH: h } = sprite;
+  let data = null;
+  paintedSprite(w, h, (cx) => {
+    drawSprite(cx, sprite, frame, 0, 0);
+    data = cx.getImageData(0, 0, w, h).data;
+  });
+  return data ? { w, h, data } : null;
+}
+
+/** Vibration of the phone if the host allows it (setting of the player). */
+export function buzz(host, ms = 10) {
+  if (typeof host.vibrate === 'function') host.vibrate(ms);
+}
+
 /** Snail of the hide-and-seek (12x10), until a `mg.snail` sprite exists. */
 export const SNAIL_ROWS = [
   '.........k.k',

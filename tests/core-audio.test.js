@@ -76,6 +76,8 @@ test('without WebAudio: three buses, silent calls, inert music handles, sequence
   assert.equal(a.musicPlaying, false);
   a.music(null);
   a.ambience('bg.window', { rain: true, night: true });
+  a.ambience('shore', { season: 'winter' });
+  a.ambience('mountain', { season: 'summer' });
   const seen = [];
   const seq = a.sequence([{ voice: 'piou' }, { note: [440, 20] }], { gap: 10, onStep: (i) => seen.push(i) });
   assert.equal(seq.totalMs, 130 + 10 + 20);

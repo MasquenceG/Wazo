@@ -22,6 +22,8 @@ test('GDD prices and permanent catalogue (3 640 v1.0 + 7 080 v1.1 + birdhouse 2 
     honey: 150, slate: 150, coral: 180, cocoa: 220, fir: 220, chestnut: 250, bilberry: 250,
     'acc.head.earmuffs': 260, 'acc.head.tophat': 500, 'acc.head.tiara': 600, 'acc.neck.pearls': 320, 'acc.neck.cape': 380,
     'bg.window': 2000, 'perch.teacup': 350, 'perch.cherry': 450, 'special.musicbox': 800, 'special.birdhouse1': 500,
+    // v1.3
+    'bg.shore': 900, 'bg.mountain': 1500,
   };
   for (const [id, price] of Object.entries(expected)) assert.equal(priceOf(shop, id), price, id);
   for (const id of ['item.seedmix', 'item.cake', 'gold', 'lavender', 'acc.neck.medal', 'acc.head.bow', 'perch.swing', 'bg.orchard', 'frost', 'item.cookie', 'item.crepe', 'special.birdhouse2', 'special.birdhouse3', 'perch.moon', 'acc.head.crown', 'acc.head.catears', 'opal', 'peach']) {
@@ -29,7 +31,8 @@ test('GDD prices and permanent catalogue (3 640 v1.0 + 7 080 v1.1 + birdhouse 2 
   }
   const permanent = shop.tabs.filter((t) => t.id !== 'treats').flatMap((t) => t.items).reduce((s, i) => s + i.price, 0);
   // 3 520 (v1.0 without the winter swatch) + 7 080 (v1.1) + birdhouse step 1 (the next steps show once the previous one is owned)
-  assert.equal(permanent, 3520 + 7080 + 500);
+  // + the 2 decors of v1.3
+  assert.equal(permanent, 3520 + 7080 + 500 + 900 + 1500);
   assert.deepEqual(shop.tabs.map((t) => t.id), ['treats', 'colors', 'accessories', 'decors']);
 });
 
@@ -131,7 +134,7 @@ test('style: colors (workshop level 2), accessories, perches', () => {
   assert.equal(style.colors.length, 42);
   assert.equal(style.colors.filter((c) => c.owned).length, 8);
   assert.equal(style.accessories.length, 30, 'the 2 secret accessories stay hidden until owned');
-  assert.equal(getWalk(state).length, 5);
+  assert.equal(getWalk(state).length, 7);
 
   const s = createState({ now, seed: 2 });
   s.phase = 'play';

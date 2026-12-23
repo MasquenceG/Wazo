@@ -96,7 +96,7 @@ function B.E(u, v, cu, cv, ru, rv) return ((u - cu) / ru) ^ 2 + ((v - cv) / rv) 
 -- ------------------------------------------------------------ poses
 -- oy : decalage vertical de tout l'oiseau ; hdx/hdy : tete ; tail : queue
 -- (degres, + = releve) ; wing : fold | lift | up | down ; legs : stand |
--- crouch | dangle | tuck ; blink : oeil ferme.
+-- crouch | dangle | tuck | trail (tendues derriere) ; blink : oeil ferme.
 B.POSES = {
   { tag = "idle", ms = 400 },
   { tag = "idle", ms = 400, hdy = 1, tail = 6 },
@@ -104,6 +104,13 @@ B.POSES = {
   { tag = "hop", ms = 100, oy = -3, tail = -6, wing = "lift", legs = "dangle" },
   { tag = "fly", ms = 90, oy = -4, tail = -4, wing = "up", legs = "tuck" },
   { tag = "fly", ms = 90, oy = -3, tail = 2, wing = "down", legs = "tuck" },
+}
+-- grands oiseaux : vol plus bas dans le cadre, l'aile levee garde sa pointe
+-- (a employer avec geo.openUp ~ 130)
+B.POSES_WIDE = {
+  B.POSES[1], B.POSES[2], B.POSES[3], B.POSES[4],
+  { tag = "fly", ms = 90, oy = -1, tail = -4, wing = "up", legs = "tuck" },
+  { tag = "fly", ms = 90, oy = -2, tail = 2, wing = "down", legs = "tuck" },
 }
 B.TAGS = { { "idle", 1, 2, "pingpong" }, { "hop", 3, 4, "forward" }, { "fly", 5, 6, "forward" } }
 
@@ -117,7 +124,7 @@ B.TAGS = { { "idle", 1, 2, "pingpong" }, { "hop", 3, 4, "forward" }, { "fly", 5,
 --   wing = { dx, dy, rx, ry, angle_deg, tipDx, tipDy, tipR } (aile repliee)
 --   open = { shDx, shDy, len, w } (aile ouverte : epaule, longueur, largeur)
 function B.geometry(S, pose)
-  local g = S.geo
+  local g = pose.geo or S.geo -- pose.geo : volumes propres a une pose (heron en vol)
   local oy = pose.oy or 0
   local G = { S = S, pose = pose }
   G.bx, G.by = g.body[1] + (pose.bdx or 0), g.body[2] + oy
@@ -164,6 +171,26 @@ function B.geometry(S, pose)
   G.fHead = function(x, y) return sdEllipse(x, y, G.hx, G.hy, G.hrx, G.hry) end
   G.fBody = function(x, y) return sdEllipse(x, y, G.bx, G.by, G.brx, G.bry, G.ba) end
   G.fMass = function(x, y) return smin(G.fHead(x, y), G.fBody(x, y), G.neck) end
+  -- long cou (heron, aigrette, cormoran) : chaine de capsules
+  -- g.neckPts = { { x, y, r, w }, ... } en pixels du cadre ; w = part du
+  -- mouvement de tete suivie par le point (0 epaule -> 1 nuque)
+  if g.neckPts then
+    local np = {}
+    for k, p in ipairs(g.neckPts) do
+      local w = p[4] or 0
+      np[k] = { p[1] + (pose.bdx or 0) + w * (pose.hdx or 0), p[2] + oy + w * (pose.hdy or 0), p[3] }
+    end
+    G.fNeck = function(x, y)
+      local d = 1e9
+      for k = 1, #np - 1 do
+        d = min(d, sdCapsule(x, y, np[k][1], np[k][2], np[k + 1][1], np[k + 1][2], np[k][3], np[k + 1][3]))
+      end
+      return d
+    end
+    G.fMass = function(x, y)
+      return smin(smin(G.fNeck(x, y), G.fBody(x, y), G.neck), G.fHead(x, y), 1)
+    end
+  end
   G.fTail = function(x, y)
     local d, u, v, len = B.sdTaper(x, y, G.tax, G.tay, G.ttx, G.tty, G.tw0, G.tw1)
     if G.tfork then
@@ -483,6 +510,15 @@ function B.drawLegs(P)
       if L.garter and yb + 1 <= foot - 2 then P.set(x, yb + 1, L.garter) end
     elseif kind == "dangle" then
       P.set(x - 1, yb + 1, leg); P.set(x - 1, yb + 2, leg); P.set(x - 1, yb + 3, toe); P.set(x, yb + 3, toe)
+    elseif kind == "trail" then
+      -- echassier en vol : pattes tendues derriere la queue
+      if k == 1 then
+        local y = floor(G.tty + 0.6)
+        local x0 = floor(G.ttx) + 1
+        for q = 0, W - 1 do if P.C:filled(q, y) then x0 = q; break end end
+        local n = L.trail or 4
+        for q = 1, n do P.set(x0 - q, y, (q > n - 2) and toe or leg) end
+      end
     elseif kind == "tuck" then
       P.set(x - 1, yb + 1, leg); P.set(x - 2, yb + 1, toe)
     end

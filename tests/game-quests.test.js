@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { local, newGame, setNeeds, setLevel, find, findAll, types } from './game-helpers.js';
 import { createState } from '../src/game/state.js';
 import { generateQuests, pairsWishMoves } from '../src/game/quests.js';
-import { QUEST_TYPES } from '../src/data/quests.js';
+import { QUEST_TYPES, MINIGAMES } from '../src/data/quests.js';
 import { act, tick, loadGame, serialize, getQuests } from '../src/game/store.js';
 
-const MG = new Set(['mg_play', 'mg_berries', 'mg_echo', 'mg_hide', 'mg_pairs']);
+const MG = new Set(['mg_play', 'mg_berries', 'mg_echo', 'mg_hide', 'mg_pairs', 'mg_quiz', 'mg_cozy']);
+const MG_LEVEL = Object.fromEntries(MINIGAMES.map((g) => [g.id, g.level]));
 const minLevel = Object.fromEntries(QUEST_TYPES.map((q) => [q.id, q.minLevel]));
 
 function richState(seed, level) {
@@ -48,7 +49,9 @@ test('3 distinct types, at most one mini-game wish, level and ownership rules', 
       assert.ok(!['water', 'display'].includes(q.id), 'water needs a plant, display needs 2 treasures');
       if (q.id === 'mg_echo') assert.equal(q.target, Math.min(9, 4 + Math.floor(level / 2)));
       if (q.id === 'mg_hide') assert.equal(q.target, level >= 7 ? 6 : 5);
-      if (q.id === 'mg_play') assert.ok((level >= 5 || q.params.game !== 'hide') && (level >= 8 || q.params.game !== 'pairs'));
+      if (q.id === 'mg_play') assert.ok(level >= MG_LEVEL[q.params.game], `${q.params.game} at level ${level}`);
+      if (q.id === 'mg_quiz') assert.equal(q.target, level >= 7 ? 7 : 6);
+      if (q.id === 'mg_cozy') assert.deepEqual([q.target, q.params.moves], [1, 3]);
     }
   }
 });

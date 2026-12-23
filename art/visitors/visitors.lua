@@ -26,6 +26,10 @@ local ALL = {
   "goldfinch", "skylark", "swallow", "jay", "woodpecker", "kingfisher", "goldcrest",
   "greattit", "wren", "longtailedtit", "bullfinch", "starling", "brambling", "fieldfare", "siskin",
   "grebe", "greenwoodpecker", "blackcap", "redstart", "owl",
+  -- v1.3 : bord de mer, montagne et nouveaux venus
+  "herringgull", "oystercatcher", "cormorant", "turnstone", "egret", "puffin",
+  "chough", "nutcracker", "snowfinch", "accentor", "ringouzel", "wallcreeper",
+  "heron", "hoopoe", "treecreeper", "barnowl",
 }
 
 -- couleurs interdites : cles de recoloration et marqueurs d'ancrage (docs/TECH.md)

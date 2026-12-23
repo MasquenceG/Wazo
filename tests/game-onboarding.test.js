@@ -10,7 +10,7 @@ const NOW = local(2026, 12, 10, 18);
 test('createGame: egg phase, starting values of the GDD', () => {
   const s = createGame({ now: NOW, seed: 99 });
   assert.equal(s.phase, 'egg');
-  assert.equal(s.version, 2);
+  assert.equal(s.version, 3);
   assert.deepEqual(s.needs, { satiety: 50, clean: 80, fun: 70 });
   assert.equal(s.seeds, 0);
   assert.equal(s.bird.equip.head, 'acc.head.fluff');

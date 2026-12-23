@@ -26,6 +26,7 @@ const ICON_OF_KIND = {
   bloom: { sprite: 'prop.planter', frame: 'sunflower' },
   birdhouse: { sprite: 'prop.birdhouse', frame: 'done' },
   photo: { pixel: 'camera' },
+  partner: { sprite: 'fx.heart' },
 };
 
 /**

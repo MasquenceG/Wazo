@@ -9,7 +9,7 @@
 // wazo.masquence.fr, or under /Wazo/ without the custom domain).
 // Not registered on localhost or with ?nosw (see src/main.js).
 
-const CACHE_VERSION = 'wazo-v6';
+const CACHE_VERSION = 'wazo-v7';
 const ASSETS_CACHE = 'wazo-assets';
 
 const SHELL = [
@@ -32,6 +32,8 @@ const SHELL = [
   './src/core/placeholders/accessories.js',
   './src/core/placeholders/bird.js',
   './src/core/placeholders/common.js',
+  './src/core/placeholders/decor-mountain.js',
+  './src/core/placeholders/decor-shore.js',
   './src/core/placeholders/decor-window.js',
   './src/core/placeholders/decors.js',
   './src/core/placeholders/garden.js',
@@ -63,6 +65,7 @@ const SHELL = [
   './src/game/calendar.js',
   './src/game/care.js',
   './src/game/catalog.js',
+  './src/game/climate.js',
   './src/game/days.js',
   './src/game/events.js',
   './src/game/friendship.js',
@@ -73,6 +76,7 @@ const SHELL = [
   './src/game/mood.js',
   './src/game/needs.js',
   './src/game/onboarding.js',
+  './src/game/partner.js',
   './src/game/quests.js',
   './src/game/rewards.js',
   './src/game/rng.js',
@@ -98,10 +102,18 @@ const SHELL = [
   './src/minigames/hide-logic.js',
   './src/minigames/pairs.js',
   './src/minigames/pairs-logic.js',
+  './src/minigames/quiz.js',
+  './src/minigames/quiz-logic.js',
+  './src/minigames/cozy.js',
+  './src/minigames/cozy-logic.js',
+  './src/minigames/voyage.js',
+  './src/minigames/voyage-logic.js',
+  './src/minigames/voyage-art.js',
   './src/scenes/bird-actor.js',
   './src/scenes/clock.js',
   './src/scenes/game-app.js',
   './src/scenes/main-scene.js',
+  './src/scenes/partner-life.js',
   './src/scenes/mini-art.js',
   './src/scenes/minigame-scene.js',
   './src/scenes/minigames-registry.js',
@@ -116,6 +128,7 @@ const SHELL = [
   './src/ui/format.js',
   './src/ui/hud.js',
   './src/ui/minigame-ui.js',
+  './src/ui/minigame-panel.js',
   './src/ui/onboarding-panels.js',
   './src/ui/panels/care.js',
   './src/ui/panels/carnet.js',

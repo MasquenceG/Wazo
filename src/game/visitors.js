@@ -5,7 +5,7 @@
 import { TUNING } from '../data/tuning.js';
 import { VISITORS } from '../data/visitors.js';
 import { DECORS } from '../data/decors.js';
-import { VISITOR_BY_ID, DAY_VISITORS, DECOR_BY_ID, PLANT_BY_ID } from './catalog.js';
+import { VISITOR_BY_ID, DAY_VISITORS, DAY_VISITORS_V11, DECOR_BY_ID, PLANT_BY_ID } from './catalog.js';
 import { getPeriod, gameMonth } from './time.js';
 import { randInt, pickWeighted } from './rng.js';
 import { addSeeds, grant } from './rewards.js';
@@ -131,7 +131,7 @@ function arrival(state, id, rand) {
 }
 
 /**
- * Visitor draw (pure). Night: only the owl, 8 % (20 % during 'meetings'). Day: visitorChance(),
+ * Visitor draw (pure). Night: the owls only, 8 % (20 % during 'meetings'). Day: visitorChance(),
  * then weighted species. Guaranteed visitors skip the chance roll until observed.
  * @param {object} state
  * @param {number} now
@@ -169,7 +169,8 @@ export function concertCast(state) {
 
 function milestoneReached(m, state) {
   const seen = Object.keys(state.carnet);
-  if (m.dayOnly) return DAY_VISITORS.every((id) => state.carnet[id]);
+  if (m.dayOnly) return DAY_VISITORS_V11.every((id) => state.carnet[id]);
+  if (m.all) return VISITORS.every((v) => state.carnet[v.id]);
   return seen.length >= m.count;
 }
 

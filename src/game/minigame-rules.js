@@ -8,6 +8,9 @@ const B = TUNING.berries;
 const E = TUNING.echo;
 const H = TUNING.hide;
 const P = TUNING.pairs;
+const Q = TUNING.quiz;
+const C = TUNING.cozy;
+const V = TUNING.voyage;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp01 = (t, duration) => clamp(t / duration, 0, 1);
@@ -117,6 +120,27 @@ export function pairsParams(mode) {
   };
 }
 
+/**
+ * v1.3 games (docs/V1.3.md §1): no Challenge mode, mode is always 'normal'.
+ * L'œil du naturaliste: 10 questions, 4 names each.
+ */
+export function quizParams() {
+  return { ...Q, mode: 'normal', mix: { ...Q.mix }, seeds: { ...Q.seeds } };
+}
+
+/** Nid douillet: three nests (grids), sizes of the pieces, cells in px. */
+export function cozyParams() {
+  return { ...C, mode: 'normal', grids: C.grids.map((g) => ({ ...g })), piece: { ...C.piece }, seeds: { ...C.seeds } };
+}
+
+/** Le Grand Voyage: 5 stages of 30 s. */
+export function voyageParams() {
+  return {
+    ...V, mode: 'normal', stages: V.stages.slice(), durationSec: V.stageSec * V.stages.length,
+    breath: { ...V.breath }, slow: { ...V.slow }, points: { ...V.points }, seeds: { ...V.seeds },
+  };
+}
+
 // ---------------------------------------------------------------------------
 // v1.0 helpers (Normal mode), kept for compatibility
 
@@ -158,7 +182,7 @@ export function hideSwapMs(r, mode) {
 // ---------------------------------------------------------------------------
 // Seeds (before the daily reduction)
 
-/** Berry rain seeds: Normal min(16, floor(score / 7)) ; Averse min(24, floor(score / 8)). */
+/** Berry rain seeds: Normal min(20, floor(score / 6)) ; Averse min(28, floor(score / 7)). */
 export function berriesSeeds(score, mode) {
   const s = (isHard(mode) ? TUNING.berriesHard : B).seeds;
   return Math.min(s.max, Math.floor(Math.max(0, score) / s.divisor));
@@ -166,7 +190,7 @@ export function berriesSeeds(score, mode) {
 
 export const berriesHardSeeds = (score) => berriesSeeds(score, 'hard');
 
-/** Echo seeds: min(16, floor(1.6 x rounds)) ; Chœur 1.7, max 24. */
+/** Echo seeds: min(28, floor(2.4 x rounds)) ; Chœur 2.6, max 36. */
 export function echoSeeds(rounds, mode) {
   const s = (isHard(mode) ? TUNING.echoHard : E).seeds;
   return Math.min(s.max, Math.floor(s.perRound * Math.max(0, rounds)));
@@ -174,7 +198,7 @@ export function echoSeeds(rounds, mode) {
 
 export const echoHardSeeds = (rounds) => echoSeeds(rounds, 'hard');
 
-/** Hide-and-seek seeds: floor(1.5 x pots found) + 4 if perfect, max 16 ; Défi 2 per pot + 4, max 24. */
+/** Hide-and-seek seeds: 2 per pot found + 4 if perfect, max 20 ; Défi floor(2.4 per pot) + 4, max 28. */
 export function hideSeeds(found, mode) {
   const p = hideParams(mode);
   const f = clamp(found, 0, p.rounds);
@@ -194,12 +218,38 @@ export function pairsSeeds(moves, hard = false) {
   return clamp(s.base - s.perMove * (Math.max(0, moves) - s.par), s.min, s.max);
 }
 
+/** Quiz seeds: 2 per bird named + 4 if 10/10, max 24. */
+export function quizSeeds(found) {
+  const f = clamp(found || 0, 0, Q.questions);
+  return Math.min(Q.seeds.max, Q.seeds.perFind * f + (f >= Q.questions ? Q.seeds.perfectBonus : 0));
+}
+
+/** Nest seeds: 10 per nest - 2 per helping hand, at least 5 per nest, max 30. */
+export function cozySeeds(rounds, moves = 0) {
+  const r = clamp(rounds || 0, 0, C.grids.length);
+  return clamp(C.seeds.perRound * r - C.seeds.perMove * Math.max(0, moves || 0), C.seeds.minPerRound * r, C.seeds.max);
+}
+
+/** Journey seeds: 12 for the arrival + 1 per 10 points, max 36. */
+export function voyageSeeds(score) {
+  return Math.min(V.seeds.max, V.seeds.base + Math.floor(Math.max(0, score || 0) / V.seeds.divisor));
+}
+
+/** Most seeds a game can give in this mode (Play panel), before the daily reduction and weekly bonus. */
+export function minigameMaxSeeds(game, mode) {
+  const t = (isHard(mode) && TUNING[`${game}Hard`]) || TUNING[game];
+  return t && t.seeds ? t.seeds.max : 0;
+}
+
 /** Base seeds (before the daily reduction) of a complete result. */
 export function minigameBaseSeeds(game, result, mode) {
   if (game === 'berries') return berriesSeeds(result.score, mode);
   if (game === 'echo') return echoSeeds(result.rounds, mode);
   if (game === 'hide') return hideSeeds(result.found, mode);
   if (game === 'pairs') return pairsSeeds(result.moves, mode);
+  if (game === 'quiz') return quizSeeds(result.found);
+  if (game === 'cozy') return cozySeeds(result.rounds, result.moves);
+  if (game === 'voyage') return voyageSeeds(result.score);
   return 0;
 }
 
@@ -211,12 +261,18 @@ export function recordKey(game, mode) {
   return isHard(mode) ? `${game}Hard` : game;
 }
 
-/** Value kept as record: berries score, echo rounds, hide pots found, pairs moves. */
+/**
+ * Value kept as record: berries and voyage score, echo rounds, hide pots found, pairs moves, quiz
+ * birds named, cozy score (= nests filled without a helping hand, 0-3).
+ */
 export function recordValue(game, result) {
   if (game === 'berries') return result.score;
   if (game === 'echo') return result.rounds;
   if (game === 'hide') return result.found;
   if (game === 'pairs') return result.moves;
+  if (game === 'quiz') return result.found;
+  if (game === 'cozy') return Math.min(C.grids.length, result.score);
+  if (game === 'voyage') return result.score;
   return 0;
 }
 

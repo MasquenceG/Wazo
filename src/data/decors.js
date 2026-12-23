@@ -26,6 +26,8 @@
 // feeder gets a snow cap) ; regions = shapes the season fallbacks of the real pixel art need
 // (docs/TECH.md): glass = the 4 window panes [x0, y0, x1, y1] (inclusive), openWater = the
 // pond's ice-free pocket (ellipse).
+// v1.3: climate = local snow cover ('mild' | 'alpine', src/game/climate.js) ; noParticles = kinds of
+// season particles that make no sense there (the flakes and the event showers stay).
 
 export const DECORS = [
   {
@@ -165,6 +167,64 @@ export const DECORS = [
       pots: { y: 252, xMin: 22, xMax: 158 }, // on the sill, between the curtains
     },
     thumb: { x: 16, y: 108 },
+  },
+  // v1.3 (docs/V1.3.md §2). Kept at the end: the order of the first five never changes.
+  {
+    id: 'bg.shore',
+    name: 'Le Bord de mer',
+    description: 'Du sable, des rochers couverts de goémon, une dune à oyats et un phare au loin.',
+    fg: 'fg.shore',
+    ambience: 'shore',
+    price: 900,
+    level: 9,
+    climate: 'mild', // hardly any snow, never on the wet sand
+    noParticles: ['petals', 'leaves', 'fireflies'], // no tree on the dune
+    points: {
+      // horizon y = 112, last wave y ~ 203, wet sand down to y ~ 215, dune and paling fence on the left
+      perch: { x: 60, y: 184 }, // tied to the tall post of the fence (x 23-29)
+      ground: { y: 278, xMin: 20, xMax: 160 },
+      nest: { x: 18, y: 153 }, // in the marram grass, on the crest of the dune
+      bath: { x: 134, y: 284 },
+      feeder: { x: 112, y: 218 }, // dry sand, between the fence and the rocks
+      pumpkin: { x: 58, y: 286 },
+      planter: { x: 84, y: 290 },
+      visitors: [
+        { x: 26, y: 272 }, // sand, foot of the dune
+        { x: 156, y: 204 }, // flat top of the big rock, in the last wave
+        { x: 104, y: 250 }, // on the wrack line
+        { x: 162, y: 240 }, // on the low rock
+      ],
+      pots: { y: 280, xMin: 4, xMax: 176 }, // dry sand, in front of the rocks
+    },
+    thumb: { x: 108, y: 67 },
+  },
+  {
+    id: 'bg.mountain',
+    name: 'La Montagne',
+    description: 'Un alpage, un vieux pin cembro, un chalet et des sommets blancs toute l’année.',
+    fg: 'fg.mountain',
+    ambience: 'mountain',
+    price: 1500,
+    level: 14,
+    climate: 'alpine', // snow from mid-October to mid-April
+    noParticles: ['petals'], // conifers only (the golden needles of the larches do fall)
+    points: {
+      perch: { x: 84, y: 178 }, // the low branch of the stone pine ends at x = 56, where perch.branch carries it on
+      ground: { y: 278, xMin: 30, xMax: 160 },
+      nest: { x: 160, y: 197 }, // ledge of the rock wall
+      bath: { x: 134, y: 286 },
+      feeder: { x: 131, y: 216 }, // pasture, foot of the wall
+      pumpkin: { x: 56, y: 288 },
+      planter: { x: 84, y: 290 },
+      visitors: [
+        { x: 28, y: 288 }, // grass, in front of the pine
+        { x: 154, y: 164 }, // upper ledge of the wall
+        { x: 150, y: 248 }, // boulder of the scree
+        { x: 36, y: 130 }, // upper bough of the pine
+      ],
+      pots: { y: 282, xMin: 4, xMax: 176 }, // short grass
+    },
+    thumb: { x: 92, y: 122 },
   },
 ];
 

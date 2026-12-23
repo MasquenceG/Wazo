@@ -61,10 +61,21 @@ export function migrateV1toV2(save) {
 }
 
 /**
+ * v1.2 -> v1.3 (docs/V1.3.md §5). Nothing is removed nor recomputed: new fields (records of the
+ * new games, partner) come from normalizeState ; here only the "Du nouveau !" popup is armed.
+ */
+export function migrateV2toV3(save) {
+  const s = save;
+  s.flags = s.flags && typeof s.flags === 'object' ? s.flags : {};
+  s.flags.v13Intro = s.phase !== 'play';
+  return s;
+}
+
+/**
  * Migrations: MIGRATIONS[i] upgrades a save object from version i + 1 to i + 2
  * (mutate and/or return it). Invariant: MIGRATIONS.length === SAVE_VERSION - 1.
  */
-export const MIGRATIONS = [migrateV1toV2];
+export const MIGRATIONS = [migrateV1toV2, migrateV2toV3];
 
 const PHASES = ['egg', 'robe', 'name', 'nest', 'tutorial', 'play'];
 

@@ -6,7 +6,7 @@ import { mulberry32 } from '../src/game/rng.js';
 import { VISITORS } from '../src/data/visitors.js';
 import { DECORS } from '../src/data/decors.js';
 
-const DAY_IDS = VISITORS.filter((v) => !v.night).map((v) => v.id);
+const DAY_IDS = VISITORS.filter((v) => !v.night && !v.since).map((v) => v.id); // the 27 of v1.1
 
 function seenAll(state, now) {
   for (const v of VISITORS) state.carnet[v.id] = { count: 5, firstSeen: now, lastSeen: now };
@@ -25,13 +25,17 @@ test('the first visitor is always a robin (tutorial), until it is observed', () 
   assert.equal(pickVisitor(state, now, sequence(0.99)), null);
 });
 
-test('night (22-7 h): only the owl, 8 % per draw, in every decor', () => {
+test('night (22-7 h): only the owls, 8 % per draw: tawny owl everywhere but the beach, barn owl in the open', () => {
   const { state } = newGame();
   state.carnet['visitor.robin'] = { count: 1, firstSeen: 0 };
   const night = local(2026, 12, 11, 23);
   for (const decor of ['bg.orchard', 'bg.pond', 'bg.woods', 'bg.meadow', 'bg.window']) {
-    assert.deepEqual(ids(getEligibleVisitors(state, night, decor)), ['visitor.owl']);
+    const barn = ['bg.orchard', 'bg.meadow'].includes(decor) ? ['visitor.barnowl'] : [];
+    assert.deepEqual(ids(getEligibleVisitors(state, night, decor)), [...barn, 'visitor.owl']);
   }
+  assert.deepEqual(ids(getEligibleVisitors(state, night, 'bg.shore')), ['visitor.barnowl']);
+  assert.deepEqual(ids(getEligibleVisitors(state, night, 'bg.mountain')), ['visitor.owl']);
+  state.decor = 'bg.woods';
   assert.equal(pickVisitor(state, night, sequence(0.07, 0, 0, 0)).id, 'visitor.owl');
   assert.equal(pickVisitor(state, night, sequence(0.09)), null);
   assert.ok(!ids(getEligibleVisitors(state, local(2026, 12, 11, 12))).includes('visitor.owl'));
@@ -41,11 +45,11 @@ test('seasons: swallows from April to September only; species per decor', () => 
   const { state } = newGame();
   const july = local(2026, 7, 10, 12);
   const dec = local(2026, 12, 10, 12);
-  assert.deepEqual(ids(getEligibleVisitors(state, july, 'bg.pond')), ['visitor.grebe', 'visitor.kingfisher', 'visitor.moorhen', 'visitor.swallow', 'visitor.wagtail']);
-  assert.deepEqual(ids(getEligibleVisitors(state, dec, 'bg.pond')), ['visitor.grebe', 'visitor.kingfisher', 'visitor.moorhen', 'visitor.siskin', 'visitor.wagtail']);
-  assert.equal(getEligibleVisitors(state, july, 'bg.orchard').length, 14);
-  assert.equal(getEligibleVisitors(state, july, 'bg.woods').length, 12);
-  assert.equal(getEligibleVisitors(state, july, 'bg.meadow').length, 10);
+  assert.deepEqual(ids(getEligibleVisitors(state, july, 'bg.pond')), ['visitor.cormorant', 'visitor.egret', 'visitor.grebe', 'visitor.heron', 'visitor.kingfisher', 'visitor.moorhen', 'visitor.swallow', 'visitor.wagtail']);
+  assert.deepEqual(ids(getEligibleVisitors(state, dec, 'bg.pond')), ['visitor.cormorant', 'visitor.egret', 'visitor.grebe', 'visitor.heron', 'visitor.kingfisher', 'visitor.moorhen', 'visitor.siskin', 'visitor.wagtail']);
+  assert.equal(getEligibleVisitors(state, july, 'bg.orchard').length, 16);
+  assert.equal(getEligibleVisitors(state, july, 'bg.woods').length, 13);
+  assert.equal(getEligibleVisitors(state, july, 'bg.meadow').length, 11);
   assert.equal(getEligibleVisitors(state, july, 'bg.window').length, 9);
 });
 
@@ -101,9 +105,9 @@ test('species distribution follows the weights (rare species stay rare)', () => 
     n += 1;
   }
   assert.ok(Math.abs(n / 40000 - 0.3) < 0.01);
-  // woods in June: 7 C (60) + 4 PC (30) + goldcrest R (10) = 550
-  assert.ok(Math.abs(counts['visitor.goldcrest'] / n - 10 / 550) < 0.006);
-  assert.ok(Math.abs(counts['visitor.robin'] / n - 60 / 550) < 0.012);
+  // woods in June: 8 C (60) + 4 PC (30) + goldcrest R (10) = 610
+  assert.ok(Math.abs(counts['visitor.goldcrest'] / n - 10 / 610) < 0.006);
+  assert.ok(Math.abs(counts['visitor.robin'] / n - 60 / 610) < 0.012);
   assert.ok(!counts['visitor.owl'] && !counts['visitor.kingfisher']);
 });
 
@@ -171,17 +175,26 @@ test('book milestones: 5, 10, 15, 20, 25 species, then the 27 day species (150 s
   assert.equal(state.supplies['item.feast'], 2);
   const c = getCarnet(state);
   assert.equal(c.seenCount, 27);
-  assert.equal(c.total, 28);
-  assert.equal(c.dayTotal, 27);
+  assert.equal(c.total, 44);
+  assert.equal(c.dayTotal, 42);
   const owl = c.species.find((s) => s.id === 'visitor.owl');
   assert.equal(owl.hidden, true);
-  assert.equal(owl.decors.length, 5);
+  assert.equal(owl.decors.length, 6);
   // « Revient en avril » for the swallow in December
   const dec = getCarnet(state, local(2026, 12, 10, 12));
   const swallow = dec.species.find((s) => s.id === 'visitor.swallow');
   assert.deepEqual([swallow.inSeason, swallow.backInMonth, swallow.backIn], [false, 4, 'Revient en avril']);
   assert.equal(dec.species.find((s) => s.id === 'visitor.robin').backIn, '');
   assert.ok(dec.visibleNow > 5 && dec.visibleNowText.includes(String(dec.visibleNow)));
+});
+
+test('v1.3 milestones: 32, 38, then the 44 species ; daySpecies never asks for the new ones', () => {
+  const { state, now } = newGame();
+  const all = [];
+  for (const v of VISITORS) all.push(...act(state, { type: 'observe', species: v.id }, now));
+  const ms = findAll(all, 'carnetMilestone');
+  assert.deepEqual(ms.map((m) => [m.id, m.count]).slice(5), [['daySpecies', 27], ['species32', 32], ['species38', 38], ['speciesAll', 44]]);
+  assert.ok(state.titles.includes('naturalist'));
 });
 
 test('Grand Concert cast: the 4 most observed species (owl included), ties by the oldest first sighting', () => {
@@ -241,7 +254,7 @@ test('Walk « Espèces vues ici »: a species counts only in the decors where it
   assert.equal(card('bg.orchard').speciesSeen, 2);
   assert.equal(card('bg.woods').speciesSeen, 0, 'robin and blue tit live in the woods too, but were not seen there');
   assert.equal(card('bg.meadow').speciesSeen, 0, 'never been there');
-  assert.equal(card('bg.woods').speciesTotal, 14);
+  assert.equal(card('bg.woods').speciesTotal, 15);
   act(state, { type: 'setDecor', decor: 'bg.woods' }, now);
   act(state, { type: 'observe', species: 'visitor.robin' }, now);
   act(state, { type: 'observe', species: 'visitor.robin' }, now);

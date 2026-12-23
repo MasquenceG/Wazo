@@ -12,7 +12,7 @@ test('round trip: serialize -> loadGame gives the same state', () => {
   act(state, { type: 'observe', species: 'visitor.robin' }, now);
   const text = serialize(state);
   const data = JSON.parse(text);
-  assert.equal(data.version, 2);
+  assert.equal(data.version, 3);
   assert.equal(data.game, 'wazo');
   assert.ok(!('pendingMigration' in data));
   const { state: loaded, events } = loadGame(text, now);
@@ -70,7 +70,7 @@ test('missing fields of an older save are filled with defaults', () => {
   delete data.flags;
   delete data.daily.caps;
   const loaded = parseSave(JSON.stringify(data));
-  assert.deepEqual(loaded.records, { berries: 0, echo: 0, hide: 0, berriesHard: 0, echoHard: 0, hideHard: 0, pairs: 0, pairsHard: 0 });
+  assert.deepEqual(loaded.records, { berries: 0, echo: 0, hide: 0, berriesHard: 0, echoHard: 0, hideHard: 0, pairs: 0, pairsHard: 0, quiz: 0, cozy: 0, voyage: 0 });
   assert.deepEqual(loaded.settings, { sfx: 0.7, ambience: 0.3, music: 0.25, vibrate: true });
   assert.equal(loaded.flags.v11Intro, true);
   assert.deepEqual(loaded.daily.caps, {});
@@ -168,7 +168,7 @@ function v1Save(over = {}) {
 
 test('migration v1 -> v2 of a real v1.0 save: never lower a level, letters kept, days catch-up, daySpecies -> species15', () => {
   const s = parseSave(JSON.stringify(v1Save()));
-  assert.equal(s.version, 2);
+  assert.equal(s.version, 3);
   assert.equal(s.friendship, 2700); // v1 level 10 (1900) -> v1.1 level 11 (2550)
   assert.equal(s.lettersBase, 3);
   assert.equal(s.lettersSent, 3);
@@ -177,7 +177,7 @@ test('migration v1 -> v2 of a real v1.0 save: never lower a level, letters kept,
   assert.deepEqual(s.pendingMigration, { from: 1, oldLevel: 10, newLevel: 11, caughtUp: [{ kind: 'color', id: 'peach', duplicate: false }] });
   assert.deepEqual(s.milestones, ['species5', 'species10', 'species15']);
   assert.equal(s.flags.v11Intro, false);
-  assert.deepEqual(s.records, { berries: 88, echo: 9, hide: 7, berriesHard: 0, echoHard: 0, hideHard: 0, pairs: 0, pairsHard: 0 });
+  assert.deepEqual(s.records, { berries: 88, echo: 9, hide: 7, berriesHard: 0, echoHard: 0, hideHard: 0, pairs: 0, pairsHard: 0, quiz: 0, cozy: 0, voyage: 0 });
   assert.deepEqual(s.settings, { sfx: 0.5, ambience: 0.3, music: 0.25, vibrate: false });
   assert.deepEqual(s.planter, { plant: null, stage: 0, wateredOn: null });
   assert.deepEqual(s.display, [null, null]);
@@ -214,7 +214,7 @@ test('loadGame of a v1.0 save: "Du nouveau !" first, level popups replayed, week
   // the next friendship letter comes after level 20, not right away
   assert.equal(findAll(events, 'letter').filter((l) => l.letterKind === 'friendship').length, 0);
   const saved = JSON.parse(serialize(state));
-  assert.equal(saved.version, 2);
+  assert.equal(saved.version, 3);
   const again = loadGame(serialize(state), now + H);
   assert.ok(!find(again.events, 'v11Intro'));
   assert.ok(!find(again.events, 'levelUp'));

@@ -30,6 +30,9 @@ export function pairsWishMoves(level) {
   return Math.max(10, 16 - Math.floor(level / 4));
 }
 
+/** Helping hands allowed by the wish mg_cozy. */
+export const COZY_WISH_HINTS = 3;
+
 /** Species of the wish observe_species: seen, by day, in season this month, coming in an owned decor. */
 function speciesCandidates(state, key) {
   const { month } = parseDayKey(key);
@@ -50,6 +53,8 @@ function candidates(def, state, key) {
       return speciesCandidates(state, key);
     case 'moves':
       return [pairsWishMoves(levelFor(state.friendship))];
+    case 'hints':
+      return [COZY_WISH_HINTS];
     case 'treat':
       return TREATS.slice();
     case 'game':
@@ -72,7 +77,7 @@ function candidates(def, state, key) {
   }
 }
 
-const PARAM_KEY = { treat: 'food', game: 'game', decor: 'decor', acc: 'acc', trick: 'trick', species: 'species', moves: 'moves' };
+const PARAM_KEY = { treat: 'food', game: 'game', decor: 'decor', acc: 'acc', trick: 'trick', species: 'species', moves: 'moves', hints: 'moves' };
 
 /**
  * Draw the wishes of a game day (deterministic for a given state + day key).
@@ -125,6 +130,10 @@ function matches(q, kind, data) {
       return kind === 'minigame' && data.completed && data.game === 'hide' ? Math.max(q.progress, data.found) : null;
     case 'mg_pairs':
       return kind === 'minigame' && data.completed && data.game === 'pairs' && data.moves > 0 && data.moves <= q.params.moves ? q.target : null;
+    case 'mg_quiz':
+      return kind === 'minigame' && data.completed && data.game === 'quiz' ? Math.max(q.progress, data.found) : null;
+    case 'mg_cozy':
+      return kind === 'minigame' && data.completed && data.game === 'cozy' && data.rounds >= 3 && data.moves <= q.params.moves ? q.target : null;
     case 'observe_species':
       return kind === 'observe' && data.species === q.params.species ? q.target : null;
     case 'water':

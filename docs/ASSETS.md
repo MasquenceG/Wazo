@@ -102,9 +102,10 @@ Chaque frame de `bird` porte au plus **un** pixel `^` (`#00ff00`, point « tête
 ### Les visiteurs `visitor.*`
 
 - Cadre 24×24, profil tourné **vers la droite**, pieds sur (12, 22) ; tags `idle` 2 (400 ms, pingpong), `hop` 2 (100 ms), `fly` 2 (90 ms). Pas d'ombre (le jeu la dessine). Pas de couleur clé ni d'ancre.
-- Les 28 `art/visitors/visitor.<id>.pxs` sont **générés** : `& $ase lua art\visitors\visitors.lua --out art\visitors` (toutes) ou `only=robin,jay`. Moteur commun `art/visitors/base.lua` (volumes en champs de distance, lumière haut-gauche, 3-4 tons, contour coloré, poses de la table `POSES`) ; une fiche par espèce dans `art/visitors/species/<id>.lua` (silhouette, rampes de couleur, marques, bec, pattes, œil). La chouette (vue de face) a ses propres volumes (`build`), le grèbe est coupé par la ligne d'eau (`clip`). **Retoucher la fiche, pas le `.pxs`.**
+- Les 44 `art/visitors/visitor.<id>.pxs` (28 d'origine + 16 de la v1.3) sont **générés** : `& $ase lua art\visitors\visitors.lua --out art\visitors` (toutes) ou `only=robin,jay`. Moteur commun `art/visitors/base.lua` (volumes en champs de distance, lumière haut-gauche, 3-4 tons, contour coloré, poses de la table `POSES`) ; une fiche par espèce dans `art/visitors/species/<id>.lua` (silhouette, rampes de couleur, marques, bec, pattes, œil). Les chouettes `owl` et `barnowl` (vue de face) ont leurs propres volumes (`build`), le grèbe est coupé par la ligne d'eau (`clip`). **Retoucher la fiche, pas le `.pxs`.**
+- Grands oiseaux (v1.3) : `geo.neckPts` = long cou en chaîne de capsules (héron, aigrette, cormoran) ; `pose.geo` = volumes propres à une pose (cou rentré en vol) ; pattes `trail` = tendues derrière en vol ; `B.POSES_WIDE` + `geo.openUp` = vol plus bas dans le cadre, pour que la pointe de l'aile levée reste visible.
 - Palette : chaque `.pxs` inclut `_palette_wazo.pxs` puis déclare sa palette **locale** (caractères libres, puis caractères partagés non utilisés par ce sprite redéfinis localement). Rien n'est ajouté à la palette partagée.
-- Revue : `& $ase lua art\visitors\_compare.lua --out art\preview ph=<png des placeholders> new=art\build ids=robin,jay k=4 frames=all|first` (placeholder à gauche, nouveau à droite).
+- Revue : `& $ase lua art\visitors\_compare.lua --out art\preview ph=<png des placeholders> new=art\build ids=robin,jay k=4 frames=all|first` (placeholder à gauche, nouveau à droite). Sans construire, directement depuis les fiches : `& $ase lua art\visitors\_planche.lua --out art\preview mode=cards|frames|shadow k=6 cols=4 name=<nom> "ids=egret,heron"` (agrandi, ×2 et ×1 sur ciel, neige, nuit et herbe ; `shadow` = silhouettes). Garder les guillemets autour d'`ids=` : sinon PowerShell coupe la liste aux virgules.
 
 ### Les objets (perchoirs, props, nourriture, accessoires, mini-jeux, fx, ui)
 
@@ -203,6 +204,6 @@ Source de vérité : `src/data/sprites.js` (contenu cible : GDD §6). Le GD et l
 | --- | --- | --- | --- | --- |
 | `bird` | `art/bird/bird.pxs` (généré par `bird.lua`) | 48×48 | 19 tags du GDD §6 (72 frames, dont `wave`) | fait, dans `assets/` |
 | `egg` | `art/egg/egg.pxs` (généré par `egg.lua`) | 24×24 | idle 1, wobble 4, crack 2, hatch 5 | fait, dans `assets/` |
-| `visitor.*` (28 espèces) | `art/visitors/visitor.<id>.pxs` (générés par `visitors.lua` + `species/<id>.lua`) | 24×24 | idle 2, hop 2, fly 2 | fait, dans `assets/` |
+| `visitor.*` (44 espèces) | `art/visitors/visitor.<id>.pxs` (générés par `visitors.lua` + `species/<id>.lua`) | 24×24 | idle 2, hop 2, fly 2 | fait, dans `assets/` |
 
 Les 118 autres sprites (dont les 53 de la v1.1) n'existent qu'en placeholders peints en code (`src/core/placeholders/`) ; leur taille, leurs tags et leur priorité (P1/P2/P3) sont dans `src/data/sprites.js` et la galerie `?debug=sprites`.

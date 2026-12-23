@@ -132,7 +132,7 @@ test('levels 11-20: a letter with every level, then a friendship letter every 50
   assert.deepEqual(order.slice(0, 4), ['levelUp', 'letter', 'levelUp', 'letter']);
   assert.ok(state.owned.acc.includes('acc.head.crown'));
   assert.ok(state.titles.includes('inseparable'));
-  assert.ok(find(ctx.events, 'levelUp') && findAll(ctx.events, 'levelUp').at(-1).labels.length === 1);
+  assert.ok(find(ctx.events, 'levelUp') && findAll(ctx.events, 'levelUp').at(-1).labels.length === 2);
   assert.equal(state.lettersSent, 3);
 
   const ctx2 = ctxOf(state, now);

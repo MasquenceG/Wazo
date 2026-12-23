@@ -27,7 +27,7 @@ const ALL = '*';
  *  { type: 'water' } |
  *  { type: 'claimNest' } |
  *  { type: 'observe', species: string } |
- *  { type: 'minigameEnd', game: 'berries'|'echo'|'hide'|'pairs', mode?: 'normal'|'hard'|'challenge',
+ *  { type: 'minigameEnd', game: 'berries'|'echo'|'hide'|'pairs'|'quiz'|'cozy'|'voyage', mode?: 'normal'|'hard'|'challenge',
  *    result: { completed: boolean, score?: number, rounds?: number, found?: number, moves?: number } } |
  *  { type: 'claimEvent', id: string } |
  *  { type: 'claimQuestBonus' } |
@@ -44,7 +44,9 @@ const ALL = '*';
  *  { type: 'photoTaken' } |
  *  { type: 'rename', name: string } |
  *  { type: 'setSetting', key: 'sfx'|'ambience'|'music'|'vibrate', value: number|boolean } |
- *  { type: 'setPronoun', pronoun: 'il'|'elle' }
+ *  { type: 'setPronoun', pronoun: 'il'|'elle' } |
+ *  { type: 'partnerVisit' } |
+ *  { type: 'namePartner', name: string }
  * )} Action
  */
 
@@ -116,6 +118,10 @@ export const ACTIONS = {
   rename: { phases: CARE, params: ['name'], emits: ['renamed'], doc: 'Rename the bird (same rules as setName). Voice follows the name.' },
   setSetting: { phases: ALL, params: ['key', 'value'], emits: ['settingChanged'], doc: 'sfx / ambience / music (0-1), vibrate (boolean).' },
   setPronoun: { phases: CARE, params: ['pronoun'], emits: ['pronounChanged'], doc: "'il' | 'elle'." },
+
+  // --- Partner (v1.3, docs/V1.3.md §4) ----------------------------------------
+  partnerVisit: { phases: PLAY, params: [], emits: ['partnerVisit', 'refused(notReady)'], doc: 'The scene starts the visit of the day (level 20, one per game day): stage 1, 2, then 3 = it stays.' },
+  namePartner: { phases: PLAY, params: ['name'], emits: ['partnerNamed', 'refused(invalidName|sameName|notReady)'], doc: 'Name (or rename) the partner once it has settled.' },
 };
 
 /** Action type names. */

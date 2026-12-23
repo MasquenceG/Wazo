@@ -236,7 +236,7 @@ function crocus(r, x, y, ramp) {
 }
 
 /** Dead leaf: 2 px of a golden / russet / brown tone. */
-function deadLeaf(r, x, y, k) {
+export function deadLeaf(r, x, y, k) {
   const [m, d] = DEAD_LEAVES[k % 3];
   r.set(x, y, m);
   r.set(x + 1, y, d);
@@ -255,7 +255,7 @@ export function blossomBunch(r, x, y, n) {
 }
 
 /** Shaded wooden post (w x h) with a light left edge and dark right edge. Returns its rect test. */
-function post(r, x, y, w, h) {
+export function post(r, x, y, w, h) {
   for (let j = 0; j < h; j++) {
     for (let i = 0; i < w; i++) {
       const c = i === 0 ? P.t : i === w - 1 ? P.d : j < 2 ? P.t : P.T;
@@ -341,12 +341,12 @@ export function tint(r, test, to, t, box = [0, 0, r.width, r.height]) {
   }
 }
 
-function sky(r, y1, R, clouds, S) {
+export function sky(r, y1, R, clouds, S) {
   vgrad(r, 0, y1, skyColors(S.ramps.sky));
   for (const [x, y, s] of clouds) cloud(r, x, y, s, R);
 }
 
-function barkTrunk(r, shape, box, lightEdgeX, R) {
+export function barkTrunk(r, shape, box, lightEdgeX, R) {
   r.fill(shape, (x, y) => {
     if (!shape(x + 1, y) || !shape(x + 2, y)) return P.d;
     if (!shape(x - 1, y) || !shape(x - 2, y)) return P.t;
@@ -380,13 +380,13 @@ function strawWeight(S) {
 }
 
 /** Ground snow stops above the bottom row while patchy (rule 7: only repeatable flats there). */
-const bottomLimit = (snow) => (snow >= 0.5 ? 320 : 319);
+export const bottomLimit = (snow) => (snow >= 0.5 ? 320 : 319);
 
 /**
  * Bottom row: repeated on tall phones (rule 7). Uniform white from snow 0.5; otherwise its most
  * frequent colour (a dithered fade between two stages would repeat as vertical stripes).
  */
-function snowBottomRow(r, snow) {
+export function snowBottomRow(r, snow) {
   const y = r.height - 1;
   if (snow >= 0.5) {
     r.hline(0, r.width - 1, y, SNOW.base);
@@ -1154,7 +1154,7 @@ export function paintMeadow(r, { season = null } = {}) {
  * Foreground grass of the day: height × (1 − 0.6 × snow), white tips from snow 0.3,
  * frosted tips, a white band of round(8 × snow) px at the bottom.
  */
-function fgGrass(r, R, col, height = 26, { snow = 0, frost = 0 } = {}) {
+export function fgGrass(r, R, col, height = 26, { snow = 0, frost = 0 } = {}) {
   const k = 1 - 0.6 * snow;
   for (let x = 0; x < 180; x++) {
     const h0 = Math.round(height * (0.35 + 0.65 * Math.abs(Math.sin(x * 0.37) * Math.cos(x * 0.11)))) + R.int(0, 4);

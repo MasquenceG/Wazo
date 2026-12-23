@@ -44,3 +44,32 @@ test('decors: visitors and the feeder stand on something (not on the water, not 
     }
   }
 });
+
+test('v1.3 decors: nothing overlaps (24x24 visitors, props, nest, bird on its branch)', () => {
+  for (const id of ['bg.shore', 'bg.mountain']) {
+    const P = DECORS.find((d) => d.id === id).points;
+    const boxes = { 'perch.branch': rect('perch.branch', P.perch), bird: rect('bird', P.perch) };
+    for (const k of ['nest', 'bath', 'feeder', 'planter', 'pumpkin']) boxes[k] = rect(`prop.${k}`, P[k]);
+    P.visitors.forEach((v, i) => { boxes[`visitors[${i}]`] = rect('visitor.robin', v); });
+    const names = Object.keys(boxes);
+    for (const a of names) {
+      const b = boxes[a];
+      assert.ok(b[0] >= 0 && b[2] <= 180 && b[1] >= 20 && b[3] <= 294, `${id}.${a} on screen: ${b}`);
+      for (const c of names) {
+        if (a >= c || (a === 'bird' && c === 'perch.branch')) continue;
+        assert.ok(!overlap(b, boxes[c]), `${id}: ${a} over ${c}`);
+      }
+    }
+  }
+});
+
+test('v1.3 decors: the decor holds the perch (wood right at the left end of the branch)', () => {
+  for (const id of ['bg.shore', 'bg.mountain']) {
+    const P = DECORS.find((d) => d.id === id).points.perch;
+    const img = paintPlaceholder(SPRITES[id], id);
+    for (let y = P.y; y <= P.y + 5; y++) {
+      const [r, g, b] = [0, 1, 2].map((k) => img.data[(y * img.width + P.x - 32) * 4 + k]);
+      assert.ok(r > g && g > b * 0.9 && r < 225, `${id} (${P.x - 32},${y}): ${pixelAt(img, P.x - 32, y)}`);
+    }
+  }
+});

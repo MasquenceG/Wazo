@@ -12,6 +12,7 @@ import { loadAssets, getSprite, getRecolored, getSpriteInfo, getAnchor } from '.
 import { configureSeasonal, getSeasonalSprite, snowCapped, seasonRegions } from '../core/seasonal.js';
 import { seasonState, seasonLabel, doyToMmdd, parseSeasonDate } from '../game/seasons.js';
 import { snowCapLevel } from '../game/ambience.js';
+import { localSnow } from '../game/climate.js';
 import { Animator } from '../core/animator.js';
 import { drawSprite, drawAnchored } from '../core/renderer.js';
 import { TINTS, ROBES, robeRamps } from './palettes.js';
@@ -167,7 +168,7 @@ export async function startGallery(root = document.body) {
   /** "Scène" overlay on a decor cell: props (snow caps of the day), perch + bird, visitors, foreground, then the points. */
   function drawScene(ctx, decor) {
     const P = decor.points;
-    const cap = snowCapLevel(nature.p.snow);
+    const cap = snowCapLevel(localSnow(nature.p, decor.climate));
     const capOf = (id) => (decor.indoor && id !== 'prop.feeder' ? 0 : cap);
     const at = (id, tag, p, opts) => {
       if (!SPRITES[id] || !p) return;

@@ -6,14 +6,14 @@
 // weekly challenges, "Revoir le Grand Concert".
 
 import { audio } from '../../core/audio.js';
-import { getCarnet, getTreasures, getSouvenirs, getCalendar, getPlanter, isUnlocked } from '../../game/store.js';
+import { getCarnet, getTreasures, getSouvenirs, getCalendar, getPlanter, isUnlocked, getPartner, partnerText } from '../../game/store.js';
 import { VISITOR_BY_ID } from '../../game/catalog.js';
 import { h, spriteImg, pixelImg, button, medalChip } from '../dom.js';
 import { tt } from '../texts-ui.js';
 import { formatDate } from '../format.js';
 import { tabs } from './shared.js';
 
-/** Records of the 8 modes (texts carnet.souvenirs.record*), only the modes played. Pure. */
+/** Records of every game and mode (texts carnet.souvenirs.record*), only the modes played. Pure. */
 export function recordLines(records, state) {
   const rec = records || {};
   const keys = [
@@ -21,11 +21,18 @@ export function recordLines(records, state) {
     ['echo', 'recordEcho'], ['echoHard', 'recordEchoHard'],
     ['hide', 'recordHide'], ['hideHard', 'recordHideHard'],
     ['pairs', 'recordPairs'], ['pairsHard', 'recordPairsHard'],
+    ['quiz', 'recordQuiz'], ['cozy', 'recordCozy'], ['voyage', 'recordVoyage'], // v1.3: no Défi mode
   ];
   // v1 modes always listed (0 = not played yet), v1.1 modes once a record exists
   return keys
     .filter(([k]) => ['berries', 'echo', 'hide'].includes(k) || rec[k])
     .map(([k, text]) => tt(`carnet.souvenirs.${text}`, { n: rec[k] || 0 }, state));
+}
+
+/** v1.3: "X vit avec Y depuis le…" once the partner has a name. */
+function partnerLine(state) {
+  const p = getPartner(state);
+  return p.here && p.named ? h('li', {}, spriteImg('fx.heart', { size: 8, cls: 'tiny-sprite' }), partnerText('partner.since', state, { date: formatDate(p.since) })) : null;
 }
 
 function speciesPage(c, sp, list) {
@@ -211,7 +218,8 @@ function souvenirsTab(c) {
     h('ul', { class: 'facts' },
       h('li', {}, pixelImg('feather', { size: 8 }), tt('carnet.souvenirs.daysTogether', { n: s.daysTogether }, state)),
       s.hatchedAt != null ? h('li', {}, spriteImg('egg', { size: 8, cls: 'tiny-sprite' }), tt('carnet.souvenirs.hatched', { date: formatDate(s.hatchedAt) }, state)) : null,
-      h('li', {}, s.favorite ? tt('carnet.souvenirs.favorite', { food: s.favorite.name }, state) : tt('carnet.souvenirs.favoriteUnknown', {}, state))),
+      h('li', {}, s.favorite ? tt('carnet.souvenirs.favorite', { food: s.favorite.name }, state) : tt('carnet.souvenirs.favoriteUnknown', {}, state)),
+      partnerLine(state)),
     s.concert.available
       ? button(tt('concert.replay', {}, state), () => {
         audio.sfx('click');

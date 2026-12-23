@@ -46,6 +46,7 @@ test('every documented action is handled (no unknownAction)', () => {
     equip: { id: 'acc.head.fluff' }, setDecor: { decor: 'bg.orchard' }, setPerch: { perch: 'perch.branch' }, fillFeeder: {},
     rename: { name: 'Moka' }, setSetting: { key: 'sfx', value: 0.5 }, setPronoun: { pronoun: 'elle' },
     displayTreasure: { slot: 1, id: null }, photoTaken: {}, sow: { seed: 'seed.sunflower' }, water: {}, replayConcert: {}, concertSeen: {},
+    partnerVisit: {}, namePartner: { name: 'Iris' },
   };
   assert.deepEqual(Object.keys(sample).sort(), [...ACTION_TYPES].sort());
   const { state, now } = newGame();
@@ -157,12 +158,17 @@ test('every emitted event type is documented in events.js (long scripted session
     add(tick(s, now));
     A({ type: 'concertSeen' });
     A({ type: 'replayConcert' });
+    // v1.3
+    setLevel(s, 20);
+    for (const d of [14, 15, 16]) A({ type: 'partnerVisit' }, local(2027, 8, d, 12));
+    A({ type: 'namePartner', name: 'Iris' }, local(2027, 8, 16, 12));
+    add(loadGame(readFileSync('tests/fixtures/save-v1.2.json', 'utf8'), local(2026, 12, 24, 9)).events);
   } finally {
     SECRETS.splice(0, SECRETS.length, ...realSecrets);
   }
   for (const type of seen) assert.ok(EVENT_TYPES.includes(type), `undocumented event: ${type}`);
   for (const type of ['levelUp', 'molt', 'certificate', 'letter', 'reunion', 'welcome', 'newDay', 'daysTogether', 'eventStart', 'eventClaimed', 'wish', 'newSpecies', 'stamp', 'carnetMilestone', 'minigameResult', 'reconcile', 'favoriteFood', 'notFavorite', 'questDone', 'allQuestsDone', 'questBonus', 'bought', 'feederFilled', 'clockBack', 'capReached', 'nestFind',
-    'weeklyStart', 'sown', 'watered', 'bloom', 'displayChanged', 'photo', 'birdhouse', 'medal', 'concert', 'flagSet']) {
+    'weeklyStart', 'sown', 'watered', 'bloom', 'displayChanged', 'photo', 'birdhouse', 'medal', 'concert', 'flagSet', 'partnerVisit', 'partnerNamed', 'v13Intro']) {
     assert.ok(seen.has(type), `not covered: ${type}`);
   }
   for (const [type, def] of Object.entries(EVENTS)) assert.ok(Array.isArray(def.fields) && def.doc, type);

@@ -2,6 +2,15 @@
 
 ## [Non publié]
 
+### v1.3 — nouveaux horizons (spécification : [docs/V1.3.md](docs/V1.3.md))
+
+- **Trois mini-jeux** : L'œil du naturaliste (niveau 4), Nid douillet (niveau 6), Le Grand Voyage (niveau 10, le plus long), avec records et médailles.
+- **Les mini-jeux longs rapportent plus de graines que les courts** : plafonds de 16 graines (Jeu des paires) à 36 (Le Grand Voyage).
+- **Deux décors** : Bord de mer (niveau 9, 900 graines) et Montagne (niveau 14, 1 500 graines), de saison comme les autres, avec leur ambiance sonore.
+- **16 oiseaux** en pixel art (44 espèces au total), avec leurs fiches et de nouveaux paliers de carnet : 32, 38, puis les 44 espèces.
+- **Un partenaire** au niveau 20 : trois visites, trois jours différents, puis il reste. Du sexe opposé, plumage naturel tiré de la robe de départ, non personnalisable ; elle le nomme (et peut le renommer dans les Options). Il chante en duo, lisse les plumes, offre une plume, dort à côté de l'oiseau principal et s'écarte pour les visiteurs.
+- **Sauvegarde v3** : migration automatique d'une partie v1.2 sans rien perdre (testée sur une vraie sauvegarde v1.2.1), et popup « Du nouveau ! » affichée une seule fois.
+
 ### Modifié
 - **Nouvelle adresse : https://wazo.masquence.fr/** (domaine personnalisé GitHub Pages). L'ancienne adresse `masquenceg.github.io/Wazo/` y redirige. La sauvegarde locale est liée à l'adresse : une partie commencée sur l'ancienne ne suit pas (passer par l'export / import en texte), et l'application installée doit être réinstallée depuis la nouvelle adresse.
 - **Économie des graines resserrée** (retour du PO « on devient vite riche ») : revenus ≈ −28 % sur 90 jours. Mini-jeux plafonnés à 16 graines (Défi 24) au lieu de 25 (35) ; envie 7 (bonus des 3 : 14) au lieu de 10 (20) ; trouvaille du nid 8-18 au lieu de 10-25 ; visiteurs 15 / 8 / 2 au lieu de 20 / 10 / 3 ; médailles 15 / 30 / 60 (+ 120 pour les 4 ors). Les prix ne changent pas. Simulation : la joueuse assidue garde au plus ≈ 500 graines en banque avant le jour 80, et il lui reste 2 à 4 achats au jour 90.

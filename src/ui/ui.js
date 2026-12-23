@@ -3,7 +3,8 @@
 // save-error screen. Sizes use the --px CSS variable set by the renderer.
 
 import { audio } from '../core/audio.js';
-import { getMood, getFeeder, getPlanter, getTreasures, isUnlocked } from '../game/store.js';
+import { TUNING } from '../data/tuning.js';
+import { getMood, getFeeder, getPlanter, getTreasures, isUnlocked, getNameIdea, partnerText } from '../game/store.js';
 import { h, fill, button, pixelImg, spriteImg } from './dom.js';
 import { tt } from './texts-ui.js';
 import { feedbackFor, rewardViews, mergeMedals } from './feedback.js';
@@ -335,6 +336,45 @@ export function createUI(root, app) {
         lines: slot > 0 ? [tt('display.shown', {}, st)] : [],
         buttons,
         okLabel: buttons.length ? tt('ui.close', {}, st) : null,
+      });
+    },
+
+    /** v1.3: the partner has settled, its name ("Plus tard": asked again at the next opening). */
+    partnerNamePopup() {
+      const st = state();
+      const input = h('input', {
+        type: 'text', class: 'name-input', maxlength: String(TUNING.name.maxLen), autocomplete: 'off', autocapitalize: 'words',
+        spellcheck: 'false', enterkeyhint: 'done', placeholder: tt('onboarding.namePlaceholder', {}, st), 'aria-label': tt('onboarding.nameTitle', {}, st),
+      });
+      const msg = h('p', { class: 'msg help' }, tt('onboarding.nameRules', {}, st));
+      const submit = () => {
+        const refused = app.act({ type: 'namePartner', name: input.value }).find((e) => e.type === 'refused');
+        if (refused) {
+          msg.textContent = refused.text || tt('names.invalid', {}, st);
+          msg.classList.add('warn');
+          audio.sfx('error');
+          return;
+        }
+        input.blur();
+        popups.closeCurrent();
+      };
+      input.addEventListener('focus', () => ui.setTyping(true));
+      input.addEventListener('blur', () => ui.setTyping(false));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submit();
+      });
+      const idea = button(tt('onboarding.nameIdea', {}, st), () => {
+        audio.sfx('click');
+        input.value = getNameIdea(Math.random, input.value || st.bird.name);
+      }, { cls: 'small' });
+      popups.show({
+        kind: 'partner',
+        title: partnerText('partner.nameTitle', st),
+        text: partnerText('partner.nameText', st),
+        body: h('div', { class: 'partner-name' }, h('div', { class: 'name-row' }, input, idea), msg),
+        buttons: [{ label: tt('onboarding.nameValidate', {}, st), primary: true, close: false, onClick: submit }],
+        okLabel: tt('partner.later', {}, st),
+        onClose: () => ui.setTyping(false),
       });
     },
 

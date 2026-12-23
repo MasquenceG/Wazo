@@ -14,6 +14,7 @@ import {
 import { VISITOR_BY_ID, TRICK_BY_ID } from '../game/catalog.js';
 import { BirdActor, anim, loopFor, call, face, fly, hopTo, wait } from './bird-actor.js';
 import { VisitorActor } from './visitor-actor.js';
+import { PartnerLife } from './partner-life.js';
 import { Particles } from './particles.js';
 import {
   drawDecor, drawForeground, drawPerch, drawNest, drawFeeder, drawTint, drawAt, decorDef, perchSway, tagFrame, W, propCap, propSprite,
@@ -77,6 +78,7 @@ export class MainScene {
     const look = getBird(this.state);
     this.bird = new BirdActor({ ramps: look.ramps, equip: look.equip, f0: getVoice(this.state).f0 });
     this.placeOnPerch();
+    this.partner = new PartnerLife(this); // v1.3: endgame, nobody before level 20
     this.refreshAmbience(true);
   }
 
@@ -292,6 +294,7 @@ export class MainScene {
   // -- events from the game ---------------------------------------------------
 
   onEvents(events) {
+    this.partner.onEvents(events);
     const b = this.bird;
     const head = b.head();
     for (const ev of events) {
@@ -1022,6 +1025,7 @@ export class MainScene {
       if (this.state.settings.vibrate) audio.vibrate(10);
       return;
     }
+    if (!this.tutorial && this.partner.tap(x, y)) return;
     // props first: the treasures shown sit on the edges of the nest
     if (!this.tutorial && this.tapProps(x, y)) return;
     if (!this.tutorial && this.hitNest(x, y)) {
@@ -1106,6 +1110,7 @@ export class MainScene {
     const b = this.bird;
     b.sway = perchSway(this.state.perch, this.time);
     b.update(dt);
+    this.partner.update(dt);
     this.updateAI(dt);
     this.updateVisitors(dt);
     this.updateObserve(dt);
@@ -1136,6 +1141,7 @@ export class MainScene {
       this.bath = null;
       this.particles.clear();
       this.placeOnPerch();
+      this.partner.onDecor();
       this.visitorCheck = 10000;
       this.refreshAmbience(true);
     }
@@ -1475,6 +1481,8 @@ export class MainScene {
     // visitor(s), planter and bird sorted by feet y
     const v = this.visitor;
     const actors = [{ y: this.bird.drawY, draw: () => this.bird.render(ctx) }];
+    const mate = this.partner.actor;
+    if (mate) actors.push({ y: mate.drawY - 0.5, draw: () => mate.render(ctx) }); // behind the main bird when side by side
     if (v) actors.push({ y: v.y, draw: () => v.render(ctx) });
     if (this.concert) for (const a of this.concert.actors) if (!a.gone) actors.push({ y: a.y, draw: () => a.render(ctx) });
     if (props && props.planter) {

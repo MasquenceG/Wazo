@@ -38,7 +38,8 @@ import { buildWelcome } from './welcome.js';
 import { ensureWeekly, getWeekly, weeklyEffect } from './weekly.js';
 import { sow, water, getPlanter } from './garden.js';
 import { getMedals } from './medals.js';
-import { berriesParams, echoParams, hideParams, pairsParams } from './minigame-rules.js';
+import { getPartner, partnerVisitDue, partnerVisit, namePartner, partnerText } from './partner.js';
+import { berriesParams, echoParams, hideParams, pairsParams, quizParams, cozyParams, voyageParams, minigameMaxSeeds } from './minigame-rules.js';
 import { paletteToRamps, ZONES, DECOR_BY_ID, PERCH_BY_ID, FOOD_BY_ID, VISITOR_BY_ID } from './catalog.js';
 import { t } from './text.js';
 import { ACTIONS } from './actions.js';
@@ -50,7 +51,9 @@ export { getEligibleVisitors, pickVisitor, getActiveEvents, getVoice, getAmbienc
 export { getWeekly, weeklyEffect, getPlanter, getMedals, getHello, concertCast, getVisitorCheckSec, visitorChance };
 // v1.2: real seasons (visual only)
 export { seasonState, seasonLabel, snowCapLevel, windowWarmAlpha };
-export { berriesParams, echoParams, hideParams, pairsParams };
+// v1.3: the partner of the endgame
+export { getPartner, partnerVisitDue, partnerText };
+export { berriesParams, echoParams, hideParams, pairsParams, quizParams, cozyParams, voyageParams, minigameMaxSeeds };
 
 // ---------------------------------------------------------------------------
 // Core
@@ -106,6 +109,17 @@ function applyPendingMigration(ctx) {
   if (!pending || state.phase !== 'play') return;
   replayLevelUps(ctx, pending.oldLevel, pending.newLevel);
   if (isUnlocked(state, 'weekly') && !state.weekly.start) state.weekly.start = dayKey(now);
+}
+
+/** First load of a v1.2 save: popup "Du nouveau !" with the new games already unlocked by her level. */
+function showV13Intro(ctx) {
+  const { state } = ctx;
+  if (state.flags.v13Intro) return;
+  state.flags.v13Intro = true;
+  if (state.phase !== 'play') return;
+  const games = MINIGAMES.filter((g) => g.since === '1.3' && isUnlocked(state, `minigame.${g.id}`)).map((g) => t(`unlocks.minigame.${g.id}`, {}, state));
+  const lines = [...games, t('intro13.birds', {}, state), t('intro13.decors', {}, state), t('intro13.seeds', {}, state)];
+  ctx.events.push({ type: 'v13Intro', title: t('intro13.title', {}, state), text: t('intro13.text', {}, state), lines });
 }
 
 function run(state, now, fn) {
@@ -167,6 +181,8 @@ const HANDLERS = {
   rename: (ctx, a) => rename(ctx, a.name),
   setSetting: (ctx, a) => setSetting(ctx, a.key, a.value),
   setPronoun: (ctx, a) => setPronoun(ctx, a.pronoun),
+  partnerVisit: (ctx) => partnerVisit(ctx),
+  namePartner: (ctx, a) => namePartner(ctx, a.name),
 };
 
 function phaseAllows(phase, type) {
@@ -196,6 +212,7 @@ export function loadGame(jsonText, now) {
   const state = parseSave(jsonText);
   const events = run(state, now, (ctx) => {
     if (state.pendingMigration || !state.flags.v11Intro) applyPendingMigration(ctx);
+    showV13Intro(ctx);
     catchUp(ctx, { welcome: true });
   });
   return { state, events };
@@ -327,13 +344,18 @@ export function getPlayMenu(state, now) {
       level: g.level,
       locked: !isUnlocked(state, `minigame.${g.id}`),
       record: state.records[g.id] || 0,
-      // v1.1: Défi mode (hard) and medal
-      hard: {
+      // v1.3: usual length and most seeds of a game
+      durationSec: g.durationSec,
+      maxSeeds: minigameMaxSeeds(g.id, 'normal'),
+      // v1.1: Défi mode, null for the games without one (v1.3), and medal
+      hard: g.hard ? {
         name: g.hard.name,
         level: g.hard.level,
         locked: !isUnlocked(state, `mode.${g.id}`),
         record: state.records[`${g.id}Hard`] || 0,
-      },
+        durationSec: g.hard.durationSec,
+        maxSeeds: minigameMaxSeeds(g.id, 'hard'),
+      } : null,
       lowerIsBetter: g.id === 'pairs', // pairs record = fewest moves, 0 = none
       medal: state.medals[g.id] || null,
     })),

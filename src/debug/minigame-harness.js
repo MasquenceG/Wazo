@@ -1,6 +1,6 @@
 /**
- * Mini-game test bench: index.html?debug=minigame&game=berries|echo|hide|pairs
- * [&mode=challenge] [&species=N] [&weekly=<theme id>] (src/main.js imports this
+ * Mini-game test bench: index.html?debug=minigame&game=berries|echo|hide|pairs|quiz|cozy|voyage
+ * [&mode=challenge] [&species=N|all] [&weekly=<theme id>] (src/main.js imports this
  * module and calls run({ canvas, ui })). Builds its own screen, assets, loop and
  * gestures, plus a fake host that follows Contract 3 (docs/ARCHITECTURE.md):
  * Verger darkened by 25 %, bird in the « Mésange » robe with accessories, small
@@ -28,13 +28,15 @@ import { WEEKLY } from '../data/weekly.js';
 import { hashString } from '../game/rng.js';
 import { minigameBaseSeeds } from '../game/minigame-rules.js';
 import { MINIGAMES } from '../minigames/index.js';
+import { createMinigamePanel } from '../ui/minigame-panel.js';
 
 const BIRD_NAME = 'Pépin';
 const ROBE = 'tit'; // Mésange
 const EQUIP = { head: 'acc.head.fluff', neck: 'acc.neck.scarf' };
 const DECOR = 'bg.orchard';
 /** Observed species of the fake collection, in observation order (robin first, as in a real game). */
-const SPECIES = ['visitor.robin', 'visitor.bluetit', 'visitor.blackbird', 'visitor.goldfinch', 'visitor.kingfisher', 'visitor.sparrow', 'visitor.jay', 'visitor.nuthatch', 'visitor.wagtail', 'visitor.owl'];
+const FIRST_SPECIES = ['visitor.robin', 'visitor.bluetit', 'visitor.blackbird', 'visitor.goldfinch', 'visitor.kingfisher', 'visitor.sparrow', 'visitor.jay', 'visitor.nuthatch', 'visitor.wagtail', 'visitor.owl'];
+const SPECIES = [...FIRST_SPECIES, ...VISITORS.map((v) => v.id).filter((id) => !FIRST_SPECIES.includes(id))];
 const TREASURES = ['treasure.pebble', 'treasure.marble', 'treasure.key'];
 const FOODS = ['item.apple', 'item.raspberry', 'item.sunflower', 'item.cookie'];
 const MODES = ['normal', 'challenge'];
@@ -74,7 +76,7 @@ export default async function run({ canvas, ui }) {
   const params = new URLSearchParams(location.search);
   let gameId = MINIGAMES[params.get('game')] ? params.get('game') : 'berries';
   const mode = params.get('mode') === 'challenge' || params.get('mode') === 'hard' ? 'challenge' : 'normal';
-  const speciesCount = params.has('species') ? Math.max(0, Math.min(SPECIES.length, Number(params.get('species')) || 0)) : 5;
+  const speciesCount = params.get('species') === 'all' ? SPECIES.length : params.has('species') ? Math.max(0, Math.min(SPECIES.length, Number(params.get('species')) || 0)) : 5;
   const collection = { species: SPECIES.slice(0, speciesCount), treasures: TREASURES.slice(), foods: FOODS.slice() };
   const weekly = WEEKLY.find((w) => w.id === params.get('weekly')) || null;
   const weeklyEffect = weekly ? { ...weekly.effect } : {};
@@ -95,7 +97,10 @@ export default async function run({ canvas, ui }) {
   const message = el('div', `position:absolute;left:50%;top:${PX(21)};transform:translateX(-50%);max-width:${PX(166)};box-sizing:border-box;padding:${PX(2)} ${PX(5)};font-weight:600;font-size:${PX(8)};line-height:1.25;text-align:center;background:rgba(46,29,38,.82);border:var(--px) solid #6b4344;border-radius:${PX(3)};display:none`);
   const pausePanel = el('div', `position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(29,20,24,.45);font-weight:700;font-size:${PX(10)};text-shadow:0 var(--px) 0 ${INK}`, 'Pause · P pour reprendre');
   const resultPanel = el('div', `position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(29,20,24,.55);pointer-events:auto`);
-  root.append(bar, message, pausePanel, resultPanel);
+  const panelLayer = el('div');
+  panelLayer.className = 'mg-panel-layer';
+  const panels = createMinigamePanel(panelLayer);
+  root.append(panelLayer, bar, message, pausePanel, resultPanel);
   ui.append(root);
 
   function showResult(result, calls) {
@@ -182,6 +187,12 @@ export default async function run({ canvas, ui }) {
         message.style.display = m ? 'block' : 'none';
       }
     },
+    setPanel(spec) {
+      panels.set(spec);
+    },
+    vibrate(ms) {
+      audio.vibrate(ms);
+    },
     end(result) {
       state.endCalls += 1;
       state.results.push(result);
@@ -207,6 +218,7 @@ export default async function run({ canvas, ui }) {
     pausePanel.style.display = 'none';
     resultPanel.style.display = 'none';
     host.setHud({ left: '', right: '', message: '' });
+    panels.set(null);
     state.game = MINIGAMES[gameId].create(host);
   }
   const restart = () => start(gameId);

@@ -39,7 +39,7 @@ export function reducedSeeds(base, fullGamesBefore, cap = M.fullRewardsPerDay) {
 
 /**
  * Action minigameEnd {game, mode?, result: {completed, score, rounds, found, moves}}.
- * mode: 'normal' (default) | 'hard' | 'challenge'. Abandon (completed false) = no gain, no loss.
+ * mode: 'normal' (default) | 'hard' | 'challenge' (ignored by the games without a Challenge mode). Abandon (completed false) = no gain, no loss.
  */
 export function endMinigame(ctx, game, rawResult = {}, modeRaw = undefined) {
   const { state, now } = ctx;
@@ -52,7 +52,8 @@ export function endMinigame(ctx, game, rawResult = {}, modeRaw = undefined) {
     return;
   }
   rawResult = rawResult || {};
-  const mode = normalizeMode(modeRaw ?? rawResult.mode);
+  // v1.3 games have no Challenge mode: always Normal
+  const mode = MINIGAME_BY_ID.get(game).hard ? normalizeMode(modeRaw ?? rawResult.mode) : 'normal';
   if (mode === 'hard' && !isUnlocked(state, `mode.${game}`)) {
     ctx.events.push({ type: 'refused', action: 'minigameEnd', reason: 'locked', level: unlockLevel(`mode.${game}`) });
     return;

@@ -2,6 +2,8 @@
 
 > **Version 1.1** — progression étendue à ~90 jours (retours PO et recette QA). Contrat technique : [TECH.md](TECH.md) (canvas 180×320, 1 px d'asset = 1 px, oiseau recolorable par 4 zones, menus HTML, 100 % front, `localStorage`).
 > Tous les chiffres sont des valeurs de départ, regroupés au §8 pour `src/data/`. **La liste exhaustive des écarts avec la v1.0, à implémenter, est au §10.**
+> **v1.3 — nouveaux horizons** (3 mini-jeux, graines selon la durée, 2 décors, 16 oiseaux, partenaire au niveau 20) : [V1.3.md](V1.3.md), qui prime sur ce document pour ces sujets.
+>
 > **v1.2 — saisons réelles** (demande du PO : « le jeu en hiver quand c'est l'hiver ») : §4.9 « Saisons : le calendrier de la nature », §6 « Variantes et calques saisonniers », §7 (lots), §8, §9. Contrat technique : [ARCHITECTURE.md](ARCHITECTURE.md) § Saisons, [TECH.md](TECH.md) § Variantes saisonnières.
 > Repères de calcul : joueuse **assidue** ≈ 12 min/jour, tous les jours, ≈ **100 points d'amitié/jour** ; joueuse **moins assidue** ≈ 60/jour (sessions courtes ou un jour sur deux). « Jour N » = N-ième jour ensemble (jours joués).
 

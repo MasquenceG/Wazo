@@ -1,18 +1,21 @@
 // v1.2 « saisons réelles »: seasonal placeholders, real-art composition and snow caps (TECH.md § Variantes saisonnières).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { local } from './game-helpers.js';
+import { local, newGame } from './game-helpers.js';
 import { SPRITES } from '../src/data/sprites.js';
 import { DECORS } from '../src/data/decors.js';
 import { SEASON_KEY_COLORS, SEASON_LAYERS, SEASON_LAYER_ORDER } from '../src/data/seasons.js';
 import { seasonState } from '../src/game/seasons.js';
+import { localSnow } from '../src/game/climate.js';
+import { getAmbience } from '../src/game/ambience.js';
 import { paintPlaceholder } from '../src/core/assets.js';
 import { composeSeasonal, layerCoverage, pixelGroups, seasonRegions, seasonKey } from '../src/core/seasonal.js';
 import { snowCapPixels, SNOW } from '../src/core/placeholders/season-kit.js';
 
 const DATES = ['12-11', '01-20', '03-10', '04-15', '06-15', '08-20', '10-15', '11-25'];
 const nature = (mmdd) => seasonState(local(2026, 6, 1), { date: mmdd });
-const OUTDOOR = ['orchard', 'pond', 'woods', 'meadow'];
+const OUTDOOR = ['orchard', 'pond', 'woods', 'meadow', 'mountain'];
+const ALL = [...OUTDOOR, 'window', 'shore']; // the shore has its own mild climate (v1.3)
 const rgb = (d, i) => `#${[d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 const luma = (d, i) => 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
 
@@ -24,7 +27,7 @@ function paint(id, mmdd) {
 }
 
 test('seasonal placeholders: every decor and foreground paints on the 8 reference dates, full frame, no partial alpha', () => {
-  for (const d of [...OUTDOOR, 'window']) {
+  for (const d of ALL) {
     for (const id of [`bg.${d}`, `fg.${d}`]) {
       const s = SPRITES[id];
       for (const mmdd of DATES) {
@@ -43,7 +46,7 @@ test('seasonal placeholders: every decor and foreground paints on the 8 referenc
 });
 
 test('reference look (season null) = the same painter as before: deterministic, summer-like', () => {
-  for (const d of [...OUTDOOR, 'window']) {
+  for (const d of ALL) {
     const a = paintPlaceholder(SPRITES[`bg.${d}`], `bg.${d}`, null);
     const b = paintPlaceholder(SPRITES[`bg.${d}`], `bg.${d}`, null);
     assert.deepEqual(a.data, b.data, d);
@@ -51,7 +54,7 @@ test('reference look (season null) = the same painter as before: deterministic, 
 });
 
 test('the year changes the decors: 11/12 differs from 15/06, the snow whitens the ground', () => {
-  for (const d of [...OUTDOOR, 'window']) {
+  for (const d of ALL) {
     const id = `bg.${d}`;
     const w = paint(id, '12-11').data;
     const s = paint(id, '06-15').data;
@@ -93,7 +96,7 @@ test('rule 7: the bottom row (repeated on tall phones) is uniform white from sno
 });
 
 test('painters stay fast enough (≤ 400 ms in the test container, 120 ms budget on a phone)', () => {
-  for (const d of [...OUTDOOR, 'window']) {
+  for (const d of ALL) {
     const t0 = performance.now();
     paintPlaceholder(SPRITES[`bg.${d}`], `bg.${d}`, nature('02-02'));
     const ms = performance.now() - t0;
@@ -204,4 +207,57 @@ test('regions of the decors: open water of the pond, frosted panes of the Rebord
   assert.equal(reg['bg.window'].frostAvoid.length, 1 + win.points.visitors.length);
   assert.equal(seasonKey(null), 'ref');
   assert.equal(seasonKey(nature('12-11')), '12-11!');
+});
+
+// --- v1.3: local climates of the shore and the mountain ---
+
+const everyDay = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(5, 10));
+
+test('localSnow: continuous all year (<= 0.08 a day), mild by the sea, early and late in the mountain', () => {
+  for (const climate of ['mild', 'alpine']) {
+    const v = everyDay.map((d) => localSnow(nature(d).p, climate));
+    v.forEach((x, i) => {
+      const step = Math.abs(x - v[(i + 364) % 365]);
+      assert.ok(x >= 0 && x <= 1, `${climate} ${everyDay[i]}`);
+      assert.ok(step <= 0.08, `${climate} ${everyDay[i]}: jump of ${step}`);
+    });
+  }
+  const on = (d, climate) => localSnow(nature(d).p, climate);
+  assert.ok(Math.max(...everyDay.map((d) => on(d, 'mild'))) < 0.3);
+  assert.equal(on('07-15', 'alpine'), 0);
+  assert.ok(on('11-10', 'alpine') > 0.6 && nature('11-10').p.snow === 0, 'early');
+  assert.ok(on('03-25', 'alpine') > 0.2 && nature('03-25').p.snow === 0, 'late');
+  for (const d of everyDay) assert.ok(on(d, 'alpine') >= nature(d).p.snow, d);
+  assert.equal(localSnow({ snow: 0.4, cold: 1 }), 0.4, 'no climate: the lowland snow');
+});
+
+test('shore: the sea never freezes; mountain: white summit all year', () => {
+  for (const mmdd of DATES) {
+    const sea = paint('bg.shore', mmdd);
+    let blue = 0;
+    let n = 0;
+    for (let y = 122; y < 168; y++) {
+      for (let x = 70; x < 180; x++, n++) {
+        const i = (y * sea.width + x) * 4;
+        if (sea.data[i + 2] > sea.data[i] + 20) blue++;
+      }
+    }
+    assert.ok(blue / n > 0.95, `sea ${mmdd}: ${blue}/${n}`);
+    const m = paint('bg.mountain', mmdd);
+    let white = 0;
+    for (let y = 40; y < 52; y++) for (let x = 92; x < 102; x++) if (luma(m.data, (y * m.width + x) * 4) > 195) white++;
+    assert.ok(white > 90, `summit ${mmdd}: ${white}/120`);
+  }
+});
+
+test('ambience: the snow caps follow the climate, no petals nor leaves on the beach', () => {
+  const now = local(2026, 6, 1, 12);
+  const { state } = newGame({ now });
+  const amb = (decor, seasonDate) => getAmbience({ ...state, decor }, now, { seasonDate });
+  assert.equal(amb('bg.shore', '01-20').snowCap, 1);
+  assert.ok(amb('bg.mountain', '11-10').snowCap >= 2);
+  assert.equal(amb('bg.orchard', '11-10').snowCap, 0);
+  for (const d of ['04-15', '10-25']) assert.equal(amb('bg.shore', d).particles, null, d);
+  assert.equal(amb('bg.mountain', '04-15').particles, null);
+  assert.equal(amb('bg.mountain', '10-25').particles, 'leaves');
 });

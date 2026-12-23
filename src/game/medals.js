@@ -9,6 +9,8 @@ import { grant } from './rewards.js';
 import { t } from './text.js';
 
 export const MEDAL_TIERS = ['bronze', 'silver', 'gold'];
+/** The « 4 golds » bonus belongs to the 4 games of v1.1: the games added later never ask for it nor give it again. */
+const ACE_GAMES = MINIGAMES.filter((g) => !g.since).map((g) => g.id);
 const M = TUNING.medals;
 
 /**
@@ -23,6 +25,8 @@ export function medalReached(game, tier, mode, result) {
   if (!th) return false;
   if (th.mode && th.mode !== mode) return false;
   if (th.score != null) return (result.score || 0) >= th.score;
+  // nests of Nid douillet: all of them, with few helping hands (0 is the best)
+  if (th.rounds != null && th.maxMoves != null) return (result.rounds || 0) >= th.rounds && (result.moves || 0) <= th.maxMoves;
   if (th.rounds != null) return (result.rounds || 0) >= th.rounds;
   if (th.found != null) return (result.found || 0) >= th.found;
   if (th.maxMoves != null) return (result.moves || 0) > 0 && result.moves <= th.maxMoves;
@@ -53,7 +57,7 @@ export function checkMedals(ctx, game, mode, result) {
     ctx.events.push(ev);
     ev.rewards = grant(ctx, M.rewards[tier], `medal.${game}.${tier}`);
   }
-  if (won.includes('gold') && MINIGAMES.every((g) => state.medals[g.id] === 'gold')) {
+  if (won.includes('gold') && ACE_GAMES.includes(game) && ACE_GAMES.every((g) => state.medals[g] === 'gold')) {
     const ev = { type: 'medalsAllGold', text: t('minigames.medal.allGold', {}, state), rewards: [] };
     ctx.events.push(ev);
     ev.rewards = grant(ctx, M.allGold, 'medal.allGold');

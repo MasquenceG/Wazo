@@ -7,6 +7,7 @@ Un petit jeu cosy en pixel art : un matin de vent, un œuf tombe du vieux pommie
 - Sauvegarde locale (`localStorage`), avec export et import en texte.
 - Session de 10 à 15 min par jour, sans aucune punition : l'oiseau ne meurt pas et ne part pas.
 - Une progression pensée pour 90 jours (v1.1) : 20 niveaux, défi de la semaine, modes Défi et médailles, jardinière et herbier, nichoir, mode photo, boîte à musique, et un Grand Concert pour les 90 jours.
+- 7 mini-jeux, 7 décors, 44 espèces d'oiseaux à observer et, au niveau 20, un partenaire à nommer (v1.3).
 
 **Jouer : https://wazo.masquence.fr/** (sur téléphone : « Ajouter à l'écran d'accueil » pour l'installer).
 
@@ -26,7 +27,7 @@ Ouvre http://localhost:8080. Pour tester sur un téléphone du même wifi : `.\t
 | `/?nosw` | sans service worker (développement) |
 | `/?cheats=1` | triche de test : `wazo.cheats.seeds(n)`, `friendship(n)`, `advance(heures)`, `newDay()`, `visitor(id)`, `unlockAll()` |
 | `/?debug=sprites` | galerie de tous les sprites, animés, avec recoloration et ancres |
-| `/?debug=minigame&game=berries` | banc d'essai d'un mini-jeu (`berries`, `echo`, `hide`, `pairs`) |
+| `/?debug=minigame&game=berries` | banc d'essai d'un mini-jeu (`berries`, `echo`, `hide`, `pairs`, `quiz`, `cozy`, `voyage`) |
 
 ## Tests
 
@@ -55,6 +56,7 @@ Le workflow [.github/workflows/pages.yml](.github/workflows/pages.yml) lance les
 | Document | Contenu |
 | --- | --- |
 | [docs/GDD.md](docs/GDD.md) | game design : boucles, systèmes, chiffres, contenu, écrans |
+| [docs/V1.3.md](docs/V1.3.md) | v1.3 : mini-jeux, décors, oiseaux, partenaire |
 | [docs/TECH.md](docs/TECH.md) | contrat technique : stack, rendu, formats, sauvegarde |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | découpage du code et contrats entre modules |
 | [docs/ASSETS.md](docs/ASSETS.md) | pipeline pixel art Aseprite |
@@ -69,7 +71,7 @@ src/game/        règles du jeu, pures et testées
 src/data/        contenu : réglages, teintes, objets, décors, oiseaux, textes, sprites
 src/scenes/      scènes (titre, éclosion, jardin, mini-jeux)
 src/ui/          panneaux HTML, popups, mode photo
-src/minigames/   Pluie de baies, Chant en écho, Cache-cache, Jeu des paires
+src/minigames/   Pluie de baies, Chant en écho, Cache-cache, Jeu des paires, L'œil du naturaliste, Nid douillet, Le Grand Voyage
 art/, tools/     sources Aseprite et scripts
 tests/           tests node:test
 ```

@@ -502,6 +502,19 @@ export class GameApp {
         app.ui.toast('Cheat : tout est débloqué');
         return 'ok';
       },
+      /** v1.3: level 20 and the next visit of the partner right now (3 calls: it settles). */
+      partner() {
+        const s = ensure();
+        const top = TUNING.friendship.levels[TUNING.friendship.levels.length - 1];
+        s.state.friendship = Math.max(s.state.friendship, top);
+        s.state.partner.lastDay = null;
+        const life = app.scene && app.scene.partner;
+        if (!life) return 'scène principale requise';
+        if (life.visit) life.endVisit();
+        if (life.actor) return 'déjà là';
+        life.startVisit();
+        return `visite ${s.state.partner.stage}`;
+      },
       /** The raw save text. */
       save() {
         return serialize(ensure().state);

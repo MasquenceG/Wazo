@@ -605,6 +605,44 @@ export function createAudio() {
     });
   }
 
+  /** Sea shore (v1.3): deep rumble, light wind, and one slow wave every 7-11 s (swell, break, backwash). */
+  function surf(a) {
+    loopNoise(a, { type: 'lowpass', f: 260, level: 0.3, lfoHz: 0.05, lfoDepth: 0.5 });
+    loopNoise(a, { type: 'bandpass', f: 900, q: 0.5, level: 0.05, lfoHz: 0.09, lfoDepth: 0.7 });
+    every(a, 7000, 11000, () => {
+      const t = ctx.currentTime;
+      const g = 0.75 + Math.random() * 0.5;
+      noise({ t0: t, dur: 0.4, type: 'lowpass', f0: 350, f1: 900, q: 0.5, gain: 0.16 * g, attack: 1.8, release: 2.2, bus: a.out });
+      noise({ t0: t + 1.9, dur: 0.5, type: 'bandpass', f0: 1500, f1: 2600, q: 0.4, gain: 0.07 * g, attack: 0.5, release: 3, bus: a.out });
+    });
+  }
+
+  /** Very distant gulls: 2-4 falling mews, almost lost in the surf. */
+  function farGulls(a) {
+    every(a, 16000, 42000, () => {
+      const t = ctx.currentTime + 0.5;
+      const n = 2 + Math.floor(Math.random() * 3);
+      const hz = 1050 + Math.random() * 250;
+      for (let i = 0; i < n; i++) tone({ t0: t + i * 0.42, f0: hz * 1.12, f1: hz * 0.82, dur: 0.2, wave: 'triangle', gain: 0.012, attack: 0.05, release: 0.12, bus: a.out });
+    });
+  }
+
+  /** Rare cowbells of the summer pasture: two or three detuned, muffled knocks. */
+  function cowbells(a) {
+    every(a, 9000, 26000, () => {
+      const t = ctx.currentTime;
+      const hz = [540, 610, 690][Math.floor(Math.random() * 3)];
+      const n = 2 + Math.floor(Math.random() * 3);
+      let at = 0;
+      for (let i = 0; i < n; i++) {
+        const g = 0.03 * (0.6 + Math.random() * 0.4);
+        tone({ t0: t + at, f0: hz, dur: 0.03, wave: 'triangle', gain: g, attack: 0.003, release: 0.5, bus: a.out });
+        tone({ t0: t + at, f0: hz * 1.51, dur: 0.02, gain: g * 0.5, attack: 0.003, release: 0.28, bus: a.out });
+        at += 0.28 + Math.random() * 0.4;
+      }
+    });
+  }
+
   function startAmbience(want) {
     const a = { id: want.id, out: ctx.createGain(), sources: [], timers: [], stopped: false };
     a.out.gain.setValueAtTime(0.0001, ctx.currentTime);
@@ -617,6 +655,22 @@ export function createAudio() {
       crackle(a);
       if (want.rain) rainOnGlass(a);
       if (want.night) crickets(a, 0.015);
+      amb = a;
+      return;
+    }
+    if (id === 'shore') {
+      surf(a);
+      if (!want.night) farGulls(a);
+      amb = a; // no crickets on the beach
+      return;
+    }
+    if (id === 'mountain') {
+      loopNoise(a, { type: 'lowpass', f: 480, level: 0.34, lfoHz: 0.06, lfoDepth: 0.75 });
+      loopNoise(a, { type: 'bandpass', f: 1300, q: 1.4, level: 0.035, lfoHz: 0.09, lfoDepth: 0.9 }); // whistle over the ridge
+      if (want.season === 'summer') {
+        if (want.night) crickets(a, 0.02);
+        else cowbells(a);
+      }
       amb = a;
       return;
     }

@@ -154,6 +154,10 @@ export function feedbackFor(ev, state, now = 0) {
       return { toast: `${ev.hello} ${ev.text}`, long: true, sfx: ev.secretHello ? 'bell' : null };
     case 'v11Intro':
       return { popup: { kind: 'intro', title: ev.title, text: ev.text, rewards: rewardViews(ev.rewards, state) }, sfx: 'bell' };
+    case 'v13Intro':
+      return { popup: { kind: 'intro', title: ev.title, text: ev.text, lines: ev.lines }, sfx: 'bell' };
+    case 'partnerNamed':
+      return { toast: ev.text, long: true, sfx: ev.first ? 'levelUp' : null };
     case 'reunion':
       return { popup: { kind: 'reunion', title: tt('reunion.title', {}, state), text: ev.text, rewards: rewardViews(ev.rewards, state) }, sfx: 'levelUp' };
     case 'newDay':

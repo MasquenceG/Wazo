@@ -5,7 +5,7 @@
 // reward    1re réussite (+ TUNING.weekly.firstReward) ; ensuite TUNING.weekly.repeatReward
 export const WEEKLY = [
   { id: 'tits', effect: { visitorMult: { 'visitor.bluetit': 3, 'visitor.greattit': 3, 'visitor.longtailedtit': 3 } },
-    goal: { kind: 'observe', species: ['visitor.bluetit', 'visitor.greattit', 'visitor.longtailedtit'], target: 4 }, reward: [{ kind: 'color', id: 'sapphire' }] },
+    goal: { kind: 'observe', species: ['visitor.bluetit', 'visitor.greattit', 'visitor.longtailedtit'], target: 6 }, reward: [{ kind: 'color', id: 'sapphire' }] },
   { id: 'berries', effect: { berriesWeightMult: { goldseed: 2 } },
     goal: { kind: 'berriesPoints', target: 300 }, reward: [{ kind: 'color', id: 'cherry' }] },
   { id: 'song', requires: { unlock: 'minigame.echo' }, effect: { echoBonusSeeds: 5 },

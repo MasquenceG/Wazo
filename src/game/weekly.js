@@ -85,8 +85,8 @@ export function ensureWeekly(ctx) {
     state.weekly.start = dayKey(now);
   }
   const w = state.weekly;
-  // A target lowered by an update (tits: 10 visitors -> 4 tits) while the challenge is in progress:
-  // keep what she earned, the next step wins (never "7 / 4").
+  // A target lowered by an update (tits: 10 visitors -> 6 tits) while the challenge is in progress:
+  // keep what she earned, the next step wins (never "7 / 6").
   const current = w.theme && !w.done ? WEEKLY_BY_ID.get(w.theme) : null;
   if (current && w.progress >= current.goal.target) w.progress = current.goal.target - 1;
   const p = currentPeriod(state, now);

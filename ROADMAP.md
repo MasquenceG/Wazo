@@ -30,7 +30,7 @@ Spécification : [docs/V1.3.md](docs/V1.3.md).
 - [x] Décors Bord de mer et Montagne
 - [x] Pixel art des 16 nouveaux oiseaux (un plumage par espèce, le plus typique ; idée pour plus tard : plumages d'hiver du tournepierre, du tichodrome, de la niverolle et du goéland)
 - [x] Équilibrage sur 90 jours et recette dans le navigateur en taille mobile
-- [x] Semaine des mésanges : seules les mésanges comptent, objectif 4
+- [x] Semaine des mésanges : seules les mésanges comptent, objectif 6
 - [ ] Sur le vrai téléphone : fluidité et difficulté du Grand Voyage (or à 240 points), sons des deux décors
 
 ## En cours : v1.2 — saisons réelles

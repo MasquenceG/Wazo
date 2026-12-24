@@ -1075,7 +1075,7 @@ Le **micro-événement hebdomadaire** : un thème qui change un petit quelque ch
 
 | # | id | Nom | Effet pendant la semaine | Objectif | Prérequis | 1re récompense |
 |---|---|---|---|---|---|---|
-| 1 | `tits` | Semaine des mésanges | Mésange bleue, charbonnière et à longue queue : poids ×3 | Observer 4 mésanges (ces 3 espèces seulement ; ≈ la moitié des visiteurs au Verger, au Sous-bois et au Rebord) | — | Teinte Saphir |
+| 1 | `tits` | Semaine des mésanges | Mésange bleue, charbonnière et à longue queue : poids ×3 | Observer 6 mésanges (ces 3 espèces seulement ; ≈ la moitié des visiteurs au Verger, au Sous-bois et au Rebord) | — | Teinte Saphir |
 | 2 | `berries` | Semaine des baies | Pluie de baies : graines dorées 2 fois plus fréquentes (poids ×2, les deux modes) | 300 points cumulés à la Pluie de baies | — | Teinte Cerise |
 | 3 | `song` | Semaine du chant | Chant en écho : +5 graines par partie complète (avant la réduction éventuelle) | Siffler 15 fois | Chant en écho | Barrette note de musique |
 | 4 | `pond` | Semaine de la mare | Chance de visiteur 0,6 à la Mare | 6 visiteurs observés à la Mare | Posséder la Mare | Chapeau nénuphar |
@@ -1859,7 +1859,7 @@ Remplacer `export const SECRETS = [];` par le bloc du §4.9 « Dates secrètes �
 // reward    1re réussite (+ TUNING.weekly.firstReward) ; ensuite TUNING.weekly.repeatReward
 export const WEEKLY = [
   { id: 'tits', effect: { visitorMult: { 'visitor.bluetit': 3, 'visitor.greattit': 3, 'visitor.longtailedtit': 3 } },
-    goal: { kind: 'observe', species: ['visitor.bluetit', 'visitor.greattit', 'visitor.longtailedtit'], target: 4 }, reward: [{ kind: 'color', id: 'sapphire' }] },
+    goal: { kind: 'observe', species: ['visitor.bluetit', 'visitor.greattit', 'visitor.longtailedtit'], target: 6 }, reward: [{ kind: 'color', id: 'sapphire' }] },
   { id: 'berries', effect: { berriesWeightMult: { goldseed: 2 } },
     goal: { kind: 'berriesPoints', target: 300 }, reward: [{ kind: 'color', id: 'cherry' }] },
   { id: 'song', requires: { unlock: 'minigame.echo' }, effect: { echoBonusSeeds: 5 },

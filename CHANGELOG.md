@@ -12,6 +12,7 @@
 - **Sauvegarde v3** : migration automatique d'une partie v1.2 sans rien perdre (testée sur une vraie sauvegarde v1.2.1), et popup « Du nouveau ! » affichée une seule fois.
 
 ### Modifié
+- **Semaine des mésanges** : seules les mésanges (bleue, charbonnière, à longue queue) font avancer le défi, et l'objectif passe de 10 visiteurs à 4 mésanges. Le texte dit où les trouver. Un défi en cours garde sa progression (au plus 3 / 4 : la prochaine mésange le termine). Cache `wazo-v8`.
 - **Nouvelle adresse : https://wazo.masquence.fr/** (domaine personnalisé GitHub Pages). L'ancienne adresse `masquenceg.github.io/Wazo/` y redirige. La sauvegarde locale est liée à l'adresse : une partie commencée sur l'ancienne ne suit pas (passer par l'export / import en texte), et l'application installée doit être réinstallée depuis la nouvelle adresse.
 - **Économie des graines resserrée** (retour du PO « on devient vite riche ») : revenus ≈ −28 % sur 90 jours. Mini-jeux plafonnés à 16 graines (Défi 24) au lieu de 25 (35) ; envie 7 (bonus des 3 : 14) au lieu de 10 (20) ; trouvaille du nid 8-18 au lieu de 10-25 ; visiteurs 15 / 8 / 2 au lieu de 20 / 10 / 3 ; médailles 15 / 30 / 60 (+ 120 pour les 4 ors). Les prix ne changent pas. Simulation : la joueuse assidue garde au plus ≈ 500 graines en banque avant le jour 80, et il lui reste 2 à 4 achats au jour 90.
 - **Boutique** en tiroir haut (comme le Carnet), pour lire et acheter confortablement.

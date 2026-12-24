@@ -1075,7 +1075,7 @@ Le **micro-événement hebdomadaire** : un thème qui change un petit quelque ch
 
 | # | id | Nom | Effet pendant la semaine | Objectif | Prérequis | 1re récompense |
 |---|---|---|---|---|---|---|
-| 1 | `tits` | Semaine des mésanges | Mésange bleue, charbonnière et à longue queue : poids ×3 | Observer 10 visiteurs | — | Teinte Saphir |
+| 1 | `tits` | Semaine des mésanges | Mésange bleue, charbonnière et à longue queue : poids ×3 | Observer 4 mésanges (ces 3 espèces seulement ; ≈ la moitié des visiteurs au Verger, au Sous-bois et au Rebord) | — | Teinte Saphir |
 | 2 | `berries` | Semaine des baies | Pluie de baies : graines dorées 2 fois plus fréquentes (poids ×2, les deux modes) | 300 points cumulés à la Pluie de baies | — | Teinte Cerise |
 | 3 | `song` | Semaine du chant | Chant en écho : +5 graines par partie complète (avant la réduction éventuelle) | Siffler 15 fois | Chant en écho | Barrette note de musique |
 | 4 | `pond` | Semaine de la mare | Chance de visiteur 0,6 à la Mare | 6 visiteurs observés à la Mare | Posséder la Mare | Chapeau nénuphar |
@@ -1855,11 +1855,11 @@ Remplacer `export const SECRETS = [];` par le bloc du §4.9 « Dates secrètes �
 // Wazo — Défi de la semaine (GDD §4.14). Data only ; règles dans src/game/weekly.js.
 // requires  { unlock } (clé de unlocks.js) | { decor } (décor possédé)
 // effect    lu par les modules concernés via weeklyEffect(state, now)
-// goal      { kind, target, decor? } : compteur cumulé sur la période (kinds : §10.4)
+// goal      { kind, target, decor?, species? } : compteur cumulé sur la période (kinds : §10.4)
 // reward    1re réussite (+ TUNING.weekly.firstReward) ; ensuite TUNING.weekly.repeatReward
 export const WEEKLY = [
   { id: 'tits', effect: { visitorMult: { 'visitor.bluetit': 3, 'visitor.greattit': 3, 'visitor.longtailedtit': 3 } },
-    goal: { kind: 'observe', target: 10 }, reward: [{ kind: 'color', id: 'sapphire' }] },
+    goal: { kind: 'observe', species: ['visitor.bluetit', 'visitor.greattit', 'visitor.longtailedtit'], target: 4 }, reward: [{ kind: 'color', id: 'sapphire' }] },
   { id: 'berries', effect: { berriesWeightMult: { goldseed: 2 } },
     goal: { kind: 'berriesPoints', target: 300 }, reward: [{ kind: 'color', id: 'cherry' }] },
   { id: 'song', requires: { unlock: 'minigame.echo' }, effect: { echoBonusSeeds: 5 },
@@ -1951,7 +1951,7 @@ settings: { sfx: 0.7, ambience: 0.3, music: 0.25, vibrate: true },
 | humeur | Seuil Radieux = `weeklyEffect.radiantThreshold ?? 75`. |
 | bain | Si `supplies['item.bubbles'] > 0` et que le bain a lieu (propreté < 90) : en consommer 1, +`bubbles.fun` entrain, événement `{ type: 'bath', bubbles: true }` (particules `fx.bubble`). Pastille « ×n » sur le bouton Bain. |
 | mangeoire | `fillFeeder(kind)` : `'seed'` (20 graines) ou `'feast'` (consomme 1 `item.feast`, exige `feast` débloqué) ; remplace un remplissage en cours et relance 30 min ; `feederKind` mémorisé. |
-| **nouveau** `game/weekly.js` | `currentPeriod(state, now)` = `floor((jour − start) / 7)` (jours de jeu calendaires, `dayKey`). À la première ouverture d'une nouvelle période : si la précédente n'est pas réussie → événement `weeklyEnded` (bandeau) ; choisir le thème (§4.14 : éligibles, jamais réussis dans l'ordre de `WEEKLY`, sinon le moins réussi ; éviter le thème précédent si possible) ; `progress = 0`, `done = false` ; événement `weeklyStart`. `progressWeekly(ctx, kind, data)` appelé aux mêmes endroits que `progressQuests` ; kinds : `observe` (+ `decor` courant), `berriesPoints` (score de chaque partie complète de Pluie de baies, deux modes), `whistle`, `nest` (trouvaille récupérée), `treat` (repas avec un aliment autre que le Mélange), `minigame` (partie complète), `water`, `pet`. À `target` : récompense (1re fois : `reward` + `firstReward` ; sinon `repeatReward`), `wins[theme]++`, `done = true`, événement `weeklyDone`. `weeklyEffect(state, now)` : l'objet `effect` du thème en cours (ou `{}`), même après la réussite, jusqu'à la fin de la période. Sélecteur `getWeekly` (thème, effet, objectif, progression, jours restants). |
+| **nouveau** `game/weekly.js` | `currentPeriod(state, now)` = `floor((jour − start) / 7)` (jours de jeu calendaires, `dayKey`). À la première ouverture d'une nouvelle période : si la précédente n'est pas réussie → événement `weeklyEnded` (bandeau) ; choisir le thème (§4.14 : éligibles, jamais réussis dans l'ordre de `WEEKLY`, sinon le moins réussi ; éviter le thème précédent si possible) ; `progress = 0`, `done = false` ; événement `weeklyStart`. `progressWeekly(ctx, kind, data)` appelé aux mêmes endroits que `progressQuests` ; kinds : `observe` (+ `decor` courant ; `goal.species` limite aux espèces listées), `berriesPoints` (score de chaque partie complète de Pluie de baies, deux modes), `whistle`, `nest` (trouvaille récupérée), `treat` (repas avec un aliment autre que le Mélange), `minigame` (partie complète), `water`, `pet`. À `target` : récompense (1re fois : `reward` + `firstReward` ; sinon `repeatReward`), `wins[theme]++`, `done = true`, événement `weeklyDone`. `weeklyEffect(state, now)` : l'objet `effect` du thème en cours (ou `{}`), même après la réussite, jusqu'à la fin de la période. Sélecteur `getWeekly` (thème, effet, objectif, progression, jours restants). |
 | **nouveau** `game/garden.js` | `sow(ctx, seedId)` (exige `planter`, consomme 1 sachet, `stage = 0`, remplace sans rembourser) ; `water(ctx)` (1 fois par `dayKey`, plante présente : `stage = min(3, stage + growthPerWater)` avec `growthPerWater` = 2 pendant `garden`, +2 entrain, progressions `water`) ; passage au stade 3 : si la plante n'est pas dans `herbier` → ajout, `planter.firstBloom`, et herbier complet (4) → `planter.complete` ; événement `bloom`. Sélecteur `getPlanter`. |
 | **nouveau** `game/medals.js` | `checkMedals(ctx, result)` à chaque fin de partie complète : pour chaque palier atteint au-delà de la médaille actuelle (bronze < argent < or), donner les récompenses de **chaque** palier franchi (un or direct donne aussi bronze et argent) ; 4 ors → `allGold`. Événement `medal` par palier. |
 | trésor exposé | Action `displayTreasure(slot, id)` (`id = null` pour ranger) (slot 1 dès `display`, slot 2 dès `display2`, trésor possédé, pas deux fois le même) ; progression `display`. |
@@ -2046,7 +2046,7 @@ weekly: {
   souvenirs: 'Défis',
   notYet: 'Pas encore relevé',
   themes: {
-    tits: { name: 'Semaine des mésanges', effect: 'Les mésanges viennent bien plus souvent.', goal: 'Observe {n} visiteurs.' },
+    tits: { name: 'Semaine des mésanges', effect: 'Les mésanges viennent bien plus souvent au Verger, dans le Sous-bois et au Rebord de fenêtre.', goal: 'Observe {n} mésanges (bleue, charbonnière ou à longue queue).' },
     berries: { name: 'Semaine des baies', effect: 'Deux fois plus de graines dorées à la Pluie de baies.', goal: 'Fais {n} points en tout à la Pluie de baies.' },
     song: { name: 'Semaine du chant', effect: 'Chant en écho : +5 graines par partie.', goal: 'Siffle {n} fois avec {name}.' },
     pond: { name: 'Semaine de la mare', effect: 'Les visiteurs se bousculent à la mare.', goal: 'Observe {n} visiteurs à la mare.' },

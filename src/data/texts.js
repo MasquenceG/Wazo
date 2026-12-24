@@ -469,7 +469,7 @@ export const TEXTS = {
     souvenirs: 'Défis',
     notYet: 'Pas encore relevé',
     themes: {
-      tits: { name: 'Semaine des mésanges', effect: 'Les mésanges viennent bien plus souvent.', goal: 'Observe {n} visiteurs.' },
+      tits: { name: 'Semaine des mésanges', effect: 'Les mésanges viennent bien plus souvent au Verger, dans le Sous-bois et au Rebord de fenêtre.', goal: 'Observe {n} mésanges (bleue, charbonnière ou à longue queue).' },
       berries: { name: 'Semaine des baies', effect: 'Deux fois plus de graines dorées à la Pluie de baies.', goal: 'Fais {n} points en tout à la Pluie de baies.' },
       song: { name: 'Semaine du chant', effect: 'Chant en écho : +5 graines par partie.', goal: 'Siffle {n} fois avec {name}.' },
       pond: { name: 'Semaine de la mare', effect: 'Les visiteurs se bousculent à la mare.', goal: 'Observe {n} visiteurs à la mare.' },

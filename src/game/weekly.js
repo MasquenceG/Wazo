@@ -85,6 +85,10 @@ export function ensureWeekly(ctx) {
     state.weekly.start = dayKey(now);
   }
   const w = state.weekly;
+  // A target lowered by an update (tits: 10 visitors -> 4 tits) while the challenge is in progress:
+  // keep what she earned, the next step wins (never "7 / 4").
+  const current = w.theme && !w.done ? WEEKLY_BY_ID.get(w.theme) : null;
+  if (current && w.progress >= current.goal.target) w.progress = current.goal.target - 1;
   const p = currentPeriod(state, now);
   if (p < 0 || p <= w.period) return;
   const previous = w.theme;
@@ -115,6 +119,7 @@ export function progressWeekly(ctx, kind, data = {}) {
   const def = WEEKLY_BY_ID.get(w.theme);
   if (!def || def.goal.kind !== kind) return;
   if (def.goal.decor && data.decor !== def.goal.decor) return;
+  if (def.goal.species && !def.goal.species.includes(data.species)) return;
   const inc = kind === 'berriesPoints' ? Math.max(0, Math.floor(Number(data.score) || 0)) : 1;
   if (!(inc > 0)) return;
   w.progress = Math.min(def.goal.target, w.progress + inc);

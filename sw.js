@@ -9,7 +9,7 @@
 // wazo.masquence.fr, or under /Wazo/ without the custom domain).
 // Not registered on localhost or with ?nosw (see src/main.js).
 
-const CACHE_VERSION = 'wazo-v7';
+const CACHE_VERSION = 'wazo-v8';
 const ASSETS_CACHE = 'wazo-assets';
 
 const SHELL = [

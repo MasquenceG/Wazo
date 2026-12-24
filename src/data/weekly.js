@@ -1,11 +1,11 @@
 // Wazo — Défi de la semaine (GDD §4.14). Data only ; règles dans src/game/weekly.js.
 // requires  { unlock } (clé de unlocks.js) | { decor } (décor possédé)
 // effect    lu par les modules concernés via weeklyEffect(state, now)
-// goal      { kind, target, decor? } : compteur cumulé sur la période (kinds : §10.4)
+// goal      { kind, target, decor?, species? } : compteur cumulé sur la période (kinds : §10.4)
 // reward    1re réussite (+ TUNING.weekly.firstReward) ; ensuite TUNING.weekly.repeatReward
 export const WEEKLY = [
   { id: 'tits', effect: { visitorMult: { 'visitor.bluetit': 3, 'visitor.greattit': 3, 'visitor.longtailedtit': 3 } },
-    goal: { kind: 'observe', target: 10 }, reward: [{ kind: 'color', id: 'sapphire' }] },
+    goal: { kind: 'observe', species: ['visitor.bluetit', 'visitor.greattit', 'visitor.longtailedtit'], target: 4 }, reward: [{ kind: 'color', id: 'sapphire' }] },
   { id: 'berries', effect: { berriesWeightMult: { goldseed: 2 } },
     goal: { kind: 'berriesPoints', target: 300 }, reward: [{ kind: 'color', id: 'cherry' }] },
   { id: 'song', requires: { unlock: 'minigame.echo' }, effect: { echoBonusSeeds: 5 },

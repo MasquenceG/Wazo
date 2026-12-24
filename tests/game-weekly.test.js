@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { local, newGame, setLevel, setNeeds, find, findAll, ctxOf } from './game-helpers.js';
-import { act, tick, getWeekly, getMood, getToday } from '../src/game/store.js';
+import { readFileSync } from 'node:fs';
+import { dayKey } from '../src/game/time.js';
+import { act, tick, loadGame, getWeekly, getMood, getToday } from '../src/game/store.js';
 import { chooseTheme, currentPeriod, startWeekly, isThemeEligible } from '../src/game/weekly.js';
 import { WEEKLY } from '../src/data/weekly.js';
 
@@ -120,4 +122,34 @@ test('weekly « Rencontres »: the owl is more frequent at night', async () => {
   assert.equal(nightChance(state, now), 0.08);
   state.weekly.theme = 'meetings';
   assert.equal(nightChance(state, now), 0.2);
+});
+
+test('tits week: only the three tits count, 4 of them win', () => {
+  const { state, now } = weeklyGame();
+  const { goal, effect } = WEEKLY.find((d) => d.id === 'tits');
+  assert.deepEqual(goal.species, Object.keys(effect.visitorMult), 'the species that count are the boosted ones');
+  assert.match(getWeekly(state, now).goalText, /^Observe 4 mésanges/);
+  for (const species of ['visitor.chaffinch', 'visitor.jay', 'visitor.robin']) {
+    assert.ok(!find(act(state, { type: 'observe', species }, now), 'weeklyProgress'), species);
+  }
+  assert.equal(state.weekly.progress, 0);
+  for (const species of goal.species) act(state, { type: 'observe', species }, now);
+  assert.equal(state.weekly.progress, 3);
+  assert.equal(find(act(state, { type: 'observe', species: 'visitor.bluetit' }, now), 'weeklyDone').theme, 'tits');
+});
+
+test('tits week in progress in a real save (old target 10): progress kept, the next tit wins', () => {
+  const load = (progress, done = false) => {
+    const save = JSON.parse(readFileSync(new URL('./fixtures/save-v1.2.json', import.meta.url), 'utf8'));
+    const now = save.lastTick;
+    save.weekly = { ...save.weekly, start: dayKey(now), period: 0, theme: 'tits', progress, done };
+    return { now, state: loadGame(JSON.stringify(save), now).state };
+  };
+  assert.equal(load(2).state.weekly.progress, 2);
+  assert.equal(load(10, true).state.weekly.done, true, 'already won stays won');
+  const { state, now } = load(7);
+  assert.equal(getWeekly(state, now).progress, 3);
+  act(state, { type: 'observe', species: 'visitor.jay' }, now);
+  assert.equal(state.weekly.done, false);
+  assert.ok(find(act(state, { type: 'observe', species: 'visitor.greattit' }, now), 'weeklyDone'));
 });

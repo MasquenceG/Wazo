@@ -84,7 +84,7 @@ end
 
 -- piece : fn(x, y) -> couleur ou nil (coordonnees de l'oiseau, centre du
 -- pixel) ; trait 1 px autour, K a l'exterieur, sinon dans le ton de la piece.
-local function piece(G, L, fn, edge, noEdge)
+local function piece(G, L, fn, edge, noEdge, outer)
   local S = {}
   for y = -OY, H - OY - 1 do
     for x = -OX, W - OX - 1 do
@@ -100,7 +100,7 @@ local function piece(G, L, fn, edge, noEdge)
         if not S[(ny + OY) * W + nx + OX] then
           local over = get(L, nx, ny)
           local b = G.C:get(nx, ny)
-          put(L, nx, ny, ((over and over ~= K) or (b and b ~= "K")) and edge or K)
+          put(L, nx, ny, ((over and over ~= K) or (b and b ~= "K")) and edge or (outer or K))
         end
       end
     end
@@ -117,7 +117,10 @@ local function geo(p, prev, tag)
   local _, _, _, info = bird.render(p)
   local side = p.view == "side"
   local G = { p = p, view = p.view, C = info.C, f = info.f, tag = tag, side = side, front = p.view == "front", back = p.view == "back" }
-  G.dir = side and p.dir or 1
+  G.dir = side and p.dir or (p.view == "back" and -1 or 1) -- de dos, tout est en miroir de la vue de face
+  G.eyes = info.eyes or {}
+  G.up = 0 -- remontee du chapeau en cours (voir UP)
+  G.ear = side and (p.dir < 0 and -3 or -1) or 0 -- tete retournee : l'oeil est plus pres du centre
   G.bx, G.by = side and p.bx or 24 + (p.bx - bird.BASE.bx), p.by
   G.brx, G.bry = p.brx, p.bry
   G.hx, G.hy = floor(side and p.hx or G.bx), floor(p.hy) + 0.5
@@ -127,6 +130,7 @@ local function geo(p, prev, tag)
   G.lx = max(-2, min(2, floor(lx + 0.5)))
   G.ly = max(-2, min(2, ly))
   G.air = tag == "fly" or p.oy2 == true
+  G.low = side and G.by - G.hy < 7 -- tete baissee (picore, reverence)
   local w = p.wing
   G.open = side and not (w == "fold" or w == "lift")
   return G
@@ -155,16 +159,16 @@ end
 
 -- ------------------------------------------------------------ outils de tete
 -- fn(u, v, s) : u vers l'avant, v vers le bas, s = x ecran (pour la lumiere)
-local function hp(G, L, fn, edge, noEdge)
-  piece(G, L, function(x, y) return fn((x - G.hx) * G.dir, y - G.hy, x - G.hx) end, edge, noEdge)
+local function hp(G, L, fn, edge, noEdge, outer)
+  piece(G, L, function(x, y) return fn((x - G.hx) * G.dir, y - G.hy + G.up, x - G.hx) end, edge, noEdge, outer)
 end
 local function hd(G, L, u, v, c) -- detail (u, v entiers : colonne 0 = juste devant le centre)
   local x = G.dir > 0 and G.hx + u or G.hx - u - 1
-  dot(L, x, floor(G.hy) + v, c)
+  dot(L, x, floor(G.hy) + v - G.up, c)
 end
 local function hset(G, L, u, v, c)
   local x = G.dir > 0 and G.hx + u or G.hx - u - 1
-  put(L, x, floor(G.hy) + v, c)
+  put(L, x, floor(G.hy) + v - G.up, c)
 end
 local function rim(v0, k) return function(u) return v0 + (k or 1.3) * (1 - (u / 9) ^ 2) end end
 local function byX(s, w, r) return s < -w * 0.4 and r[1] or (s > w * 0.42 and r[3] or r[2]) end
@@ -172,7 +176,8 @@ local function byX(s, w, r) return s < -w * 0.4 and r[1] or (s > w * 0.42 and r[
 -- serre-tete : d'une oreille a l'autre. De profil, il descend derriere l'oeil.
 local function headband(G, F, r, vEnd)
   if G.side then
-    hp(G, F, function(u, v) if u > -3 and u < -1 and v > -10.5 and v < (vEnd or 1) then return u < -2 and r[1] or r[2] end end, r[4])
+    local c = -2 + (vEnd == -0.5 and G.ear or min(0, G.ear + 1))
+    hp(G, F, function(u, v) if u > c - 1 and u < c + 1 and v > -sqrt(74 - u * u) - 1.6 and v < (vEnd or 1) then return u < c and r[1] or r[2] end end, r[4])
   else
     hp(G, F, function(u, v, s)
       local d = sqrt(u * u + v * v)
@@ -196,8 +201,8 @@ HEAD.fluff = function(G, F)
     hp(G, F, function(u, v)
       local t = max(0, min(1, (v + 8) / (ty + 8)))
       local cx = tx * t * t
-      if v <= -8 and v >= ty and abs(u - cx) < 1.5 - t * 0.9 then return t > 0.6 and r[1] or r[2] end
-    end, r[4])
+      if v <= -8 and v >= ty and abs(u - cx) < 2 - t * 1.1 then return t > 0.6 and r[1] or r[2] end
+    end, r[3], false, r[4])
   end
   hp(G, F, function(u, v) if ell(u, v, 0, -8.6, 2.6, 1.5) then return r[2] end end, r[4], true)
 end
@@ -251,18 +256,19 @@ HEAD.wool = function(G, F)
       return s < -3 and R.red[1] or R.red[2]
     end
   end, R.red[4])
-  local cx, cy = -G.lx * 0 + G.lx, -15.5 + G.ly
+  local ly = max(-1, G.ly)
+  local cx, cy = G.lx, -15.5 + ly
   hp(G, F, function(u, v, s)
     if ell(s, v, cx, cy, 3.5, 3.2) then return R.white[ballTone(s, v, cx, cy, 3.5, 3.2)] end
   end, R.white[4])
-  hd(G, F, 0, -17 + G.ly, "ffffff")
+  hd(G, F, G.lx * G.dir, -17 + ly, "ffffff")
 end
 
 HEAD.beret = function(G, F)
   local r = R.lilac
   local q = rim(-5.4, 1.3)
   hp(G, F, function(u, v, s) if v > q(u) - 1.6 and v <= q(u) + 0.4 and abs(u) < 8.6 then return s < 0 and r[3] or r[4] end end, r[4])
-  hp(G, F, function(u, v) if abs(u + 2) < 1 and v > -15 and v < -12 then return r[2] end end, r[4])
+  hp(G, F, function(u, v) if abs(u + 2) < 1 and v > -15 + G.ly * 0.4 and v < -11 + G.ly * 0.4 then return r[2] end end, r[4])
   hp(G, F, function(u, v, s)
     if ell(u, v, -1.8, -9 + G.ly * 0.4, 11, 4.4, 0.16) then return r[ballTone(s, v, -1.8 * G.dir, -8, 11, 6)] end
   end, r[4])
@@ -286,7 +292,7 @@ end
 
 HEAD.bow = function(G, F)
   local r = R.pink
-  local cx, cy = G.hx - 1 * G.dir, G.hy - 9
+  local cx, cy = G.hx - 1 * G.dir, G.hy - 9 - G.up
   for _, sd in ipairs({ -1, 1 }) do
     piece(G, F, function(x, y)
       local t = (y - cy) / 6
@@ -351,7 +357,8 @@ HEAD.party = function(G, F)
       if G.side then
         local u = floor(-3.2 + 2.6 * ((v + 5) / 13))
         local o = G.C.ord[(floor(G.hy) + v) * 48 + (G.dir > 0 and G.hx + u or G.hx - u - 1)]
-        if not (o and o >= G.C.wing[1] and o <= G.C.wing[2]) then hset(G, F, u, v, "fff6e6") end
+        if o and o >= G.C.wing[1] and o <= G.C.wing[2] then break end
+        hset(G, F, u, v, "fff6e6")
       else
         local w = floor(sqrt(max(0, 74 - v * v)))
         if v > -4 and v < 8 then hset(G, F, w - 1, v, "fff6e6"); hset(G, F, -w, v, "fff6e6") end
@@ -369,7 +376,7 @@ HEAD.party = function(G, F)
       return ss < -w * 0.35 and r[1] or (ss > w * 0.5 and r[3] or r[2])
     end
   end, R.lilac[4])
-  local cx, cy = c0 * G.dir + G.lx, tipv + 1 + G.ly * 0.5
+  local cx, cy = c0 * G.dir + G.lx, tipv + 0.5 + floor(G.ly * 0.5 + 0.5)
   hp(G, F, function(u, v, s) if ell(s, v, cx, cy, 2.7, 2.6) then return R.white[ballTone(s, v, cx, cy, 2.7, 2.6)] end end, R.white[4])
 end
 
@@ -384,8 +391,8 @@ HEAD.earmuffs = function(G, F)
     hp(G, L, function(u, v) if ell(u, v, u0 - 0.6 * G.dir, v0 - 0.6, rx * 0.42, ry * 0.42) then return "ffffff" end end, nil, true)
   end
   headband(G, F, r, -0.5)
-  if G.side then muff(F, -2.5, 1.5, 4.1, 4.4)
-  else muff(F, -9.6, 1, 3.3, 4.5); muff(F, 9.6, 1, 3.3, 4.5) end
+  if G.side then muff(F, -2.5 + G.ear, 1.5, 4.1, 4.4)
+  else muff(F, -10.6, 1, 3.3, 4.5); muff(F, 10.6, 1, 3.3, 4.5) end
 end
 
 HEAD.tophat = function(G, F)
@@ -415,7 +422,7 @@ HEAD.tiara = function(G, F, B)
     if abs(u) < 9.2 and v <= q(u) and v > q(u) - 1.9 then return s < 2 and r[1] or r[2] end
   end, r[4])
   local c = G.side and 3 or 0
-  local L = G.back and B or F
+  local L = F
   local function peak(c0, w, h)
     hp(G, L, function(u, v, s)
       local base = q(u) - 1.6
@@ -433,7 +440,7 @@ HEAD.tiara = function(G, F, B)
 end
 
 local function atSide(G) -- cote de la tete ou se pique une fleur, une barrette
-  if G.side then return -3 elseif G.front then return 6 else return -6 end
+  return G.side and -3 or -6
 end
 
 HEAD.note = function(G, F)
@@ -482,7 +489,7 @@ HEAD.mushroom = function(G, F)
 end
 
 HEAD.poppy = function(G, F)
-  local c, v0 = G.side and -4 or atSide(G), -6
+  local c, v0 = G.side and -4 or -7.5, G.side and -6 or -8.5
   local r = R.poppy
   hp(G, F, function(u, v) if ell(u, v, c - 4 * (c > 0 and -1 or 1), v0 + 3.4, 3.4, 1.3, c > 0 and 0.5 or -0.5) then return v < v0 + 3.2 and R.green[1] or R.green[2] end end, R.green[4])
   for _, m in ipairs({ { -2.6, -1.8 }, { 2.6, -1.8 }, { 0, 2.2 } }) do
@@ -498,20 +505,22 @@ HEAD.catears = function(G, F, B)
   local fur, inn = R.white, R.pink
   local tw = -G.ly
   local function ear(L, u0, lean, w, inner)
-    local tip = -17.5 - tw * 0.6
+    local tip = (G.side and -15.6 or -17) - tw * 0.6
     hp(G, L, function(u, v, s)
+      if not G.side and u * u + v * v < 8.5 * 8.5 then return end -- rien sous l'arceau
       local t = (v - tip) / (-6.5 - tip)
       local cx = u0 + lean * (1 - t)
-      if t > 0 and t < 1 and abs(u - cx) < w * t ^ 0.85 then
-        if inner and t > 0.38 and t < 0.86 and abs(u - cx) < w * (t - 0.28) * 0.75 then return t < 0.7 and inn[1] or inn[2] end
-        return (s - cx * G.dir) < 0 and fur[1] or (t > 0.55 and fur[3] or fur[2])
+      if t > 0 and t < 1 and abs(u - cx) < w * t ^ (G.side and 1 or 0.85) then
+        if inner and t > 0.38 and t < (G.side and 1 or 0.86) and abs(u - cx) < w * (t - (G.side and 0.2 or 0.28)) * 0.75 then return t < 0.7 and inn[1] or inn[2] end
+        return (s - cx * G.dir) < 0 and fur[1] or (t > 0.55 and not G.side and fur[3] or fur[2])
       end
     end, fur[4])
   end
   if G.side then
-    ear(B, 2.8, 0.8, 4, false)
+    local e = min(0, G.ear + 1)
+    ear(B, 4 + e, 0.8, 3.6, false)
     headband(G, F, inn, 1)
-    ear(F, -2.4, -0.6, 5, true)
+    ear(F, -2 + e, -0.8, 3.9, true)
   else
     ear(F, -5.4, -2, 4.4, not G.back); ear(F, 5.4, 2, 4.4, not G.back)
     headband(G, F, inn, 0)
@@ -522,7 +531,7 @@ HEAD.xmasstar = function(G, F)
   local r = R.gold
   headband(G, F, R.red, 1)
   local c = G.side and -1.5 or 0
-  local cx, cy = c * G.dir + G.lx * 0.5, -14.5 + G.ly * 0.5
+  local cx, cy = floor(c * G.dir + G.lx * 0.5) + 0.5, -14.5 + floor(G.ly * 0.5 + 0.5)
   hp(G, F, function(_, v, s)
     local dx, dy = s - cx, v - cy
     local d = sqrt(dx * dx + dy * dy)
@@ -537,7 +546,7 @@ HEAD.xmasstar = function(G, F)
       return lit > 1.2 and r[1] or (lit > -1.8 and r[2] or r[3])
     end
   end, r[4])
-  ribbonBow(G, F, G.hx + c * G.dir, G.hy - 8.5, 4.2, 2.3, R.red, 0)
+  ribbonBow(G, F, G.hx + floor(c * G.dir) + 0.5, G.hy - 8.5, 4.2, 2.3, R.red, 0)
 end
 
 HEAD.crown = function(G, F)
@@ -595,8 +604,10 @@ end
 -- point d'attache sur la poitrine (nil de dos)
 local function chest(G, r)
   if G.back then return nil end
-  local x, y = at(G, G.side and -0.82 or 0, r or 9)
-  return x, min(y, (r or 9) > 10 and 40.5 or 42) -- rien ne traine par terre quand il picore
+  local a = 0
+  if G.side then a = G.dir > 0 and max(-1.2, min(-0.7, 1.36 - G.th)) or -0.82 end
+  local x, y = at(G, a, r or 9)
+  return x, min(y, (r or 9) > 10 and 38.8 or 39) -- rien ne traine par terre quand il picore
 end
 
 local function hang(G) return G.lx * 0.6, max(-1, G.ly * 0.5) end
@@ -645,9 +656,9 @@ NECK.polka = function(G, F)
   if not G.back then
     local x1, y1 = at(G, G.side and -1.25 or -0.95, 8)
     local x2, y2 = at(G, G.side and -0.1 or 0.95, 8)
-    local x3, y3 = at(G, G.side and -0.72 or 0, 16.5)
+    local x3, y3 = at(G, G.side and (G.low and -1 or -0.72) or 0, (G.low and 13 or (G.side and G.dir < 0 and 15 or 16.5)))
     local tri = poly({ { x1, y1 }, { x2, y2 }, { x3 + dx, y3 } })
-    piece(G, F, function(x, y) if tri(x, y) and G.f(x, y) < 1.4 then return tone(x, y) end end, r[4])
+    piece(G, F, function(x, y) if tri(x, y) and y < 43 and G.f(x, y) < (G.side and G.dir < 0 and -0.3 or 1.4) then return tone(x, y) end end, r[4])
   end
   band(G, F, 7.2, 9.8, r, function(_, _, x, y) return tone(x, y) end)
   if G.back then local kx, ky = at(G, 0, 9.3); piece(G, F, function(x, y) if ell(x, y, kx, ky, 2, 1.7) then return y < ky and r[1] or r[2] end end, r[4]) end
@@ -673,16 +684,17 @@ NECK.scarf = function(G, F, B)
   if G.side then
     local nx, ny = at(G, NAPE - 0.08, 9)
     if G.air then strip(F, nx, ny, nx - 12, ny - 1 + G.ly, 2.3, 1.4 * (G.phase % 2 == 0 and 1 or -1))
-    else strip(F, nx + 0.5, ny, nx - 6.5 + G.lx, ny + 8.5 + G.ly, 2.2, -0.8) end
+    else strip(F, nx + 0.5, ny, nx - 6.5 + G.lx, min(42, ny + 8.5 + G.ly), 2.2, -0.8) end
   elseif G.back then
     local nx, ny = at(G, -0.25, 9)
-    strip(F, nx, ny, nx + 1.5 + G.lx, ny + 11, 2.4, 0.6)
+    strip(F, nx, ny, nx + 1.5 + G.lx, min(43, ny + 11), 2.4, 0.6)
   end
   -- pan avant
   local cx, cy = chest(G, 9)
   if cx then
     if G.front then cx = cx + 3 end
-    strip(F, cx - 1, cy, cx - 1.6 + G.lx, min(45, cy + 9.5 + max(-1, G.ly * 0.5)), 2.3, 0.4)
+    if G.low then cy = min(cy, 36.5) end
+    strip(F, cx - 1, cy, cx - 1.6 + G.lx, min(G.low and 44 or 43, cy + 9.5 + max(-1, G.ly * 0.5)), 2.3, 0.4)
   end
   band(G, F, 7, 10.8, r, function(a, d)
     if floor((a + 4) * 2.6) % 3 == 0 then return d > 9.8 and "dccfd2" or "fff6e6" end
@@ -781,27 +793,38 @@ NECK.cape = function(G, F, B)
     local nx, ny = at(G, NAPE + 0.1, 8.4) -- nuque
     local sx, sy = at(G, -0.25, 8.2)  -- epaule
     local hem
-    if G.air or G.lift then
+    local flap = G.tag == "hop" and max(0, min(3, 46 - G.oyFeet)) or 0 -- petit saut : le bas se souleve
+    if G.air or (G.lift and G.tag ~= "hop") then
       local w = (G.phase % 2 == 0) and 1.5 or -1.5
       hem = poly({ { nx, ny }, { sx, sy }, { bx + 1, by + 1 }, { bx - 9, by + 4 + w }, { bx - 18, by - 1 - w }, { bx - 17, by - 7 - w }, { bx - 8, by - 9 } })
     else
       local l = G.lx
-      hem = poly({ { nx - 1, ny - 1 }, { sx, sy }, { bx + 4, by + 2 }, { bx + 2 + l * 0.5, by + 6.6 }, { bx - 3, by + 7.4 }, { bx - 13.6 + l, by + 5.4 }, { bx - 12, by - 1 }, { bx - 6, by - 7 } })
+      hem = poly({ { nx - 1, ny - 1 }, { sx, sy }, { bx + 4, by + 2 }, { bx + 2 + l * 0.5, by + 6.6 }, { bx - 3, by + 7.4 - flap * 0.6 }, { bx - 13.6 + l - flap * 0.6, by + 5.4 - flap }, { bx - 12, by - 1 }, { bx - 6, by - 7 } })
+    end
+    -- repliee, l'aile est entierement sous la cape
+    local function wing(x, y)
+      if G.open then return false end
+      local o = G.C.ord[floor(y) * 48 + floor(x)]
+      return o ~= nil and o >= G.C.wing[1] and o <= G.C.wing[2]
+    end
+    local function inside(x, y)
+      if x >= 0 and y >= 0 and x < 48 and y < 48 and wing(x, y) then return true end
+      return hem(x, y) and not (not (G.air or G.lift) and G.f(x, y) > 2 and y < by - 1)
     end
     piece(G, F, function(x, y)
-      if not hem(x, y) then return end
-      if not (G.air or G.lift) and G.f(x, y) > 2 and y < by - 1 then return end
-      if not hem(x, y + 1.6) and y > by - 2 then return R.gold[2] end
-      if not hem(x - 0.5, y - 1.5) then return r[1] end
+      if not inside(x, y) then return end
+      if not inside(x, y + 1.6) and y > by - 2 then return R.gold[2] end
+      if not inside(x - 0.5, y - 1.5) then return r[1] end
       return fold(x + (y - by) * 0.45, y, bx)
     end, r[4])
   else
     local L = G.back and F or B
     local w = G.brx + (G.back and 0.4 or 4)
     piece(G, L, function(x, y)
-      local t = (y - (G.hy + 4)) / (by + (G.back and 7.6 or 6) - G.hy - 4)
+      local t = (y - (G.hy + 4)) / (by + (G.back and 7.6 or 9) - G.hy - 4)
       if t < 0 or t > 1 then return end
-      local hw = 7.6 + (w - 7.6) * min(1, t * 2.4) + 0.8 * t
+      if G.back and (x - G.hx) ^ 2 + (y - G.hy) ^ 2 < 72 then return end -- la nuque et le col restent devant
+      local hw = G.back and 9.6 + (w - 9.6) * min(1, t * 2.4) + 0.8 * t or 8.5 + (w - 8.5) * min(1, t * 1.25) + 1.5 * t
       if abs(x - bx - G.lx * t) > hw then return end
       if t > 1 - 0.13 - 0.05 * cos((x - bx) * 1.3) then return R.gold[(x < bx) and 1 or 2] end
       if G.front then return x < bx and r[2] or r[3] end
@@ -809,9 +832,18 @@ NECK.cape = function(G, F, B)
     end, r[4])
   end
   -- col d'hermine, agrafe doree devant
-  band(G, F, 7, 10, R.white, function(a, d)
-    if floor((a + 4) * 5) % 4 == 0 and d > 8 and d < 9 then return K end
-  end, 1.2)
+  local t = ring(G, 7, 10, nil, 1.2)
+  piece(G, F, function(x, y)
+    local a, d = t(x, y)
+    if a then
+      if floor((a + 4) * 5) % 4 == 0 and d > 8 and d < 9 then return K end
+      return d > 9 and R.white[3] or (x < G.hx and R.white[1] or R.white[2])
+    end
+    if G.side and not G.open and x >= 0 and y >= 0 and x < 48 and y < 48 and (x - G.hx) ^ 2 + (y - G.hy) ^ 2 < 72 then
+      local o = G.C.ord[floor(y) * 48 + floor(x)]
+      if o and o >= G.C.wing[1] and o <= G.C.wing[2] then return R.white[2] end
+    end
+  end, R.white[4])
   local cx, cy = chest(G, 8.8)
   if cx then piece(G, F, function(x, y) if ell(x, y, floor(cx) + 0.5, floor(cy) + 0.5, 1.9, 1.9) then return y < floor(cy) + 0.5 and R.gold[1] or R.gold[2] end end, R.gold[4]) end
 end
@@ -845,6 +877,13 @@ end
 local ORDER_HEAD = { "fluff", "acorn", "straw", "wool", "beret", "bow", "daisies", "holly", "pumpkin", "party", "earmuffs", "tophat", "tiara", "note", "lilypad", "mushroom", "poppy", "catears", "xmasstar", "crown" }
 local ORDER_NECK = { "berries", "bowtie", "polka", "scarf", "bell", "heart", "binoculars", "medal", "pearls", "cape", "clover", "locket" }
 
+-- chapeaux remontes pour ne jamais mordre sur les yeux : { profil, tete retournee, face et dos }
+local UP = {
+  straw = { 1, 1, 2 }, holly = { 0, 1, 2 }, daisies = { 0, 1, 2 }, wool = { 0, 1, 2 },
+  acorn = { 0, 0, 1 }, tophat = { 0, 0, 1 }, pumpkin = { 0, 0, 1 }, mushroom = { 0, 0, 1 }, beret = { 0, 0, 1 }, bow = { 0, 0, 1 },
+  crown = { 0, 0, 1 }, tiara = { 0, 0, 1 }, lilypad = { 0, 0, 1 },
+}
+
 local function frames()
   local out = {}
   for _, a in ipairs(bird.ANIMS) do
@@ -855,6 +894,7 @@ local function frames()
       local prev = poses[i > 1 and i - 1 or (a[4] == "pingpong" and 2 or a[2])] or poses[i]
       local G = geo(poses[i], prev, a[1])
       G.phase = i
+      G.oyFeet = 46 + ((list[i] or {}).oy or 0)
       G.lift = G.side and (list[i] or {}).oy and (list[i] or {}).oy < -3
       out[#out + 1] = { G = G, tag = a[1], i = i, mirror = poses[i].mirror }
     end
@@ -866,7 +906,9 @@ local function finish(G, L, mirror, front)
   local o = {}
   for i, c in pairs(L) do
     local x, y = i % W, i // W
-    if not (front and hidden(G, x - OX, y - OY)) then
+    local bx, by = x - OX, y - OY
+    local eye = front and G.neck and bx >= 0 and by >= 0 and bx < 48 and by < 48 and G.eyes[by * 48 + bx]
+    if not eye and not (front and hidden(G, bx, by)) then
       if mirror then x = 2 * OX + 47 - x end
       if x >= 0 and x < W then o[y * W + x] = c end
     end
@@ -887,7 +929,17 @@ px.run(function()
     local e = { f = {}, b = {} }
     for n, fg in ipairs(fr) do
       local F, B = newL(), newL()
+      local up = UP[it[1]:match("^acc%.head%.(.+)$") or ""]
+      fg.G.up = up and up[fg.G.side and (fg.G.dir > 0 and 1 or 2) or 3] or 0
+      fg.G.neck = it[1]:find("^acc%.neck") ~= nil
       it[2](fg.G, F, B)
+      if P.check then
+        local eye, low = 0, 0
+        for i in pairs(fg.G.eyes) do local x, y = i % 48, i // 48; if get(F, x, y) and not fg.G.neck and not hidden(fg.G, x, y) then eye = eye + 1 end end
+        for i in pairs(F) do if i // W - OY >= 44 then low = low + 1 end end
+        if eye > 0 then print(("[oeil] %s frame %d (%s) : %d px"):format(it[1], n, fg.tag, eye)) end
+        if low > 0 then print(("[sol] %s frame %d (%s) : %d px"):format(it[1], n, fg.tag, low)) end
+      end
       for k, L in pairs({ f = finish(fg.G, F, fg.mirror, true), b = finish(fg.G, B, fg.mirror, false) }) do
         local x0, y0, x1, y1 = W, H, -1, -1
         for i in pairs(L) do local x, y = i % W, i // W; x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y) end
@@ -901,6 +953,34 @@ px.run(function()
       end
     end
     res[#res + 1] = { it[1], e }
+    if P.check then
+      for n = 1, #fr do for _, k in ipairs({ "f", "b" }) do
+        local v = e[k][n]
+        if v then
+          local q = rects[v[1]]
+          local x0, y0 = v[2] + OX, v[3] + OY
+          if x0 <= 0 or y0 <= 0 or x0 + q.w >= W or y0 + q.h >= H then print(("[bord] %s frame %d (%s) calque %s"):format(it[1], n, fr[n].tag, k)) end
+          local seen, sizes = {}, {}
+          for m, c in ipairs(q.t) do
+            if c ~= "-" and not seen[m] then
+              local stack, size = { m }, 0
+              seen[m] = true
+              while #stack > 0 do
+                local a = table.remove(stack); size = size + 1
+                local ax, ay = (a - 1) % q.w, (a - 1) // q.w
+                for dy = -1, 1 do for dx = -1, 1 do
+                  local bx, by = ax + dx, ay + dy
+                  local b = by * q.w + bx + 1
+                  if bx >= 0 and by >= 0 and bx < q.w and by < q.h and q.t[b] ~= "-" and not seen[b] then seen[b] = true; stack[#stack + 1] = b end
+                end end
+              end
+              sizes[#sizes + 1] = size
+            end
+          end
+          if #sizes > 1 then table.sort(sizes, function(a, b) return a > b end); print(("[morceaux] %s frame %d (%s %d) calque %s : %s"):format(it[1], n, fr[n].tag, fr[n].i, k, table.concat(sizes, "+"))) end
+        end
+      end end
+    end
   end
 
   -- rangement en etageres, du plus haut au plus bas
@@ -976,7 +1056,36 @@ px.run(function()
       end
       out:saveAs(P.out .. "/" .. name)
     end
-    if P.only then
+    if P.full then -- une planche par accessoire : les 72 frames, 12 par ligne
+      local k, cw, ch, cols = tonumber(P.k or "3"), 64, 64, 12
+      for _, e in ipairs(res) do
+        local rows = (#fr + cols - 1) // cols
+        local out = Image(cols * cw * k, rows * ch * k, ColorMode.RGB)
+        out:clear(pc.rgba(226, 234, 218))
+        for n = 1, #fr do
+          local ox, oy = ((n - 1) % cols) * cw, ((n - 1) // cols) * ch
+          local function plot(x, y, c) for j = 0, k - 1 do for i = 0, k - 1 do
+            local X, Y = (ox + x) * k + i, (oy + y) * k + j
+            if X >= 0 and Y >= 0 and X < out.width and Y < out.height then out:drawPixel(X, Y, c) end end end end
+          if ((n - 1) % cols + (n - 1) // cols) % 2 == 0 then for y = 0, ch - 1 do for x = 0, cw - 1 do plot(x, y, pc.rgba(212, 222, 206)) end end end
+          local function layer(v)
+            if not v then return end
+            local q = rects[v[1]]
+            for m, col in ipairs(q.t) do if col ~= "-" then plot(OX + v[2] + (m - 1) % q.w, OY + v[3] + (m - 1) // q.w, px.hex(col)) end end
+          end
+          layer(e[2].b[n])
+          for yy = 0, 47 do for xx = 0, 47 do
+            local v = bimg:getPixel((n - 1) * 48 + xx, yy)
+            if pc.rgbaA(v) > 0 then
+              local h = ("%02x%02x%02x"):format(pc.rgbaR(v), pc.rgbaG(v), pc.rgbaB(v))
+              plot(OX + xx, OY + yy, px.hex(tint[h] or h))
+            end
+          end end
+          layer(e[2].f[n])
+        end
+        out:saveAs(P.out .. "/full_" .. e[1]:gsub("^acc%.", "") .. ".png")
+      end
+    elseif P.only then
       for i, e in ipairs(res) do if e[1]:find(P.only, 1, true) then sheet("wear_only.png", i, i) end end
     else
       for s = 0, 3 do sheet("wear_" .. (s + 1) .. ".png", s * 8 + 1, s * 8 + 8) end

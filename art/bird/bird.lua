@@ -576,9 +576,12 @@ local function renderSide(p)
   local yeux = {}
   local ex, ey = eyeBox(p)
   drawEye(yeux, p, p.dir > 0 and ex or ex + 1, ey, p.dir < 0)
+  if p.dir < 0 then -- tete retournee : l'aile relevee passe devant l'oeil
+    for i in pairs(yeux) do local o = C.ord[i]; if o and o >= C.wing[1] and o <= C.wing[2] then yeux[i] = nil end end
+  end
   local ancres = {}
   if p.markers then markersAt(ancres, bodyField(p), p.hx, p.hy, p.hr, p.dir) end
-  return corps, yeux, ancres, { C = C, f = bodyField(p) }
+  return corps, yeux, ancres, { C = C, f = bodyField(p), eyes = yeux }
 end
 
 -- ------------------------------------------------------------ vue de face
@@ -635,7 +638,7 @@ local function renderFront(p)
   drawEye(yeux, fe, floor(cx) + 2, hyf - 3, true)
   local ancres = {}
   if p.markers then markersAt(ancres, f, cx, hy, hr, 0) end
-  return corps, yeux, ancres, { C = C, f = f }
+  return corps, yeux, ancres, { C = C, f = f, eyes = yeux }
 end
 
 -- ------------------------------------------------------------ vue de dos

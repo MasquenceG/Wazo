@@ -9,7 +9,7 @@
 // wazo.masquence.fr, or under /Wazo/ without the custom domain).
 // Not registered on localhost or with ?nosw (see src/main.js).
 
-const CACHE_VERSION = 'wazo-v8';
+const CACHE_VERSION = 'wazo-v9';
 const ASSETS_CACHE = 'wazo-assets';
 
 const SHELL = [
@@ -47,6 +47,7 @@ const SHELL = [
   './src/core/renderer.js',
   './src/core/seasonal.js',
   './src/core/storage.js',
+  './src/core/wear.js',
   './src/data/colors.js',
   './src/data/decors.js',
   './src/data/events.js',
@@ -166,7 +167,7 @@ self.addEventListener('activate', (event) => {
 });
 
 function isAsset(url) {
-  return url.pathname.endsWith('/assets/manifest.json') || url.pathname.includes('/assets/sprites/');
+  return url.pathname.endsWith('/assets/manifest.json') || /\/assets\/(sprites|wear)\//.test(url.pathname);
 }
 
 async function networkFirst(request) {

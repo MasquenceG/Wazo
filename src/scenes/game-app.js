@@ -8,6 +8,7 @@ import { ACCESSORIES, SPECIALS, SUPPLIES } from '../data/items.js';
 import { DECORS, PERCHES } from '../data/decors.js';
 import { createScreen, clear } from '../core/renderer.js';
 import { loadAssets } from '../core/assets.js';
+import { loadWear } from '../core/wear.js';
 import { configureSeasonal, getSeasonalSprite, prepareSeasonal, seasonRegions } from '../core/seasonal.js';
 import { SEASON_KEY_COLORS, SEASON_LAYERS, SEASON_LAYER_ORDER } from '../data/seasons.js';
 import { seasonState, seasonLabel } from '../game/store.js';
@@ -89,7 +90,7 @@ export class GameApp {
     this.updateSafeAreas();
     this.ui.showLoading();
     clear(this.screen.ctx, '#2e1d26');
-    await loadAssets(SPRITES, { base: './assets/' });
+    await Promise.all([loadAssets(SPRITES, { base: './assets/' }), loadWear('./assets/')]);
     configureSeasonal({ keyColors: SEASON_KEY_COLORS, layers: SEASON_LAYERS, layerOrder: SEASON_LAYER_ORDER, regions: seasonRegions(DECORS) });
     audio.autoUnlock(window);
 

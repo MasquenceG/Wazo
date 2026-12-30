@@ -1,9 +1,10 @@
 // Wazo — shared drawing of the world: decor, perch, props, the bird with its
 // accessories, tint. Every position is in logical pixels (180x320), integers.
 
-import { getSprite, getAnchor } from '../core/assets.js';
+import { getSprite } from '../core/assets.js';
+import { drawDressed } from '../core/wear.js';
 import { getSeasonalSprite, snowCapped } from '../core/seasonal.js';
-import { drawSprite, drawAnchored, drawShadow } from '../core/renderer.js';
+import { drawSprite, drawShadow } from '../core/renderer.js';
 import { TUNING } from '../data/tuning.js';
 import { DECORS, PERCHES } from '../data/decors.js';
 import { localSnow } from '../game/climate.js';
@@ -148,13 +149,7 @@ export function drawBird(ctx, sprite, frame, footX, footY, { flip = false, equip
   const x = Math.round(footX) - FEET.x;
   const y = Math.round(footY) - FEET.y;
   if (shadow) drawShadow(ctx, footX, shadowY ?? footY, 18);
-  drawSprite(ctx, sprite, frame, x, y, { flip, alpha });
-  if (!equip) return;
-  for (const slot of ['neck', 'head']) {
-    const id = equip[slot];
-    if (!id) continue;
-    drawAnchored(ctx, getSprite(id), getAnchor(sprite, frame, slot), x, y, flip, { birdW: sprite.frameW, alpha });
-  }
+  drawDressed(ctx, sprite, frame, x, y, equip, { flip, alpha });
 }
 
 /** Colored veil over the whole scene ({ color, alpha } or null). */

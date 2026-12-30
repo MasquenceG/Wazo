@@ -14,7 +14,8 @@ import { seasonState, seasonLabel, doyToMmdd, parseSeasonDate } from '../game/se
 import { snowCapLevel } from '../game/ambience.js';
 import { localSnow } from '../game/climate.js';
 import { Animator } from '../core/animator.js';
-import { drawSprite, drawAnchored } from '../core/renderer.js';
+import { drawSprite } from '../core/renderer.js';
+import { loadWear, drawDressed } from '../core/wear.js';
 import { TINTS, ROBES, robeRamps } from './palettes.js';
 
 /** Scene props drawn by the "Scène" overlay: point key → [sprite id, tag]. */
@@ -36,7 +37,7 @@ const GROUP_NAMES = {
   seasons: 'Calques de saison (vrai pixel art)',
 };
 const SEASON_NAMES = { winter: 'hiver', spring: 'printemps', summer: 'été', autumn: 'automne' };
-const BIRD_PAD = 12; // room above the bird for hats
+const BIRD_PAD = 16; // room above the bird for hats
 const ZONES = ['body', 'wing', 'belly', 'accent'];
 const ZONE_NAMES = { body: 'Plumage', wing: 'Ailes', belly: 'Ventre', accent: 'Crête/joues' };
 const ECHO_ACCENTS = ['coquelicot', 'boutondor', 'myosotis', 'prune'];
@@ -55,7 +56,7 @@ function h(tag, attrs = {}, ...children) {
 export async function startGallery(root = document.body) {
   document.documentElement.classList.add('debug');
   document.body.classList.add('debug');
-  const summary = await loadAssets(SPRITES, { base: './assets/' });
+  const [summary] = await Promise.all([loadAssets(SPRITES, { base: './assets/' }), loadWear('./assets/')]);
   configureSeasonal({ keyColors: SEASON_KEY_COLORS, layers: SEASON_LAYERS, layerOrder: SEASON_LAYER_ORDER, regions: seasonRegions(DECORS) });
   // v1.2: day of the year of the seasonal sprites (slider; `&season=…`; default: today)
   const forced = new URLSearchParams(location.search).get('season');
@@ -205,14 +206,11 @@ export async function startGallery(root = document.body) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const oy = cell.bird ? BIRD_PAD : 0;
     const flip = cell.bird && state.flip;
-    drawSprite(ctx, sprite, frame, 0, oy, { flip });
+    if (cell.bird) drawDressed(ctx, sprite, frame, 0, oy, state, { flip });
+    else drawSprite(ctx, sprite, frame, 0, oy);
     const decor = state.scene && cell.id.startsWith('bg.') && DECORS.find((d) => d.id === cell.id);
     if (decor) drawScene(ctx, decor);
     if (cell.bird) {
-      for (const slot of ['neck', 'head']) {
-        if (!state[slot]) continue;
-        drawAnchored(ctx, getSprite(state[slot]), getAnchor(sprite, frame, slot), 0, oy, flip, { birdW: sprite.frameW });
-      }
       if (state.anchors) {
         for (const [slot, color] of [['head', '#00c800'], ['neck', '#00b4c8']]) {
           const a = getAnchor(sprite, frame, slot);

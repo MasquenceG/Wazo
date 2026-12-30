@@ -509,6 +509,8 @@ Une teinte débloquée s'applique à **n'importe laquelle des 4 zones** (Atelier
 
 32 accessoires en tout (18 + 14). Un objet gagné en double (ex. pâquerettes) est converti en 50 graines.
 
+**Port** (prime sur l'ancrage) : chaque accessoire est dessiné pour chaque pose de l'oiseau (profil, face, dos, sommeil) ; détail dans TECH.md, « Accessoires portés ». L'ancrage ci-dessous n'est plus que le repli.
+
 **Ancrage** : chaque frame de l'oiseau a un point « tête » et un point « cou » ; l'accessoire y est dessiné (centre bas du 16×16), miroir compris. Proposition technique : un **pixel marqueur** de couleur réservée dans chaque frame (`#00ff00` tête, `#00ffff` cou), lu une fois au chargement puis effacé. *Validé par le PM : voir TECH.md, « Pixels marqueurs d'ancrage ».*
 
 #### Décors (180×320) et perchoirs

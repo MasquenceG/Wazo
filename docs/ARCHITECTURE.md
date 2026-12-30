@@ -71,6 +71,7 @@ new Animator(sprite).play(tag, { loop = true, onEnd }) ; .update(dtMs) ; .frame 
 createScreen(canvasEl, { ui })    // monde 180×320 logiques en plein écran (TECH.md « Rendu »), retourne { ctx, view, world, rect,
                                   //   drawFrame(draw), worldBox(), toLogical(clientX, clientY), onResize(cb) } ; computeLayout() pur, testé
 drawSprite(ctx, sprite, frame, x, y, { flip = false, alpha = 1 })   // x,y = coin haut-gauche, entiers
+drawDressed(ctx, sprite, frame, x, y, equip, { flip, alpha })       // wear.js : oiseau + accessoires portés (devant / derrière)
 drawAnchored(ctx, accSprite, anchorPoint, birdX, birdY, flip)       // accessoire posé sur l'ancre (TECH.md)
 capturePNG(canvas, scale = 4)     // → Promise<Blob> PNG agrandi au plus proche voisin (mode photo, v1.1)
 shareOrDownload(blob, filename, { title })  // → 'shared'|'downloaded'|'cancelled' ; à appeler depuis un geste (bouton « Partager »)

@@ -45,7 +45,7 @@ Le jeu tourne avec des placeholders peints en code. Les vrais sprites se dessine
 .\tools\build-art.ps1
 ```
 
-Tout est expliqué dans [docs/ASSETS.md](docs/ASSETS.md) : sources `art/**/*.pxs`, couleurs clés de recoloration, pixels marqueurs des accessoires, liste et priorités des sprites.
+Tout est expliqué dans [docs/ASSETS.md](docs/ASSETS.md) : sources `art/**/*.pxs`, couleurs clés de recoloration, accessoires portés (`tools/build-wear.ps1`), liste et priorités des sprites.
 
 ## Déploiement
 

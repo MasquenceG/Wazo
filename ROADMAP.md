@@ -60,7 +60,8 @@ Dessin des sprites avec Aseprite (Docker local), par priorité du GDD §6 :
 - [x] P1 : oiseau (les 72 frames) et œuf
 - [x] P1 : branche, nid, vasque, icônes UI, cœur, rouge-gorge (décors : restent peints en code, saisonniers)
 - [x] Les 28 visiteurs
-- [ ] P2 restant (optionnel, cohérence de style) : autres perchoirs, mangeoire, jardinière, accessoires, trésors, fx
+- [x] Les 32 accessoires redessinés et portés pose par pose (profil, face, dos, sommeil), icônes de cou refaites
+- [ ] P2 restant (optionnel, cohérence de style) : autres perchoirs, mangeoire, jardinière, icônes des chapeaux, trésors, fx
 - [ ] P3 : tours (danse, révérence, pirouette), premiers plans, pots, étoile filante
 - [ ] Police pixel art pour les panneaux HTML
 

@@ -564,7 +564,9 @@ local function renderSide(p)
   drawRuffle(C, p)
   drawCheek(C, p, p.cheek)
   drawCrest(C, p)
+  local w0 = C.n
   drawWing(C, p, p.wing, p.wa, false)
+  C.wing = { w0 + 1, C.n } -- pieces de l'aile proche (masque des accessoires, wear.lua)
   drawBeak(C, p)
   C:lines()
   C:outline("K")
@@ -576,7 +578,7 @@ local function renderSide(p)
   drawEye(yeux, p, p.dir > 0 and ex or ex + 1, ey, p.dir < 0)
   local ancres = {}
   if p.markers then markersAt(ancres, bodyField(p), p.hx, p.hy, p.hr, p.dir) end
-  return corps, yeux, ancres
+  return corps, yeux, ancres, { C = C, f = bodyField(p) }
 end
 
 -- ------------------------------------------------------------ vue de face
@@ -633,7 +635,7 @@ local function renderFront(p)
   drawEye(yeux, fe, floor(cx) + 2, hyf - 3, true)
   local ancres = {}
   if p.markers then markersAt(ancres, f, cx, hy, hr, 0) end
-  return corps, yeux, ancres
+  return corps, yeux, ancres, { C = C, f = f }
 end
 
 -- ------------------------------------------------------------ vue de dos
@@ -697,14 +699,14 @@ local function renderBack(p)
   local yeux = {}
   local ancres = {}
   if p.markers then markersAt(ancres, f, cx, hy, hr, 0) end
-  return corps, yeux, ancres
+  return corps, yeux, ancres, { C = C, f = f }
 end
 
 local function render(p)
-  local corps, yeux, ancres
-  if p.view == "front" then corps, yeux, ancres = renderFront(p)
-  elseif p.view == "back" then corps, yeux, ancres = renderBack(p)
-  else corps, yeux, ancres = renderSide(p) end
+  local corps, yeux, ancres, info
+  if p.view == "front" then corps, yeux, ancres, info = renderFront(p)
+  elseif p.view == "back" then corps, yeux, ancres, info = renderBack(p)
+  else corps, yeux, ancres, info = renderSide(p) end
   if p.mirror then
     local function flipT(t)
       local o = {}
@@ -713,7 +715,7 @@ local function render(p)
     end
     corps, yeux, ancres = flipT(corps), flipT(yeux), flipT(ancres)
   end
-  return corps, yeux, ancres
+  return corps, yeux, ancres, info -- info : non retournee par le miroir
 end
 
 -- ------------------------------------------------------------ animations
@@ -848,6 +850,11 @@ local function toCv(t)
   local cv = px.canvas(W, H)
   for i, ch in pairs(t) do cv.p[i] = ch end
   return cv
+end
+
+-- art/acc/wear.lua charge ce fichier pour connaitre les poses, sans rien ecrire
+if WAZO_BIRD_LIB then
+  return { render = render, pose = pose, ANIMS = ANIMS, POSES = POSES, BASE = BASE }
 end
 
 px.run(function()

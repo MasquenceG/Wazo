@@ -153,7 +153,11 @@ Un calque peut n'avoir qu'une partie de ses tags (ex. `bg.window.fruit` : `bloss
 
 **Debug** (jamais exposé à la joueuse) : `?cheats=1&season=AAAA-MM-JJ` (ou `MM-JJ`, ou `winter` / `spring` / `summer` / `autumn` = 15/01, 15/04, 15/07, 15/10) force la date du **rendu de saison** seulement ; `?debug=sprites&season=…` et un curseur « jour de l'année » dans la galerie ; `?debug=minigame&…&season=…`. Détail : ARCHITECTURE.md § Saisons.
 
-### Pixels marqueurs d'ancrage (accessoires)
+### Accessoires portés (`assets/wear/`)
+
+Chaque accessoire est dessiné **pour chacune des 72 frames** de l'oiseau, avec un calque devant et, au besoin, un calque derrière (oreille lointaine, cape vue de face). Tout tient dans un atlas : `wear.png` + `wear.json` = `{ frames, rects: [[x,y,w,h]…], items: { "acc.head.wool": { front: [[rect, x, y] | 0 …], back: … | null } } }` (positions dans le cadre 48×48, négatives possibles). `src/core/wear.js` : `loadWear(base)`, `drawDressed(ctx, sprite, frame, x, y, equip, { flip, alpha })` (derrière → oiseau → cou → tête). Les sprites 16×16 `acc.*` servent d'**icônes**, et de repli posé sur l'ancre si l'atlas manque.
+
+### Pixels marqueurs d'ancrage (repli des accessoires)
 
 Chaque frame de `bird` contient au plus **un pixel `#00ff00`** (point « tête ») et **un pixel `#00ffff`** (point « cou »). Au chargement, `assets.js` relève leur position par frame (`anchors[frame] = { head: {x,y}, neck: {x,y} }`) puis les **remplace par le pixel voisin le plus fréquent** (ou transparent s'il n'y en a pas). Un accessoire 16×16 est dessiné avec le **milieu de son bord bas** sur le point d'ancrage (miroir compris). Frame sans marqueur → l'accessoire reprend l'ancre de la frame précédente du même tag, sinon il est masqué (ex. `sleep`). Ces deux couleurs sont réservées : elles n'apparaissent nulle part ailleurs.
 

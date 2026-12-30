@@ -1,0 +1,27 @@
+# genere par art/acc/icons.lua
+size 16 16
+scale 12
+palette
+. transparent
+W #ffffff
+L #f3e8f0
+l #c9b7cc
+m #7f6a88
+frame 1000
+layer objet
+.mm..........mm.
+mWLm........mWLm
+mLlm........mLlm
+.mm..........mm.
+mWLm........mWLm
+mLlm........mLlm
+.mmmm..mm..mmmm.
+..mWLmmWWmmWLm..
+..mLlmWWLLmLlm..
+...mmWWLLLLmm...
+....mWLLLLlm....
+....mLLLLllm....
+.....mLlllm.....
+......mllm......
+.......mm.......
+................

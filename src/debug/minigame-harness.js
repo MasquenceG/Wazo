@@ -11,8 +11,9 @@
  * pots and snowflake of that date; default: today).
  * Keyboard: P = pause / resume. Debug handle: window.wazo.minigame.
  */
-import { createScreen, clear, drawSprite, drawAnchored, drawShadow } from '../core/renderer.js';
-import { loadAssets, getSprite, getRecolored, getAnchor } from '../core/assets.js';
+import { createScreen, clear, drawSprite, drawShadow } from '../core/renderer.js';
+import { loadAssets, getSprite, getRecolored } from '../core/assets.js';
+import { loadWear, drawDressed } from '../core/wear.js';
 import { configureSeasonal, getSeasonalSprite, snowCapped } from '../core/seasonal.js';
 import { SEASON_KEY_COLORS, SEASON_LAYERS, SEASON_LAYER_ORDER } from '../data/seasons.js';
 import { seasonState, parseSeasonDate } from '../game/seasons.js';
@@ -84,7 +85,8 @@ export default async function run({ canvas, ui }) {
 
   const screen = createScreen(canvas, { ui });
   const { ctx } = screen;
-  await loadAssets(SPRITES, { base: new URL('../../assets/', import.meta.url).href });
+  const base = new URL('../../assets/', import.meta.url).href;
+  await Promise.all([loadAssets(SPRITES, { base }), loadWear(base)]);
 
   // -- HTML layer ---------------------------------------------------------
   const root = el('div', 'position:absolute;inset:0;pointer-events:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:' + PAPER);
@@ -162,11 +164,7 @@ export default async function run({ canvas, ui }) {
       const x = Math.round(footX) - feet.x;
       const y = Math.round(footY) - feet.y;
       if (shadow) drawShadow(c, Math.round(footX), Math.round(footY), 18);
-      drawSprite(c, birdSprite, frame, x, y, { flip });
-      for (const slot of ['neck', 'head']) {
-        const id = host.bird.equip[slot];
-        if (id) drawAnchored(c, getSprite(id), getAnchor(birdSprite, frame, slot), x, y, flip, { birdW: birdSprite.frameW });
-      }
+      drawDressed(c, birdSprite, frame, x, y, host.bird.equip, { flip });
     },
     sprites: { getSprite, getRecolored, snowCapped },
     audio,

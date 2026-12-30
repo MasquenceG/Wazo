@@ -1,0 +1,33 @@
+# genere par art/acc/icons.lua
+size 16 16
+scale 12
+palette
+. transparent
+K #2e1d26
+w #fff6e6
+g #dccfd2
+R #f2584e
+r #c62f3f
+d #841d3a
+Y #fff1a8
+y #ffd84f
+o #e3a234
+b #8f5a22
+frame 1000
+layer objet
+....KKKKKKKK....
+...KwwwwwwwwK...
+..KwwwwbbwwwwK..
+..KwwKbYybKwwK..
+..KggbYyyobggK..
+...KKKbyobKKK...
+..KrdRKbbKrdRK..
+..KrdRrrdRrrdK..
+..KrdRrrdRrrdK..
+.KrrdRrrdRrrdRK.
+.KrrdRrrdRrrdRK.
+.KrddRrrdRrrddK.
+KrrdRRrrdRrrrdRK
+KyyyyyyyoooooooK
+.KKKKKKKKKKKKKK.
+................
